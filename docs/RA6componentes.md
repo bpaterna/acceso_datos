@@ -7,10 +7,11 @@
 
 <span class="mi_h3">Revisiones</span>
 
-| Revisión | Fecha      | Descripción                                                   |
-|----------|------------|---------------------------------------------------------------|
-| 1.0      | 25-07-2026 | Adaptación de los materiales a markdown                       |
-| 1.1      | 28-07-2026 | Ampliación con preguntas de autoevaluación |
+| Revisión | Fecha      | Descripción                                         |
+|----------|------------|-----------------------------------------------------|
+| 1.0      | 25-07-2026 | Adaptación de los materiales a markdown             |
+| 1.1      | 28-07-2026 | Ampliación con preguntas de autoevaluación          |
+| 1.2      | 03-12-2026 | Ampliación con ejemplo 5 |
 
 
 ## 1. Introducción
@@ -2197,7 +2198,7 @@ fun leerJardines(): MutableList<Jardi?> {
         .list().toMutableList()
 }
 
-// 2. Consulta con JOIN (la que ya preparaste)
+// 2. Consulta con JOIN 
 fun PlantasPorJardin(idJardin: Int): MutableList<PlantaEnJardin?> {
     val sql = """
         SELECT p.nombre_comun AS nombrePlanta, j.nombre AS nombreJardin, jp.cantidad
@@ -2354,6 +2355,329 @@ Estas son las capturas de pantalla:
 
 !!! success "Prueba y analiza el ejemplo"
     Prueba el código del ejemplo y verifica que el comportamiento es correcto.
+
+
+
+
+
+
+<span class="mis_ejemplos">Ejemplo 5: Creando informes</span>
+
+En este ejemplo se añade un botón a la pantalla del ejemplo anterior para generar un informe, en formato PDF, con el listado de las plantas que hay en un jardín y el total de su valor. Para ello se utiliza la librería `OpenPDF`. A continuación se muestran los pasos a seguir:
+
+
+<span class="mi_sombreado">**EJ5 - PASO 1: Añadir dependencia al `pom.xml`**</span>
+
+Añadir las siguientes líneas dentro del bloque de dependencias:
+
+```
+    <dependency>
+        <groupId>com.github.librepdf</groupId>
+        <artifactId>openpdf</artifactId>
+        <version>1.3.40</version>
+    </dependency>
+```     
+
+<span class="mi_sombreado">**EJ5 - PASO 2: Añadir el botón para generar el informe**</span>
+
+Añadir al archivo `plantasPorJardin.html`, debajo de la tabla de resultados, el siguiente código: 
+
+```html
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <a th:href="@{/jardines/{id}/informe-pdf(id=${idJardinSeleccionado})}" class="btn btn-danger shadow-sm">
+            <i class="bi bi-file-earmark-pdf"></i> Generar Informe PDF</a>
+    </div>
+```
+
+
+<span class="mi_sombreado">**EJ5 - PASO 3: Crear el repositorio y el servicio encargados de obtener las plantas de un jardín**</span>
+
+Crear el archivo `JardinRepository.kt` con la siguiente función:
+
+```kotlin
+package com.example.plantasSQL.repository
+
+import com.example.plantasSQL.model.PdfPlantaEnJardin
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Repository
+
+@Repository
+class JardinRepository(private val jdbcTemplate: JdbcTemplate) {
+    
+    fun obtenerPlantasJardin(idJardin: Int): List<PdfPlantaEnJardin> {
+        val sql = """
+        SELECT 
+            j.nombre AS nombre_jardin,
+            j.ciudad AS ciudad,
+            p.nombre_comun AS nombre_comun,
+            p.nombre_cientifico AS nombre_cientifico,
+            jp.cantidad AS cantidad,
+            p.precio AS precio_unitario
+        FROM jardines j
+        JOIN jardines_plantas jp ON j.id_jardin = jp.id_jardin
+        JOIN plantas p ON jp.id_planta = p.id_planta
+        WHERE j.id_jardin = ?
+        ORDER BY p.nombre_comun ASC
+    """.trimIndent()
+
+        return jdbcTemplate.query(sql, { rs, _ ->
+            PdfPlantaEnJardin(
+                nombreJardin = rs.getString("nombre_jardin"),
+                ciudad = rs.getString("ciudad"),
+                nombreComun = rs.getString("nombre_comun"),
+                nombreCientifico = rs.getString("nombre_cientifico"),
+                cantidad = rs.getInt("cantidad"),
+                precioUnitario = rs.getDouble("precio_unitario")
+            )
+        }, idJardin) // <-- Aquí pasamos el id del jardín al ?
+    }
+}
+```
+
+
+Crear el archivo `JardinService.kt` con la siguiente función:
+
+```kotlin
+package com.example.plantasSQL.service
+
+import com.example.plantasSQL.model.PdfPlantaEnJardin
+import com.example.plantasSQL.repository.JardinRepository
+import org.springframework.stereotype.Service
+
+@Service
+class JardinService(private val jardinRepository: JardinRepository) {
+    fun obtenerPlantasDeUnJardin(idJardin: Int): List<PdfPlantaEnJardin> {
+        return jardinRepository.obtenerPlantasJardin(idJardin)
+    }
+}
+```
+
+
+<span class="mi_sombreado">**EJ5 - PASO 4: Crear el modelo, el repositorio y el servicio encargados de generar el PDF**</span>
+
+Crear el archivo `PdfPlantaEnJardin.kt` con la siguiente función:
+
+```kotlin
+package com.example.plantasSQL.model
+
+data class PdfPlantaEnJardin(
+    val nombreJardin: String,
+    val ciudad: String,
+    val nombreComun: String,
+    val nombreCientifico: String,
+    val cantidad: Int,
+    val precioUnitario: Double,
+    val costeTotal: Double = cantidad * precioUnitario
+)
+```
+
+Crear el archivo `PdfController.kt` con la siguiente función:
+
+```kotlin
+package com.example.plantasSQL.controller
+
+import com.example.plantasSQL.service.PdfService
+import com.example.plantasSQL.service.JardinService
+import org.springframework.core.io.InputStreamResource
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.stereotype.Controller
+import org.springframework.web.bind.annotation.GetMapping
+
+import org.springframework.web.bind.annotation.PathVariable
+
+@Controller
+class PdfController(
+    private val pdfService: PdfService,
+    private val jardinService: JardinService
+) {
+    
+    @GetMapping("/jardines/{id}/informe-pdf")
+    fun descargarInformePdfJardin(@PathVariable("id") idJardin: Int): ResponseEntity<InputStreamResource> {
+
+        // 1. Obtener plantas de ese jardín
+        val datosInforme = jardinService.obtenerPlantasDeUnJardin(idJardin)
+
+        // 2. Generar el PDF
+        val pdfStream = pdfService.generarInformePlantasJardin(datosInforme)
+
+        val headers = HttpHeaders()
+        headers.add("Content-Disposition", "attachment; filename=informe_jardin_$idJardin.pdf")
+
+        return ResponseEntity
+            .ok()
+            .headers(headers)
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(InputStreamResource(pdfStream))
+    }
+
+}
+```
+
+
+Crear el archivo `PdfService.kt` con la siguiente función:
+
+```kotlin
+package com.example.plantasSQL.service
+
+import com.example.plantasSQL.model.PdfPlantaEnJardin
+import com.lowagie.text.*
+import com.lowagie.text.pdf.PdfPCell
+import com.lowagie.text.pdf.PdfPTable
+import com.lowagie.text.pdf.PdfWriter
+import org.springframework.stereotype.Service
+import java.awt.Color
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import org.springframework.core.io.ClassPathResource
+
+@Service
+class PdfService {
+    fun generarInformePlantasJardin(lista: List<PdfPlantaEnJardin>): ByteArrayInputStream {
+        val document = Document(PageSize.A4)
+        val out = ByteArrayOutputStream()
+
+        try {
+            PdfWriter.getInstance(document, out)
+            document.open()
+
+            // 1. FUENTES Y COLORES
+            val fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18f, Color(27, 94, 32))
+            val fuenteSubtitulo = FontFactory.getFont(FontFactory.HELVETICA, 11f, Color.DARK_GRAY)
+            val fuenteCabecera = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10f, Color.WHITE)
+            val fuenteCelda = FontFactory.getFont(FontFactory.HELVETICA, 9f, Color.BLACK)
+
+
+            // 2. ENCABEZADO CON IMAGEN + TÍTULO (Tabla sin bordes de 2 columnas)
+            val tablaCabecera = PdfPTable(2)
+            tablaCabecera.widthPercentage = 100f
+            tablaCabecera.setWidths(floatArrayOf(1.2f, 4f)) // Proporción: 1.2 imagen, 4 texto
+            tablaCabecera.setSpacingAfter(15f)
+
+            // Parte izquierda: Imagen
+            val celdaImagen = PdfPCell()
+            celdaImagen.border = Rectangle.NO_BORDER
+            celdaImagen.verticalAlignment = Element.ALIGN_MIDDLE
+            celdaImagen.horizontalAlignment = Element.ALIGN_LEFT
+
+            try {
+                val recursoImagen = ClassPathResource("static/fotos/logo.jpg")
+                val logo = Image.getInstance(recursoImagen.inputStream.readAllBytes())
+                logo.scaleToFit(70f, 70f) // Tamaño máximo en puntos (ancho, alto)
+                celdaImagen.addElement(logo)
+            } catch (ex: Exception) {
+                // Si no encuentra la imagen, deja la celda vacía para no descuadrar el espacio
+            }
+            tablaCabecera.addCell(celdaImagen)
+
+
+            // Celda derecha: Título y subtítulo
+            val celdaTitulo = PdfPCell()
+            celdaTitulo.border = Rectangle.NO_BORDER
+            celdaTitulo.verticalAlignment = Element.ALIGN_MIDDLE
+
+            val titulo = Paragraph("LISTADO DE PLANTAS POR JARDÍN", fuenteTitulo)
+            titulo.alignment = Element.ALIGN_LEFT
+            celdaTitulo.addElement(titulo)
+
+            val nombreJardin = if (lista.isNotEmpty()) "${lista[0].nombreJardin} (${lista[0].ciudad})" else ""
+            val subtitulo = Paragraph("Jardín: $nombreJardin", fuenteSubtitulo)
+            subtitulo.alignment = Element.ALIGN_LEFT
+            subtitulo.spacingBefore = 4f
+            celdaTitulo.addElement(subtitulo)
+
+            tablaCabecera.addCell(celdaTitulo)
+            document.add(tablaCabecera)
+
+
+            // 3. TABLA CON 5 COLUMNAS
+            val tabla = PdfPTable(5)
+            tabla.widthPercentage = 100f
+            tabla.setWidths(floatArrayOf(2.5f, 2.5f, 1.5f, 1.5f, 1.5f)) //anchos de columnas
+
+            // Cabeceras con su alineación correspondiente
+            val columnas = listOf(
+                "Planta" to Element.ALIGN_LEFT,
+                "Nombre Científico" to Element.ALIGN_LEFT,
+                "Unidades" to Element.ALIGN_RIGHT,
+                "Precio" to Element.ALIGN_RIGHT,
+                "Coste Total" to Element.ALIGN_RIGHT
+            )
+            val colorVerdeCabecera = Color(46, 125, 50)
+
+            for ((nombreColumna, alineacion) in columnas) {
+                val celda = PdfPCell(Phrase(nombreColumna, fuenteCabecera))
+                celda.backgroundColor = colorVerdeCabecera
+                celda.horizontalAlignment = alineacion
+                celda.verticalAlignment = Element.ALIGN_MIDDLE
+                celda.setPadding(6f)
+                tabla.addCell(celda)
+            }
+            
+            // 4. DATOS
+            var totalPresupuesto = 0.0
+
+            for (item in lista) {
+
+                tabla.addCell(PdfPCell(Phrase(item.nombreComun, fuenteCelda)))
+                tabla.addCell(PdfPCell(Phrase(item.nombreCientifico, fuenteCelda)))
+
+                val celdaCant = PdfPCell(Phrase(item.cantidad.toString(), fuenteCelda))
+                celdaCant.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaCant.setPadding(5f)
+                tabla.addCell(celdaCant)
+
+                val celdaPrecio = PdfPCell(Phrase(String.format("%.2f €", item.precioUnitario), fuenteCelda))
+                celdaPrecio.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaPrecio.setPadding(5f)
+                tabla.addCell(celdaPrecio)
+
+                val celdaCoste = PdfPCell(Phrase(String.format("%.2f €", item.costeTotal), fuenteCelda))
+                celdaCoste.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaCoste.setPadding(5f)
+                tabla.addCell(celdaCoste)
+
+                totalPresupuesto += item.costeTotal
+            }
+
+            document.add(tabla)
+
+            // 5. TOTAL AL PIE
+            val resumen = Paragraph(
+                "\nValor total en plantas: " + String.format("%.2f €", totalPresupuesto),
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f, Color(27, 94, 32))
+            )
+            resumen.alignment = Element.ALIGN_RIGHT
+            document.add(resumen)
+
+            document.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return ByteArrayInputStream(out.toByteArray())
+    }
+}
+```
+
+
+
+Estas son las capturas de pantalla:
+
+- Botón para crear el informe
+
+<img class="con_borde" src="img/RA6/ej5-1.jpg" alt="ej5-1">
+
+- Informe con el listado y el valor total en PDF
+
+<img class="con_borde" src="img/RA6/ej5-2.jpg" alt="ej5-2">
+
+
+
+!!! success "Prueba y analiza el ejemplo"
+Prueba el código del ejemplo y verifica que el comportamiento es correcto.
+
 
 
 
