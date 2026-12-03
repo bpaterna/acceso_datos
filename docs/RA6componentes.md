@@ -2392,7 +2392,7 @@ Añadir al archivo `plantasPorJardin.html`, debajo de la tabla de resultados, el
 
 <span class="mi_sombreado">**EJ5 - PASO 3: Crear el repositorio y el servicio encargados de obtener las plantas de un jardín**</span>
 
-Crear el archivo `JardinRepository.kt` con la siguiente función:
+Crear el archivo `JardinRepository.kt` con el siguiente código:
 
 ```kotlin
 package com.example.plantasSQL.repository
@@ -2435,7 +2435,7 @@ class JardinRepository(private val jdbcTemplate: JdbcTemplate) {
 ```
 
 
-Crear el archivo `JardinService.kt` con la siguiente función:
+Crear el archivo `JardinService.kt` con el siguiente código:
 
 ```kotlin
 package com.example.plantasSQL.service
@@ -2455,7 +2455,7 @@ class JardinService(private val jardinRepository: JardinRepository) {
 
 <span class="mi_sombreado">**EJ5 - PASO 4: Crear el modelo, el repositorio y el servicio encargados de generar el PDF**</span>
 
-Crear el archivo `PdfPlantaEnJardin.kt` con la siguiente función:
+Crear el archivo `PdfPlantaEnJardin.kt` con el siguiente código:
 
 ```kotlin
 package com.example.plantasSQL.model
@@ -2471,7 +2471,7 @@ data class PdfPlantaEnJardin(
 )
 ```
 
-Crear el archivo `PdfController.kt` con la siguiente función:
+Crear el archivo `PdfController.kt` con el siguiente código:
 
 ```kotlin
 package com.example.plantasSQL.controller
@@ -2516,7 +2516,7 @@ class PdfController(
 ```
 
 
-Crear el archivo `PdfService.kt` con la siguiente función:
+Crear el archivo `PdfService.kt` con el siguiente código:
 
 ```kotlin
 package com.example.plantasSQL.service
@@ -2676,9 +2676,7 @@ Estas son las capturas de pantalla:
 
 
 !!! success "Prueba y analiza el ejemplo"
-Prueba el código del ejemplo y verifica que el comportamiento es correcto.
-
-
+    Prueba el código del ejemplo y verifica que el comportamiento es correcto.
 
 
 
