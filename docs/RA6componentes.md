@@ -2379,7 +2379,7 @@ Estas son las capturas de pantalla:
 
 <span class="mis_ejemplos">Ejemplo 5: Creando informes</span>
 
-En este ejemplo se añade un botón a la pantalla del ejemplo anterior para generar un informe, en formato PDF, con el listado de las plantas que hay en un jardín y el total de su valor. Para ello se utiliza la librería `OpenPDF`. A continuación se muestran los pasos a seguir:
+En este ejemplo se genera un informe, en formato PDF, con el listado de las plantas que hay en un jardín y el total de su valor. Para ello se utiliza la librería `OpenPDF`. A continuación se muestran los pasos a seguir:
 
 
 <span class="mi_sombreado">**EJ5 - PASO 1: Añadir dependencia al `pom.xml`**</span>
