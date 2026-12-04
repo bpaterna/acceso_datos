@@ -1842,7 +1842,7 @@ El archivo que mostrará el detalle de una planta será `detallePlanta.html` y s
         <div class="card-body p-4">
             <h1 class="text-success fw-bold mb-3" th:text="${planta.nombre_comun}">Nombre común</h1>
             <p class="text-muted fs-5">
-                <strong>Nombre científico:</strong> <span th:text="${planta.nombre_comun}">Flor</span> <br>
+                <strong>Nombre científico:</strong> <span th:text="${planta.nombre_cientifico}">Nombre científico</span> <br>
                 <strong>Stock:</strong> <span th:text="${planta.stock}">1</span> <br>
                 <strong>Precio:</strong> <span th:text="${planta.precio}">1.2</span>
             </p>
