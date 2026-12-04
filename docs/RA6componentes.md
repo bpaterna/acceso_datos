@@ -11,7 +11,7 @@
 |----------|------------|-----------------------------------------------------|
 | 1.0      | 25-07-2026 | Adaptación de los materiales a markdown             |
 | 1.1      | 28-07-2026 | Ampliación con preguntas de autoevaluación          |
-| 1.2      | 03-12-2026 | Ampliación con ejemplo 5 |
+| 1.2      | 04-12-2026 | Ampliación con ejemplo 5 |
 
 
 ## 1. Introducción
@@ -44,16 +44,16 @@ Además tiene tres pilares:
 |--------------------------------|-------------------------------|
 | spring-boot-starter-web        | para rutas y controladores    |
 | spring-boot-starter-thymeleaf  | para páginas HTML             |
-| spring-boot-starter-data-jpa   | para BD y CRUD                |
+| spring-boot-starter-jdbc   | para conexión a BD y consultas SQL                |
 
 
 **3. Anotaciones: indican qué hace cada clase**
 
 Las anotaciones son etiquetas especiales que se colocan encima de clases, funciones o atributos para decirle a Spring cómo debe comportarse con ese código. Las anotaciones son, por tanto, la forma en la que Spring entiende la aplicación. Spring tiene muchísimas anotaciones, porque es un framework muy grande y sirve para muchos tipos de proyectos (web MVC, microservicios, seguridad, batch, mensajería, etc.).
 
-En nuestro caso, como vamos a trabajar únicamente con Spring Boot, API REST, vistas HTML y JPA, no es necesario aprender todas las anotaciones que ofrece Spring. Basta con conocer un conjunto reducido de anotaciones básicas, suficientes para desarrollar un backend completo y funcional.
+En nuestro caso, como vamos a trabajar únicamente con Spring Boot, API REST, vistas HTML y Spring JDBC (consultas SQL), no es necesario aprender todas las anotaciones que ofrece Spring. Basta con conocer un conjunto reducido de anotaciones básicas, suficientes para desarrollar un backend completo y funcional.
 
-En las siguientes tablas se recogen las anotaciones más importantes que utilizaremos a lo largo del tema (para API REST/vistas HTML + JPA) (a medida que avancemos, irán apareciendo otras anotaciones adicionales que se introducirán solo cuando sean necesarias para la aplicación):
+En las siguientes tablas se recogen las anotaciones más importantes que utilizaremos (a medida que avancemos, irán apareciendo otras anotaciones adicionales que se introducirán solo cuando sean necesarias para la aplicación):
 
 - Anotaciones de arranque de la app
 
@@ -90,19 +90,6 @@ En las siguientes tablas se recogen las anotaciones más importantes que utiliza
 | @Autowired      | Atributo o constructor | Inyecta automáticamente una dependencia gestionada por Spring                      |
 
 
-- Anotaciones JPA / Base de datos
-
-| Anotación       | Dónde se usa | Para qué sirve |
-| --------------- |--------------|----------------|
-| @Entity         | Clase        | Indica que la clase representa una tabla de la base de datos |
-| @Table          | Clase        | Define el nombre de la tabla asociada a la entidad  |
-| @Id             | Atributo     | Marca el atributo como clave primaria        |
-| @GeneratedValue | Atributo     | Indica que el valor de la clave primaria se genera automáticamente |
-| @Column         | Atributo     | Configura una columna de la tabla (nombre, restricciones, unicidad, etc.) |
-| @OneToMany      | Atributo     | Define una relación uno-a-muchos entre entidades   |
-| @ManyToOne      | Atributo     | Define una relación muchos-a-uno entre entidades    |
-| @JoinColumn     | Atributo     | Especifica la columna usada como clave foránea en una relación |
-
 
 - Anotaciones de acceso a datos
 
@@ -122,6 +109,9 @@ Los componentes principales de Spring Framework son:
 | Spring Data     | Simplifica el acceso a datos con soporte para JPA, MongoDB, Redis, entre otros          |
 | Spring Security | Proporciona herramientas para implementar seguridad en aplicaciones                     |
 | Spring Cloud    | Ayuda en la construcción de aplicaciones distribuidas y microservicios                  |
+| Spring JDBC    | Acceso directo a bases de datos relacionales mediante SQL y JdbcClient                  |
+
+ 
 
 
 ## 2. Spring Boot
@@ -1854,7 +1844,7 @@ El archivo que mostrará el detalle de una planta será `detallePlanta.html` y s
             <p class="text-muted fs-5">
                 <strong>Nombre científico:</strong> <span th:text="${planta.nombre_comun}">Flor</span> <br>
                 <strong>Stock:</strong> <span th:text="${planta.stock}">1</span> <br>
-                <strong>Precio:</strong> <span th:text="${planta.precio}">1.2</span> metros
+                <strong>Precio:</strong> <span th:text="${planta.precio}">1.2</span>
             </p>
             <hr>
             <div class="d-flex justify-content-around mt-4">
@@ -2150,10 +2140,10 @@ Vamos a ampliar la aplicación para poder consultar el contenido de cada jardín
 <span class="mi_sombreado">**EJ4 - PASO 1: Añadir los modelos necesarios**</span>
 
 
-Dentro de `src/main/kotlin/com/example/plantas/model` creamos los dos archivos siguientes:
+Dentro de `src/main/kotlin/com/example/plantasSQL/model` creamos los dos archivos siguientes:
 
 
-`Jardin.kt` con el código:
+`Jardi.kt` con el código:
 
 ```kotlin
 package com.example.plantasSQL.model
@@ -2180,27 +2170,35 @@ data class PlantaEnJardin(
 
 
 
-<span class="mi_sombreado">**EJ4 - PASO 2: Ampliar el repositorio, el servicio y el controlador**</span>
+<span class="mi_sombreado">**EJ4 - PASO 2: Añadir el repositorio, el servicio y el controlador**</span>
 
 
-Añadimos la consulta para listar jardines en el archivo `src/main/kotlin/com/example/plantas/repository/PlantaRepository.kt`:
+Añadimos `PlantaEnJardinRepository.kt` con la consulta para listar jardines y el resultado de las plantas que hay en un jardín identificado por su `id`:
 
 
 ```kotlin
+package com.example.plantasSQL.repository
+
 import com.example.plantasSQL.model.Jardi
 import com.example.plantasSQL.model.PlantaEnJardin
 
-// 1. Obtener la lista de jardines para el desplegable
-fun leerJardines(): MutableList<Jardi?> {
-    val sql = "SELECT id_jardin, nombre, ciudad FROM jardines ORDER BY nombre ASC"
-    return jdbcClient.sql(sql)
-        .query(Jardi::class.java)
-        .list().toMutableList()
-}
+import org.springframework.jdbc.core.simple.JdbcClient
+import org.springframework.stereotype.Repository
 
-// 2. Consulta con JOIN 
-fun PlantasPorJardin(idJardin: Int): MutableList<PlantaEnJardin?> {
-    val sql = """
+@Repository
+class PlantaEnJardinRepository(private val jdbcClient: JdbcClient) {
+
+    // 1. Obtener la lista de jardines para el desplegable
+    fun leerJardines(): MutableList<Jardi?> {
+        val sql = "SELECT id_jardin, nombre, ciudad FROM jardines ORDER BY nombre ASC"
+        return jdbcClient.sql(sql)
+            .query(Jardi::class.java)
+            .list().toMutableList()
+    }
+
+    // 2. Consulta con JOIN 
+    fun PlantasPorJardin(idJardin: Int): MutableList<PlantaEnJardin?> {
+        val sql = """
         SELECT p.nombre_comun AS nombrePlanta, j.nombre AS nombreJardin, jp.cantidad
         FROM jardines_plantas jp
         INNER JOIN plantas p ON jp.id_planta = p.id_planta
@@ -2208,55 +2206,74 @@ fun PlantasPorJardin(idJardin: Int): MutableList<PlantaEnJardin?> {
         WHERE j.id_jardin = :idJardin
         ORDER BY nombrePlanta ASC
     """
-    return jdbcClient.sql(sql)
-        .param("idJardin", idJardin)
-        .query(PlantaEnJardin::class.java)
-        .list().toMutableList()
+        return jdbcClient.sql(sql)
+            .param("idJardin", idJardin)
+            .query(PlantaEnJardin::class.java)
+            .list().toMutableList()
+    }
+}
+```
+
+Añadimos `PlantaEnJardinService.kt` con los métodos de negocio: 
+
+```kotlin
+package com.example.plantasSQL.service
+
+import com.example.plantasSQL.model.Jardi
+import com.example.plantasSQL.model.PlantaEnJardin
+
+import com.example.plantasSQL.repository.PlantaEnJardinRepository
+import org.springframework.stereotype.Service
+
+@Service
+class PlantaEnJardinService(private val repository: PlantaEnJardinRepository) {
+    
+    fun listarJardines(): MutableList<Jardi?> = repository.leerJardines()
+
+    fun obtenerPlantasPorJardin(idJardin: Int): MutableList<PlantaEnJardin?> = repository.PlantasPorJardin(idJardin)
 }
 ```
 
 
-Añadimos los métodos de negocio al archivo `src/main/kotlin/com/example/plantas/service/PlantaService.kt` 
-
-```kotlin
-import com.example.plantasSQL.model.Jardi
-import com.example.plantasSQL.model.PlantaEnJardin
-
-fun listarJardines(): MutableList<Jardi?> = repository.leerJardines()
-
-fun obtenerPlantasPorJardin(idJardin: Int): MutableList<PlantaEnJardin?> = repository.PlantasPorJardin(idJardin)
-```
-
-
-Modificamos el archivo `src/main/kotlin/com/example/plantas/controller/PlantaController.kt` para añadir la ruta que cargará la vista. Usamos una petición **`GET`** con parámetro opcional `idJardin`:
+Añadimos el archivo `PlantaEnJardinController.kt` con la ruta que cargará la vista. Usamos una petición **`GET`** con parámetro opcional `idJardin`:
 
 - Si el usuario aún no ha seleccionado nada (`idJardin == null`), solo se carga el desplegable.
 - Si el usuario selecciona un jardín, se ejecuta la consulta y se envían las plantas a la tabla.
 
 ```kotlin
-@GetMapping("/plantas-por-jardin")
-fun listadoPlantasPorJardin(
-    @RequestParam(name = "idJardin", required = false) idJardin: Int?,
-    model: Model
-): String {
-    // 1. Enviamos siempre los jardines para llenar el <select>
-    model.addAttribute("jardines", plantaService.listarJardines())
-    model.addAttribute("idJardinSeleccionado", idJardin)
+package com.example.plantasSQL.controller
 
-    // 2. Si se ha enviado un idJardin, buscamos sus plantas con el JOIN
-    if (idJardin != null) {
-        val relaciones = plantaService.obtenerPlantasPorJardin(idJardin)
-        model.addAttribute("relaciones", relaciones)
+import com.example.plantasSQL.service.PlantaEnJardinService
+import org.springframework.stereotype.Controller
+import org.springframework.ui.Model
+import org.springframework.web.bind.annotation.*
+
+@Controller
+class PlantaEnJardinController(private val service: PlantaEnJardinService) {
+
+    @GetMapping("/plantas-por-jardin")
+    fun listadoPlantasPorJardin(
+        @RequestParam(name = "idJardin", required = false) idJardin: Int?,
+        model: Model
+    ): String {
+        // 1. Enviamos siempre los jardines para llenar el <select>
+        model.addAttribute("jardines", service.listarJardines())
+        model.addAttribute("idJardinSeleccionado", idJardin)
+
+        // 2. Si se ha enviado un idJardin, buscamos sus plantas con el JOIN
+        if (idJardin != null) {
+            val relaciones = service.obtenerPlantasPorJardin(idJardin)
+            model.addAttribute("relaciones", relaciones)
+        }
+
+        return "plantasPorJardin" // Nombre del archivo HTML en templates/
     }
-
-    return "plantasPorJardin" // Nombre del archivo HTML en templates/
 }
 ```
 
 <span class="mi_sombreado">**EJ4 - PASO 3: Vistas**</span>
 
-
-Creamos una nueva vista llamada `src/main/resources/templates/plantasPorJardin.html` que incluye el formulario de selección y la tabla que muestra los datos resultantes de la consulta:
+Creamos una nueva vista llamada `plantasPorJardin.html` que incluye el formulario de selección y la tabla que muestra los datos resultantes de la consulta:
 
 ```html
 <!DOCTYPE html>
@@ -2331,7 +2348,7 @@ Creamos una nueva vista llamada `src/main/resources/templates/plantasPorJardin.h
 ```
 
 
-Añadimos un botón en `src/main/resources/templates/plantas.html` para acceder a la vista creada en el punto anterior:
+Añadimos un botón en `plantas.html` para acceder a la vista creada en el punto anterior:
 
 ```html
  <a th:href="@{/plantas-por-jardin}" class="btn btn-outline-success me-2">Ver Plantas por Jardín</a>
@@ -2360,7 +2377,6 @@ Estas son las capturas de pantalla:
 
 
 
-
 <span class="mis_ejemplos">Ejemplo 5: Creando informes</span>
 
 En este ejemplo se añade un botón a la pantalla del ejemplo anterior para generar un informe, en formato PDF, con el listado de las plantas que hay en un jardín y el total de su valor. Para ello se utiliza la librería `OpenPDF`. A continuación se muestran los pasos a seguir:
@@ -2376,6 +2392,7 @@ Añadir las siguientes líneas dentro del bloque de dependencias:
         <artifactId>openpdf</artifactId>
         <version>1.3.40</version>
     </dependency>
+
 ```     
 
 <span class="mi_sombreado">**EJ5 - PASO 2: Añadir el botón para generar el informe**</span>
@@ -2398,38 +2415,35 @@ Crear el archivo `JardinRepository.kt` con el siguiente código:
 package com.example.plantasSQL.repository
 
 import com.example.plantasSQL.model.PdfPlantaEnJardin
-import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.jdbc.core.simple.JdbcClient
 import org.springframework.stereotype.Repository
 
 @Repository
-class JardinRepository(private val jdbcTemplate: JdbcTemplate) {
-    
+class JardinRepository(private val jdbcClient: JdbcClient) {
+
     fun obtenerPlantasJardin(idJardin: Int): List<PdfPlantaEnJardin> {
         val sql = """
-        SELECT 
-            j.nombre AS nombre_jardin,
-            j.ciudad AS ciudad,
-            p.nombre_comun AS nombre_comun,
-            p.nombre_cientifico AS nombre_cientifico,
-            jp.cantidad AS cantidad,
-            p.precio AS precio_unitario
-        FROM jardines j
-        JOIN jardines_plantas jp ON j.id_jardin = jp.id_jardin
-        JOIN plantas p ON jp.id_planta = p.id_planta
-        WHERE j.id_jardin = ?
-        ORDER BY p.nombre_comun ASC
-    """.trimIndent()
+            SELECT 
+                j.nombre AS nombre_jardin,
+                j.ciudad AS ciudad,
+                p.nombre_comun AS nombre_comun,
+                p.nombre_cientifico AS nombre_cientifico,
+                jp.cantidad AS cantidad,
+                p.precio AS precio_unitario,
+                (jp.cantidad * p.precio) AS coste_total
+            FROM jardines j
+            JOIN jardines_plantas jp ON j.id_jardin = jp.id_jardin
+            JOIN plantas p ON jp.id_planta = p.id_planta
+            WHERE j.id_jardin = :idJardin
+            ORDER BY p.nombre_comun ASC
+        """.trimIndent()
 
-        return jdbcTemplate.query(sql, { rs, _ ->
-            PdfPlantaEnJardin(
-                nombreJardin = rs.getString("nombre_jardin"),
-                ciudad = rs.getString("ciudad"),
-                nombreComun = rs.getString("nombre_comun"),
-                nombreCientifico = rs.getString("nombre_cientifico"),
-                cantidad = rs.getInt("cantidad"),
-                precioUnitario = rs.getDouble("precio_unitario")
-            )
-        }, idJardin) // <-- Aquí pasamos el id del jardín al ?
+        return jdbcClient.sql(sql)
+            .param("idJardin", idJardin)
+            .query(PdfPlantaEnJardin::class.java)
+            .list()
+            .filterNotNull()
+
     }
 }
 ```
@@ -2493,13 +2507,14 @@ class PdfController(
     private val jardinService: JardinService
 ) {
     
+    // con las plantas de un jardín
     @GetMapping("/jardines/{id}/informe-pdf")
     fun descargarInformePdfJardin(@PathVariable("id") idJardin: Int): ResponseEntity<InputStreamResource> {
 
-        // 1. Obtener plantas de ese jardín
+        // 1. Obtenemos solo las plantas de ese jardín concreto
         val datosInforme = jardinService.obtenerPlantasDeUnJardin(idJardin)
 
-        // 2. Generar el PDF
+        // 2. Generamos el PDF
         val pdfStream = pdfService.generarInformePlantasJardin(datosInforme)
 
         val headers = HttpHeaders()
@@ -2511,7 +2526,6 @@ class PdfController(
             .contentType(MediaType.APPLICATION_PDF)
             .body(InputStreamResource(pdfStream))
     }
-
 }
 ```
 
@@ -2532,8 +2546,10 @@ import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import org.springframework.core.io.ClassPathResource
 
+
 @Service
 class PdfService {
+
     fun generarInformePlantasJardin(lista: List<PdfPlantaEnJardin>): ByteArrayInputStream {
         val document = Document(PageSize.A4)
         val out = ByteArrayOutputStream()
@@ -2552,7 +2568,7 @@ class PdfService {
             // 2. ENCABEZADO CON IMAGEN + TÍTULO (Tabla sin bordes de 2 columnas)
             val tablaCabecera = PdfPTable(2)
             tablaCabecera.widthPercentage = 100f
-            tablaCabecera.setWidths(floatArrayOf(1.2f, 4f)) // Proporción: 1.2 imagen, 4 texto
+            tablaCabecera.setWidths(floatArrayOf(1.2f, 4f)) // Proporción: 1.2 para imagen, 4 para texto
             tablaCabecera.setSpacingAfter(15f)
 
             // Parte izquierda: Imagen
@@ -2567,7 +2583,7 @@ class PdfService {
                 logo.scaleToFit(70f, 70f) // Tamaño máximo en puntos (ancho, alto)
                 celdaImagen.addElement(logo)
             } catch (ex: Exception) {
-                // Si no encuentra la imagen, deja la celda vacía para no descuadrar el espacio
+                // Si no encuentra la imagen, deja la celda vacía para no romper el PDF
             }
             tablaCabecera.addCell(celdaImagen)
 
@@ -2594,7 +2610,7 @@ class PdfService {
             // 3. TABLA CON 5 COLUMNAS
             val tabla = PdfPTable(5)
             tabla.widthPercentage = 100f
-            tabla.setWidths(floatArrayOf(2.5f, 2.5f, 1.5f, 1.5f, 1.5f)) //anchos de columnas
+            tabla.setWidths(floatArrayOf(2.5f, 2.5f, 1.5f, 1.5f, 1.5f))
 
             // Cabeceras con su alineación correspondiente
             val columnas = listOf(
@@ -2614,8 +2630,10 @@ class PdfService {
                 celda.setPadding(6f)
                 tabla.addCell(celda)
             }
-            
-            // 4. DATOS
+
+
+
+            // 4. INSERTAR LOS DATOS
             var totalPresupuesto = 0.0
 
             for (item in lista) {
@@ -2643,7 +2661,7 @@ class PdfService {
 
             document.add(tabla)
 
-            // 5. TOTAL AL PIE
+            // 5. RESUMEN / TOTALES AL PIE
             val resumen = Paragraph(
                 "\nValor total en plantas: " + String.format("%.2f €", totalPresupuesto),
                 FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f, Color(27, 94, 32))
@@ -2660,7 +2678,6 @@ class PdfService {
     }
 }
 ```
-
 
 
 Estas son las capturas de pantalla:
