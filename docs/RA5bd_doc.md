@@ -1884,16 +1884,13 @@ fun mostrarFactura() {
 
 
 !!! danger "Entrega"
-    Entrega en Aules un solo archivo comprimido en formato `.zip` que contenga únicamente la carpeta `src` y la carpeta `datos` (con tus colecciones exportadas a archivos `.json` dentro de ella). Tu trabajo se calificará con la siguiente tabla:
 
-    | <span class="mi_sombreado_entrega">Bloque de evaluación</span>             | <span class="mi_sombreado_entrega">Criterios de calificación</span>          | <span class="mi_sombreado_entrega">Puntos</span>                            |
-    | :------------------------- | :--------------------------------------- | :-----------------------------: |
-    | **Requisitos técnicos y funcionamiento** | \- La entrega cumple el formato solicitado (un `.zip` con la carpeta `src` y la carpeta `datos`).<br>\- La aplicación compila, es funcional y cumple con todo lo solicitado en el enunciado.<br>\- No contiene código muerto ni restos de prácticas anteriores.                 | 2,5 |
-    | **Prueba escrita de autoría**            | \- Respuestas correctas a las preguntas conceptuales y técnicas sobre tu propio código.<br>\- Capacidad para explicar el flujo del programa. | 7,5 |
+    Entrega en Aules el código fuente del proyecto comprimido en un único archivo `.zip` con:
 
-    
-    ⚠️ Nota aclaratoria: la entrega correcta y funcional de la aplicación es un requisito indispensable para poder realizar la prueba escrita. Si no se realiza la entrega del proyecto o si éste no compila o no funciona como pide el enunciado, la calificación global de la tarea será un 0.
-
+        - Carpeta `src`
+        - Carpeta `datos`
+        - Fichero `build.gradle.kts`
+        - Fichero `LEEME.md`
 
 
 
