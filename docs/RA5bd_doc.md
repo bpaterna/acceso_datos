@@ -1880,7 +1880,17 @@ fun mostrarFactura() {
     4. Recuerda ampliar las funciones de importar y exportar para tener en cuenta la nueva colección.
 
 
+    **Requisitos de funcionamiento:** mismos que en la práctica anterior.
 
+    **Aspectos técnicos:** mismos que en la páctica anterior. Además:
+
+    - En la cabecera de cada clase (arriba de todo) debe figurar un comentario con el nombre y apellidos del autor/a y la entidad que gestiona:
+        ```
+        /*
+        @author Nombre y Apellidos
+        Entidades: nombre de las entidades de tu aplicación
+        */
+        ```
 
 
 !!! danger "Entrega"
