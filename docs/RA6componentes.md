@@ -7,11 +7,12 @@
 
 <span class="mi_h3">Revisiones</span>
 
-| Revisión | Fecha      | Descripción                                         |
-|----------|------------|-----------------------------------------------------|
-| 1.0      | 25-07-2026 | Adaptación de los materiales a markdown             |
-| 1.1      | 28-07-2026 | Ampliación con preguntas de autoevaluación          |
-| 1.2      | 04-12-2026 | Ampliación con ejemplo 5 |
+| Revisión | Fecha      | Descripción                                |
+|----------|------------|--------------------------------------------|
+| 1.0      | 25-07-2026 | Adaptación de los materiales a markdown    |
+| 1.1      | 28-07-2026 | Ampliación con preguntas de autoevaluación |
+| 1.2      | 04-12-2026 | Ampliación con ejemplo 5                   |
+| 1.3      | 11-12-2026 | Ampliación con el apartado de MongoDB      |
 
 
 ## 1. Introducción
@@ -2694,6 +2695,880 @@ Estas son las capturas de pantalla:
 
 !!! success "Prueba y analiza el ejemplo"
     Prueba el código del ejemplo y verifica que el comportamiento es correcto.
+
+
+
+
+
+
+## 5. Spring Data MongoDB
+
+Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV (RA1) y con bases de datos relacionales como MySQL o SQLite mediante **Spring JDBC** (RA2). Sin embargo, muchas aplicaciones actuales almacenan la información en **bases de datos documentales NoSQL** como **MongoDB** (RA5).
+
+En este apartado utilizaremos **Spring Data MongoDB** junto con la herramienta **`MongoTemplate`** para realizar operaciones CRUD (`find`, `findOne`, `insert`, `updateFirst`, `remove`) y **pipelines de agregación** (`aggregate`) sobre nuestra base de datos documental, sin tener que abrir y cerrar manualmente la conexión con `MongoClients.create()` en cada método como hacíamos con el driver básico en el RA5.
+
+Seguiremos trabajando exactamente con la **misma arquitectura en capas** que ya conocemos: **el Controlador y las Vistas siguen funcionando igual**; únicamente adaptamos la capa de acceso a datos (`@Repository`) y las anotaciones del modelo.
+
+
+> **Nota técnica importante sobre Spring Boot 4.x:** Como en tus capturas de Spring Initializr trabajas con **Spring Boot 4.1.x**, ten en cuenta que en Spring Boot 4 el prefijo de propiedades de MongoDB pasó de `spring.data.mongodb.*` a `spring.mongodb.*` (por ejemplo, `spring.mongodb.uri`). Lo he tenido en cuenta y añadido como aclaración en el código y en la autoevaluación.
+
+---
+
+
+<span class="mis_ejemplos">Ejemplo 6: Aplicación utilizando Spring MVC, Thymeleaf y Spring Data MongoDB</span>
+
+A continuación se describen los pasos para crear una aplicación que accede a la base de datos **`florabotanica`** que tenemos en nuestro servidor MongoDB dockerizado del RA5 (`mongo-srv`).
+
+Para este ejemplo utilizaremos la colección **`plantas`** ampliada con los campos `precio` y `foto`, de forma equivalente a los ejemplos anteriores. Un documento de ejemplo en MongoDB tendrá la siguiente estructura:
+
+```json
+{
+  "_id": ObjectId("650c1f2b4c8a2e1d84f9a012"),
+  "id_planta": 1,
+  "nombre_comun": "Aloe Vera",
+  "nombre_cientifico": "Aloe barbadensis miller",
+  "stock": 20,
+  "precio": 10.5,
+  "foto": "aloe.jpg"
+}
+```
+
+<span class="mi_sombreado">**EJ6 - PASO 1: Crear el proyecto**</span>
+
+Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://start.spring.io/), indicamos el nombre de la aplicación **`plantasMongo`** (con *Project: Maven*, *Language: Kotlin*, *Spring Boot 4.1.x* y *Java 21*) y añadimos las dependencias siguientes:
+
+* **Spring Web**
+* **Thymeleaf**
+* **Spring Boot DevTools** *(opcional)*
+* **Spring Data MongoDB**
+
+> **Nota:** En el archivo `pom.xml`, esta última opción añade el starter `spring-boot-starter-data-mongodb`, que incluye tanto el driver oficial de MongoDB como `MongoTemplate` y la autoconfiguración de Spring Boot.
+
+<span class="mi_sombreado">**EJ6 - PASO 2: Añadir configuración de conexión a nuestra BD**</span>
+
+Añadimos las siguientes líneas al archivo `application.properties` (en `src/main/resources/`) sustituyendo los datos si usaste otro usuario, contraseña o nombre de base de datos en el contenedor de MongoDB del RA5:
+
+```properties
+# ============================================
+# CONEXIÓN A MONGODB
+# ============================================
+spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin
+```
+
+> **Recuerda:**
+> * En Spring Boot 4.x las propiedades de conexión utilizan el prefijo `spring.mongodb.*` (en versiones 3.x anteriores se utilizaba `spring.data.mongodb.uri`).
+> * Como el usuario `admin` fue creado en la base de datos de autenticación `admin` del contenedor Docker, debemos indicar `?authSource=admin` al final de la URI para que valide correctamente las credenciales antes de acceder a `florabotanica`.
+
+
+<span class="mi_sombreado">**EJ6 - PASO 3: Añadir modelo, repositorio, servicio y controlador**</span>
+
+**Añadir el modelo**: El **modelo** representa los documentos de la colección. Creamos el archivo `Planta.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasMongo/model/` con el código siguiente:
+
+```kotlin
+package com.example.plantasMongo.model
+
+import org.springframework.data.mongodb.core.mapping.Document
+
+@Document(collection = "plantas")
+data class Planta(
+    var id_planta: Int = 0,
+    var nombre_comun: String = "",
+    var nombre_cientifico: String = "",
+    var stock: Int = 0,
+    var precio: Double = 0.0,
+    var foto: String? = null // para aceptar nulos o documentos sin foto
+)
+```
+
+**Explicación del código:**
+
+* **`@Document(collection = "plantas")`**: Indica a Spring Data MongoDB que esta clase representa los documentos almacenados en la colección `plantas`.
+* **Valores por defecto (`= 0`, `= ""`, `= null`)**: En MongoDB el esquema es flexible y algún documento antiguo podría no tener todos los campos (por ejemplo, carecer de `foto` o `precio`). Al asignar valores por defecto en el `data class`, Spring puede instanciar el objeto sin errores aunque falte algún atributo en el BSON, y además facilita el enlace con los formularios de Thymeleaf.
+* **¿Qué pasa con el campo `_id`?** En MongoDB todo documento tiene un `_id` (`ObjectId`), pero en nuestro modelo usamos `id_planta` como identificador de negocio para mantener el mismo funcionamiento que en el RA5 y en los ejemplos anteriores. Si no declaramos ningún campo llamado `id` ni anotado con `@Id`, MongoDB genera el `_id` automáticamente al insertar y Spring lo ignora al mapear la clase `Planta`.
+
+**Añadir el repositorio**: Nuestro repositorio interactúa directamente con MongoDB. Para ello inyectamos **`MongoTemplate`**, que cumple un papel análogo al de `JdbcClient` en Spring JDBC pero orientado a documentos BSON.
+
+Creamos el archivo `PlantaRepository.kt` dentro de `src/main/kotlin/com/example/plantasMongo/repository/`:
+
+```kotlin
+package com.example.plantasMongo.repository
+
+import com.example.plantasMongo.model.Planta
+import org.springframework.data.domain.Sort
+import org.springframework.data.mongodb.core.MongoTemplate
+import org.springframework.data.mongodb.core.query.Criteria
+import org.springframework.data.mongodb.core.query.Query
+import org.springframework.data.mongodb.core.query.Update
+import org.springframework.stereotype.Repository
+
+@Repository
+class PlantaRepository(private val mongoTemplate: MongoTemplate) {
+
+    // 1. FIND ALL: Obtener todas las plantas ordenadas por id_planta
+    fun leerPlantas(): MutableList<Planta> {
+        val query = Query().with(Sort.by(Sort.Direction.ASC, "id_planta"))
+        return mongoTemplate.find(query, Planta::class.java).toMutableList()
+    }
+
+    // 2. FIND ONE: Buscar por id_planta utilizando Criteria
+    fun buscarPorID(id: Int): Planta? {
+        val query = Query(Criteria.where("id_planta").`is`(id))
+        return mongoTemplate.findOne(query, Planta::class.java)
+    }
+
+    // 3. INSERT: Crear una nueva planta calculando el siguiente id_planta
+    fun crear(planta: Planta): Planta {
+        val queryMax = Query().with(Sort.by(Sort.Direction.DESC, "id_planta")).limit(1)
+        val ultima = mongoTemplate.findOne(queryMax, Planta::class.java)
+        val nuevoId = (ultima?.id_planta ?: 0) + 1
+
+        val nuevaPlanta = planta.copy(id_planta = nuevoId)
+        return mongoTemplate.insert(nuevaPlanta)
+    }
+
+    // 4. UPDATE: Modificar una planta existente utilizando $set
+    fun actualizar(planta: Planta): Long {
+        val query = Query(Criteria.where("id_planta").`is`(planta.id_planta))
+        val update = Update()
+            .set("nombre_comun", planta.nombre_comun)
+            .set("nombre_cientifico", planta.nombre_cientifico)
+            .set("stock", planta.stock)
+            .set("precio", planta.precio)
+            .set("foto", planta.foto)
+
+        val resultado = mongoTemplate.updateFirst(query, update, Planta::class.java)
+        return resultado.modifiedCount
+    }
+
+    // 5. DELETE: Borrar por id_planta
+    fun borrarPorId(id: Int): Long {
+        val query = Query(Criteria.where("id_planta").`is`(id))
+        val resultado = mongoTemplate.remove(query, Planta::class.java)
+        return resultado.deletedCount
+    }
+}
+```
+
+**Explicación del código:**
+
+* **`Criteria.where("id_planta").`is`(id)`**: Es el equivalente en Spring Data MongoDB a `Filters.eq("id_planta", id)` del RA5. En Kotlin, la palabra `is` es una palabra reservada del lenguaje, por lo que debe escribirse entre comillas invertidas (`` `is` ``).
+* **Cálculo de `nuevoId` en `crear()`**: A diferencia de MySQL, MongoDB no dispone de columnas `AUTO_INCREMENT` para campos personalizados como `id_planta` (solo autogenera `_id`). Por ello ordenamos de forma descendente (`Sort.Direction.DESC`) con `.limit(1)` para obtener el mayor `id_planta` existente y sumarle `1`.
+* **`Update().set(...)` y `updateFirst()`**: Aplica el operador `$set` de MongoDB sobre el primer documento que coincida con el filtro, modificando únicamente los campos indicados sin sobrescribir el documento completo (preservando `_id` u otros campos adicionales que pudiera tener el documento).
+
+**Añadir el servicio**: El **servicio** mantiene exactamente la misma estructura que en Spring JDBC. Creamos `PlantaService.kt` dentro de `src/main/kotlin/com/example/plantasMongo/service/`:
+
+```kotlin
+package com.example.plantasMongo.service
+
+import com.example.plantasMongo.model.Planta
+import com.example.plantasMongo.repository.PlantaRepository
+import org.springframework.stereotype.Service
+
+@Service
+class PlantaService(private val repository: PlantaRepository) {
+
+    fun listar(): MutableList<Planta> = repository.leerPlantas()
+
+    fun buscar(id: Int): Planta? = repository.buscarPorID(id)
+
+    fun guardar(planta: Planta) {
+        if (planta.id_planta == 0) {
+            repository.crear(planta)
+        } else {
+            repository.actualizar(planta)
+        }
+    }
+
+    fun borrar(id: Int) {
+        repository.borrarPorId(id)
+    }
+}
+```
+
+**Añadir el controlador**: El archivo `src/main/kotlin/com/example/plantasMongo/controller/PlantaController.kt` es **prácticamente idéntico** al del Ejemplo 3, lo que demuestra el desacoplamiento entre capas:
+
+```kotlin
+package com.example.plantasMongo.controller
+
+import com.example.plantasMongo.model.Planta
+import com.example.plantasMongo.service.PlantaService
+import org.springframework.stereotype.Controller
+import org.springframework.ui.Model
+import org.springframework.web.bind.annotation.*
+
+@Controller
+class PlantaController(private val plantaService: PlantaService) {
+
+    // 1. LISTAR
+    @GetMapping("/plantas")
+    fun listarPlantas(model: Model): String {
+        model.addAttribute("plantas", plantaService.listar())
+        return "plantas"
+    }
+
+    // 2. DETALLE
+    @GetMapping("/planta/{id_planta}")
+    fun verPlanta(@PathVariable id_planta: Int, model: Model): String {
+        val planta = plantaService.buscar(id_planta) ?: return "errorPlanta"
+        model.addAttribute("planta", planta)
+        return "detallePlanta"
+    }
+
+    // 3. FORMULARIO NUEVA PLANTA (pasa un objeto vacío con ID 0)
+    @GetMapping("/plantas/nueva")
+    fun nuevaPlanta(model: Model): String {
+        val plantaVacia = Planta()
+        model.addAttribute("planta", plantaVacia)
+        model.addAttribute("titulo", "Nueva Planta")
+        return "formPlanta"
+    }
+
+    // 4. FORMULARIO EDITAR PLANTA (pasa el objeto existente)
+    @GetMapping("/plantas/editar/{id_planta}")
+    fun editarPlanta(@PathVariable id_planta: Int, model: Model): String {
+        val planta = plantaService.buscar(id_planta) ?: return "redirect:/plantas"
+        model.addAttribute("planta", planta)
+        model.addAttribute("titulo", "Editar Planta")
+        return "formPlanta"
+    }
+
+    // 5. PROCESAR GUARDADO (Sirve tanto para crear como para editar)
+    @PostMapping("/plantas/guardar")
+    fun guardarPlanta(@ModelAttribute planta: Planta): String {
+        plantaService.guardar(planta)
+        return "redirect:/plantas"
+    }
+
+    // 6. PROCESAR BORRADO
+    @GetMapping("/plantas/borrar/{id_planta}")
+    fun borrarPlanta(@PathVariable id_planta: Int): String {
+        plantaService.borrar(id_planta)
+        return "redirect:/plantas"
+    }
+}
+```
+
+<span class="mi_sombreado">**EJ6 - PASO 4, 5 y 6: Añadir las vistas Thymeleaf, fotos e inicio**</span>
+
+Reutilizamos exactamente las mismas cuatro vistas del Ejemplo 3 dentro de `src/main/resources/templates/`:
+* `plantas.html` (cambiando el título si lo deseas a *"Catálogo de plantas MongoDB"*).
+* `detallePlanta.html`
+* `formPlanta.html`
+* `errorPlanta.html`
+
+Y dentro de `src/main/resources/static/` colocamos:
+* La carpeta `fotos/` con las imágenes de las plantas (`aloe.jpg`, `lavanda.jpg`, etc.).
+* El archivo `index.html` del Ejemplo 3, cambiando el texto del botón principal a *"Entrar al catálogo MongoDB"*.
+
+!!! success "Prueba y analiza el ejemplo"
+
+    1. Asegúrate de que tu contenedor Docker `mongo-srv` del RA5 está arrancado y contiene la base de datos `florabotanica`.
+    2. Ejecuta la aplicación Spring Boot y comprueba que puedes listar, consultar en detalle, añadir, editar y borrar plantas en MongoDB desde el navegador.
+    3. Verifica desde `mongosh` (`db.plantas.find()`) que los cambios realizados en la web se persisten en MongoDB con su `_id` generado automáticamente.
+
+
+
+!!! example "Autoevaluación"
+
+    **Pregunta 21: En el archivo `application.properties` del Ejemplo 6 configuramos la propiedad `spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin`. ¿Cuál es la función de esta línea y por qué es necesario incluir `?authSource=admin`?**
+
+    A) Crea automáticamente el contenedor Docker de MongoDB si no existe en el equipo y genera el usuario `admin` con contraseña `hola01`.
+    
+    B) Indica a Spring Boot 4 los datos de conexión para autoconfigurar el `MongoClient` y el bean `MongoTemplate`; el parámetro `authSource=admin` indica que las credenciales del usuario `admin` deben validarse contra la base de datos de autenticación `admin` antes de operar sobre `florabotanica`.
+    
+    C) Sirve para convertir las colecciones BSON de MongoDB en tablas relacionales de MySQL de manera transparente durante el arranque.
+    
+    D) Establece una conexión en modo de solo lectura hacia MongoDB, siendo necesario añadir `?writeAccess=true` para permitir operaciones `insert` o `update`.
+
+    ??? quote "Solución"
+
+        ❌ **A)** Spring Boot no crea ni gestiona contenedores Docker ni usuarios de base de datos desde `application.properties`; el servidor MongoDB debe estar levantado previamente.
+    
+        ✅ **B)** A partir del prefijo `spring.mongodb.*` (propio de Spring Boot 4.x), Spring Boot autoconfigura el cliente de conexión y pone a disposición de nuestra aplicación el componente `MongoTemplate`. Como el usuario administrador se autentica contra la base de datos `admin`, especificar `authSource=admin` evita errores de autenticación al conectarse directamente a `florabotanica`.
+    
+        ❌ **C)** Spring Data MongoDB trabaja de forma nativa con documentos BSON y colecciones NoSQL, no realiza ninguna transformación a tablas relacionales.
+    
+        ❌ **D)** No existe ningún parámetro `?writeAccess=true`; la conexión permite realizar operaciones de lectura y escritura según los permisos asignados al usuario en MongoDB.
+
+
+
+    **Pregunta 22: Al crear la clase `Planta.kt` con la anotación `@Document(collection = "plantas")`, decidimos incluir valores por defecto en las propiedades (por ejemplo, `var foto: String? = null` y `var precio: Double = 0.0`) y no declarar ningún atributo `_id`. ¿Qué consecuencias técnicas tiene este diseño al trabajar con `MongoTemplate`?**
+
+    A) Provocará una excepción al leer documentos existentes, ya que MongoDB exige que toda clase anotada con `@Document` declare obligatoriamente un campo `var _id: ObjectId`.
+    
+    B) Impedirá insertar nuevos documentos porque `MongoTemplate` necesita que el desarrollador genere manualmente el `ObjectId` antes de llamar a `insert()`.
+    
+    C) Permite que `MongoTemplate` lea documentos heterogéneos aunque falte algún campo opcional (asignando el valor por defecto), ignore el `_id` interno al mapear `Planta` y deje que MongoDB genere automáticamente el `_id` al insertar nuevos registros.
+    
+    D) Hace que Spring guarde los objetos en la memoria RAM en lugar de enviarlos al servidor de MongoDB.
+
+    ??? quote "Solución"
+    
+        ❌ **A)** Spring Data MongoDB no obliga a mapear el campo `_id` si la lógica de negocio utiliza otro campo identificador (como `id_planta`). Al leer, el conversor de mapeo omite los atributos del BSON que no existan en la clase Kotlin.
+        
+        ❌ **B)** Cuando un objeto se inserta con `mongoTemplate.insert(...)` sin campo `@Id` o con valor nulo, el driver de MongoDB genera automáticamente un `ObjectId` único para `_id` en el documento almacenado.
+        
+        ✅ **C)** En bases de datos documentales sin esquema fijo, un documento puede carecer de atributos como `foto` o `precio`. Los valores por defecto del `data class` evitan fallos de instanciación al deserializar desde BSON y simplifican la vinculación en formularios HTML, mientras MongoDB gestiona internamente el `_id`.
+        
+        ❌ **D)** `MongoTemplate` persiste directamente los documentos en la colección indicada por `@Document(collection = "plantas")` dentro del servidor MongoDB.
+
+
+    **Pregunta 23: En el método `actualizar(planta: Planta)` de `PlantaRepository.kt` utilizamos `Update().set(...)` junto con `mongoTemplate.updateFirst(query, update, Planta::class.java)`. ¿Qué ventaja ofrece frente a reemplazar el documento entero?**
+    
+    A) Permite actualizar únicamente los campos indicados mediante el operador `$set`, conservando intactos el `_id` original y cualquier otro campo adicional que el documento pudiera tener en MongoDB.
+    
+    B) Obliga a que todas las colecciones de MongoDB pasen a tener esquema rígido antes de ejecutar la modificación.
+    
+    C) Es el único método que puede utilizarse en Kotlin, ya que `MongoTemplate` prohíbe modificar documentos si tienen campos numéricos.
+    
+    D) Devuelve automáticamente una lista con todas las plantas de la colección para enviarla directamente a Thymeleaf.
+
+    ??? quote "Solución"
+
+        ✅ **A)** Tal como vimos en el RA5 al diferenciar `updateOne` con `$set` frente a `replaceOne`, usar `Update().set(...)` con `updateFirst` modifica solo los campos especificados en el primer documento que cumpla la condición `Query`, evitando la pérdida accidental de atributos extra o metadatos del documento.
+
+        ❌ **B)** Las operaciones de actualización no alteran la naturaleza flexible (*schemaless*) de las colecciones en MongoDB.
+
+        ❌ **C)** `MongoTemplate` admite cualquier tipo de dato soportado por BSON (enteros, decimales, cadenas, booleanos, subdocumentos y arrays).
+
+        ❌ **D)** `updateFirst(...)` devuelve un objeto `UpdateResult` (con propiedades como `matchedCount` y `modifiedCount`), no una lista de entidades.
+
+
+
+    **Pregunta 24: En el método `buscarPorID(id: Int)` escribimos `Criteria.where("id_planta").`is`(id)`. ¿Por qué debemos rodear `is` con comillas invertidas (`` `is` ``) en Kotlin y qué devuelve `findOne` si no encuentra ninguna planta?**
+
+    A) Las comillas invertidas indican a MongoDB que realice una comparación insensible a mayúsculas; si no encuentra nada, devuelve un objeto `Planta` vacío.
+
+    B) Porque `is` es una palabra reservada del lenguaje Kotlin (operador de comprobación de tipos), por lo que debe escaparse con comillas invertidas para invocar al método `.is(...)` de Spring Data; si no hay coincidencias, `findOne` devuelve `null`.
+
+    C) Porque `Criteria` solo acepta operadores escritos entre comillas invertidas en Spring Boot 4; si no hay coincidencias, lanza siempre una excepción `EmptyResultDataAccessException`.
+
+    D) Sirve para convertir el parámetro `Int` en un `String` antes de enviarlo a la base de datos.
+
+    ??? quote "Solución"
+
+        ❌ **A)** La comparación con `.is(id)` es de igualdad exacta (equivalente a `$eq` / `Filters.eq`) y en este caso compara un valor entero.
+
+        ✅ **B)** Spring Data MongoDB está escrito en Java, donde `is` no es palabra reservada. En Kotlin, `is` sí es palabra clave del lenguaje, por lo que las comillas invertidas permiten llamar al método sin error de sintaxis. Si ningún documento cumple el criterio, `mongoTemplate.findOne(...)` retorna `null` (por eso el tipo de retorno de la función es `Planta?`), permitiendo que el controlador redirija a `errorPlanta`.
+
+        ❌ **C)** Solo es necesario escapar identificadores que coincidan con palabras reservadas de Kotlin (como `is`, `in`, `as`, `object`). Además, `findOne` devuelve `null`, no lanza excepción si no hay resultados.
+
+        ❌ **D)** El valor mantiene su tipo `Int` al construirse la consulta BSON; si se convirtiera a `String`, no coincidiría con el campo numérico `id_planta` almacenado en MongoDB.
+
+
+<span class="mis_ejemplos">Ejemplo 7: Trabajando con información de varias colecciones (`$lookup` y `$unwind`)</span>
+
+Al igual que en el Ejemplo 4 realizábamos un `INNER JOIN` entre varias tablas en MySQL, en MongoDB podemos cruzar información de varias colecciones utilizando **pipelines de agregación** (`$match`, `$lookup`, `$unwind`, `$project`), tal como vimos en el **Ejemplo 8 del RA5**.
+
+Recuerda que, además de la colección `plantas`, en nuestra base de datos `florabotanica` del RA5 tenemos la colección **`facturas`**, cuyos documentos tienen la siguiente estructura:
+
+| Campo | Tipo |
+| :--- | :--- |
+| `fecha` | String (formato YYYY-MM-DD) |
+| `id_factura` | Integer |
+| `id_planta` | Integer |
+| `precio` | Integer / Double |
+| `cantidad` | Integer |
+
+Vamos a ampliar la aplicación para poder consultar el **detalle de cada factura**, mostrando un **desplegable para elegir la factura** y una **tabla con sus líneas** (combinando el nombre de la planta desde `plantas`) junto con los **totales e IVA**.
+
+
+
+<span class="mi_sombreado">**EJ7 - PASO 1: Añadir los modelos necesarios**</span>
+
+Dentro de `src/main/kotlin/com/example/plantasMongo/model/` creamos los dos archivos siguientes:
+
+`FacturaResumen.kt` (para rellenar el desplegable `<select>`):
+
+```kotlin
+package com.example.plantasMongo.model
+
+data class FacturaResumen(
+    val id_factura: Int,
+    val fecha: String
+)
+```
+
+`LineaFactura.kt` (para representar el resultado de la agregación con `$lookup` y `$multiply`):
+
+```kotlin
+package com.example.plantasMongo.model
+
+data class LineaFactura(
+    val nombrePlanta: String,
+    val cantidad: Int,
+    val precio: Double,
+    val subtotal: Double
+)
+```
+
+<span class="mi_sombreado">**EJ7 - PASO 2: Añadir el repositorio, el servicio y el controlador**</span>
+
+Creamos `FacturaRepository.kt` dentro de `src/main/kotlin/com/example/plantasMongo/repository/` utilizando la clase **`Aggregation`** de Spring Data MongoDB:
+
+```kotlin
+package com.example.plantasMongo.repository
+
+import com.example.plantasMongo.model.FacturaResumen
+import com.example.plantasMongo.model.LineaFactura
+import org.springframework.data.domain.Sort
+import org.springframework.data.mongodb.core.MongoTemplate
+import org.springframework.data.mongodb.core.aggregation.Aggregation
+import org.springframework.data.mongodb.core.aggregation.ArithmeticOperators
+import org.springframework.data.mongodb.core.query.Criteria
+import org.springframework.stereotype.Repository
+
+@Repository
+class FacturaRepository(private val mongoTemplate: MongoTemplate) {
+
+    // 1. Obtener listado único de facturas para el desplegable ($group + $project + $sort)
+    fun leerFacturas(): List<FacturaResumen> {
+        val aggregation = Aggregation.newAggregation(
+            Aggregation.group("id_factura").first("fecha").`as`("fecha"),
+            Aggregation.project("fecha")
+                .and("_id").`as`("id_factura")
+                .andExclude("_id"),
+            Aggregation.sort(Sort.Direction.ASC, "id_factura")
+        )
+        return mongoTemplate
+            .aggregate(aggregation, "facturas", FacturaResumen::class.java)
+            .mappedResults
+    }
+
+    // 2. Consulta equivalente al JOIN mediante $match, $lookup, $unwind y $project
+    fun lineasPorFactura(idFactura: Int): List<LineaFactura> {
+        val aggregation = Aggregation.newAggregation(
+            Aggregation.match(Criteria.where("id_factura").`is`(idFactura)),
+            Aggregation.lookup("plantas", "id_planta", "id_planta", "planta"),
+            Aggregation.unwind("planta"),
+            Aggregation.project("cantidad", "precio")
+                .and("planta.nombre_comun").`as`("nombrePlanta")
+                .and(ArithmeticOperators.Multiply.valueOf("precio").multiplyBy("cantidad")).`as`("subtotal")
+        )
+        return mongoTemplate
+            .aggregate(aggregation, "facturas", LineaFactura::class.java)
+            .mappedResults
+    }
+}
+```
+
+**Explicación del código:**
+
+* **`Aggregation.newAggregation(...)`**: Construye exactamente la misma tubería de etapas que escribíamos manualmente con `Document("\$lookup", ...)` en el RA5, pero de forma tipada y legible en Kotlin.
+* **`Aggregation.group("id_factura")`**: Agrupa las líneas repetidas de una misma factura para obtener una sola entrada por `id_factura` con su fecha.
+* **`Aggregation.lookup(...)` y `Aggregation.unwind(...)`**: Cruza `facturas` con `plantas` por `id_planta` y desenrolla el array resultante en un subdocumento `planta` para poder acceder a `planta.nombre_comun`.
+* **`ArithmeticOperators.Multiply`**: Equivale al operador `$multiply` de MongoDB para calcular el `subtotal` directamente en el servidor. Además, `MongoTemplate` convierte automáticamente resultados enteros o decimales al tipo `Double` de `LineaFactura`.
+
+Añadimos `FacturaService.kt` en `src/main/kotlin/com/example/plantasMongo/service/`:
+
+```kotlin
+package com.example.plantasMongo.service
+
+import com.example.plantasMongo.model.FacturaResumen
+import com.example.plantasMongo.model.LineaFactura
+import com.example.plantasMongo.repository.FacturaRepository
+import org.springframework.stereotype.Service
+
+@Service
+class FacturaService(private val repository: FacturaRepository) {
+
+    fun listarFacturas(): List<FacturaResumen> = repository.leerFacturas()
+
+    fun obtenerLineasPorFactura(idFactura: Int): List<LineaFactura> =
+        repository.lineasPorFactura(idFactura)
+}
+```
+
+Añadimos `FacturaController.kt` en `src/main/kotlin/com/example/plantasMongo/controller/`:
+
+```kotlin
+package com.example.plantasMongo.controller
+
+import com.example.plantasMongo.service.FacturaService
+import org.springframework.stereotype.Controller
+import org.springframework.ui.Model
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.RequestParam
+
+@Controller
+class FacturaController(private val service: FacturaService) {
+
+    @GetMapping("/facturas")
+    fun verFacturas(
+        @RequestParam(name = "idFactura", required = false) idFactura: Int?,
+        model: Model
+    ): String {
+        // 1. Enviamos siempre la lista de facturas para llenar el <select>
+        val facturas = service.listarFacturas()
+        model.addAttribute("facturas", facturas)
+        model.addAttribute("idFacturaSeleccionada", idFactura)
+
+        // 2. Si el usuario ha elegido una factura, ejecutamos la agregación y calculamos totales
+        if (idFactura != null) {
+            val lineas = service.obtenerLineasPorFactura(idFactura)
+            val totalFactura = lineas.sumOf { it.subtotal }
+            val totalIVA = totalFactura * 0.21
+            val totalConIVA = totalFactura + totalIVA
+
+            model.addAttribute("lineas", lineas)
+            model.addAttribute("totalFactura", totalFactura)
+            model.addAttribute("totalIVA", totalIVA)
+            model.addAttribute("totalConIVA", totalConIVA)
+        }
+
+        return "facturas" // Nombre del archivo HTML en templates/
+    }
+}
+```
+
+<span class="mi_sombreado">**EJ7 - PASO 3: Vista Thymeleaf**</span>
+
+Creamos una nueva vista llamada `facturas.html` dentro de `src/main/resources/templates/`:
+
+```html
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de Facturas (MongoDB)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-success fw-bold">Facturas (Agregación $lookup en MongoDB)</h1>
+        <a th:href="@{/plantas}" class="btn btn-outline-secondary">Volver al Catálogo</a>
+    </div>
+
+    <!-- Tarjeta con el selector de Factura -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <form th:action="@{/facturas}" method="get" class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label for="facturaSelect" class="form-label fw-bold">Selecciona una Factura:</label>
+                    <select id="facturaSelect" name="idFactura" class="form-select" required>
+                        <option value="" disabled th:selected="${idFacturaSeleccionada == null}">
+                            -- Elige una factura --
+                        </option>
+                        <option th:each="f : ${facturas}"
+                                th:value="${f.id_factura}"
+                                th:text="${'Factura #' + f.id_factura + ' (' + f.fecha + ')'}"
+                                th:selected="${f.id_factura == idFacturaSeleccionada}">
+                        </option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">Consultar Factura</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla con el resultado de la agregación -->
+    <div th:if="${lineas != null}">
+        <div th:if="${lineas.size() > 0}" class="table-responsive">
+            <table class="table table-striped table-hover shadow-sm bg-white rounded align-middle">
+                <thead class="table-success">
+                <tr>
+                    <th>Planta</th>
+                    <th class="text-end">Cantidad</th>
+                    <th class="text-end">Precio</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="l : ${lineas}">
+                    <td th:text="${l.nombrePlanta}">Aloe Vera</td>
+                    <td class="text-end" th:text="${l.cantidad}">3</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(l.precio, 1, 2) + ' €'}">13.00 €</td>
+                    <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(l.subtotal, 1, 2) + ' €'}">39.00 €</td>
+                </tr>
+                </tbody>
+                <tfoot class="table-light">
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">TOTAL:</td>
+                    <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(totalFactura, 1, 2) + ' €'}">0.00 €</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">IVA (21%):</td>
+                    <td class="text-end" th:text="${#numbers.formatDecimal(totalIVA, 1, 2) + ' €'}">0.00 €</td>
+                </tr>
+                <tr class="table-success">
+                    <td colspan="3" class="text-end fw-bold">TOTAL CON IVA:</td>
+                    <td class="text-end fw-bold" th:text="${#numbers.formatDecimal(totalConIVA, 1, 2) + ' €'}">0.00 €</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div th:unless="${lineas.size() > 0}" class="alert alert-warning text-center shadow-sm">
+            No se encontraron líneas para esta factura en la base de datos.
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+```
+
+Y añadimos en `plantas.html` un botón junto al de *"Agregar nueva planta"* para acceder a la consulta de facturas:
+
+```html
+<a th:href="@{/facturas}" class="btn btn-outline-success me-2">Ver Facturas</a>
+```
+
+> **Prueba y analiza el ejemplo**
+>
+> 1. Asegúrate de haber importado los datos de la colección `facturas` en tu BD `florabotanica` (tal como hiciste en el RA5).
+> 2. Prueba el código del ejemplo y verifica que al seleccionar una factura muestra los nombres de las plantas cruzados desde la colección `plantas`, sus subtotales y el cálculo del IVA.
+
+
+<span class="mis_ejemplos">Ejemplo 8: Creando informes PDF desde MongoDB</span>
+
+Igual que hicimos en el **Ejemplo 5** con MySQL, podemos generar un informe en PDF (por ejemplo, la factura lista para imprimir) utilizando la librería **OpenPDF** y la misma arquitectura de servicio y controlador. Esto demuestra que la capa que genera el informe (`PdfService`) es totalmente independiente del origen de datos (MySQL o MongoDB).
+
+
+<span class="mi_sombreado">**EJ8 - PASO 1: Añadir la dependencia al `pom.xml`**</span>
+
+
+```xml
+<dependency>
+    <groupId>com.github.librepdf</groupId>
+    <artifactId>openpdf</artifactId>
+    <version>1.3.40</version>
+</dependency>
+```
+
+<span class="mi_sombreado">**EJ8 - PASO 2: Añadir el botón en `facturas.html`**</span>
+
+Debajo de la tabla de resultados (dentro del bloque `th:if="${lineas != null and lineas.size() > 0}"`), añadimos el botón para descargar la factura en PDF:
+
+```html
+<div class="d-flex justify-content-end mb-4">
+    <a th:href="@{/facturas/{id}/informe-pdf(id=${idFacturaSeleccionada})}"
+       class="btn btn-danger shadow-sm">
+        Generar Informe PDF
+    </a>
+</div>
+```
+
+<span class="mi_sombreado">**EJ8 - PASO 3: Añadir el servicio y controlador para el PDF**</span>
+
+Creamos `FacturaPdfService.kt` en `src/main/kotlin/com/example/plantasMongo/service/` reutilizando la estructura de OpenPDF del Ejemplo 5:
+
+```kotlin
+package com.example.plantasMongo.service
+
+import com.example.plantasMongo.model.LineaFactura
+import com.lowagie.text.*
+import com.lowagie.text.pdf.PdfPCell
+import com.lowagie.text.pdf.PdfPTable
+import com.lowagie.text.pdf.PdfWriter
+import org.springframework.core.io.ClassPathResource
+import org.springframework.stereotype.Service
+import java.awt.Color
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+
+@Service
+class FacturaPdfService {
+
+    fun generarPdfFactura(idFactura: Int, lineas: List<LineaFactura>): ByteArrayInputStream {
+        val document = Document(PageSize.A4)
+        val out = ByteArrayOutputStream()
+
+        try {
+            PdfWriter.getInstance(document, out)
+            document.open()
+
+            // 1. FUENTES Y COLORES
+            val fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18f, Color(27, 94, 32))
+            val fuenteSubtitulo = FontFactory.getFont(FontFactory.HELVETICA, 11f, Color.DARK_GRAY)
+            val fuenteCabecera = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10f, Color.WHITE)
+            val fuenteCelda = FontFactory.getFont(FontFactory.HELVETICA, 9f, Color.BLACK)
+
+            // 2. ENCABEZADO CON IMAGEN + TÍTULO
+            val tablaCabecera = PdfPTable(2)
+            tablaCabecera.widthPercentage = 100f
+            tablaCabecera.setWidths(floatArrayOf(1.2f, 4f))
+            tablaCabecera.setSpacingAfter(15f)
+
+            val celdaImagen = PdfPCell()
+            celdaImagen.border = Rectangle.NO_BORDER
+            celdaImagen.verticalAlignment = Element.ALIGN_MIDDLE
+            try {
+                val recursoImagen = ClassPathResource("static/fotos/logo.jpg")
+                val logo = Image.getInstance(recursoImagen.inputStream.readAllBytes())
+                logo.scaleToFit(70f, 70f)
+                celdaImagen.addElement(logo)
+            } catch (_: Exception) {
+                // Si no encuentra el logo, deja la celda vacía
+            }
+            tablaCabecera.addCell(celdaImagen)
+
+            val celdaTitulo = PdfPCell()
+            celdaTitulo.border = Rectangle.NO_BORDER
+            celdaTitulo.verticalAlignment = Element.ALIGN_MIDDLE
+            celdaTitulo.addElement(Paragraph("FACTURA DE VENTA", fuenteTitulo))
+            val subtitulo = Paragraph("Factura Nº: $idFactura", fuenteSubtitulo)
+            subtitulo.spacingBefore = 4f
+            celdaTitulo.addElement(subtitulo)
+            tablaCabecera.addCell(celdaTitulo)
+            document.add(tablaCabecera)
+
+            // 3. TABLA CON 4 COLUMNAS
+            val tabla = PdfPTable(4)
+            tabla.widthPercentage = 100f
+            tabla.setWidths(floatArrayOf(3f, 1.2f, 1.5f, 1.5f))
+
+            val columnas = listOf(
+                "Planta" to Element.ALIGN_LEFT,
+                "Cantidad" to Element.ALIGN_RIGHT,
+                "Precio" to Element.ALIGN_RIGHT,
+                "Subtotal" to Element.ALIGN_RIGHT
+            )
+            val colorVerdeCabecera = Color(46, 125, 50)
+            for ((nombreColumna, alineacion) in columnas) {
+                val celda = PdfPCell(Phrase(nombreColumna, fuenteCabecera))
+                celda.backgroundColor = colorVerdeCabecera
+                celda.horizontalAlignment = alineacion
+                celda.verticalAlignment = Element.ALIGN_MIDDLE
+                celda.setPadding(6f)
+                tabla.addCell(celda)
+            }
+
+            // 4. INSERTAR LAS LÍNEAS
+            var totalFactura = 0.0
+            for (item in lineas) {
+                tabla.addCell(PdfPCell(Phrase(item.nombrePlanta, fuenteCelda)))
+
+                val celdaCant = PdfPCell(Phrase(item.cantidad.toString(), fuenteCelda))
+                celdaCant.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaCant.setPadding(5f)
+                tabla.addCell(celdaCant)
+
+                val celdaPrecio = PdfPCell(Phrase(String.format("%.2f €", item.precio), fuenteCelda))
+                celdaPrecio.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaPrecio.setPadding(5f)
+                tabla.addCell(celdaPrecio)
+
+                val celdaSubtotal = PdfPCell(Phrase(String.format("%.2f €", item.subtotal), fuenteCelda))
+                celdaSubtotal.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaSubtotal.setPadding(5f)
+                tabla.addCell(celdaSubtotal)
+
+                totalFactura += item.subtotal
+            }
+            document.add(tabla)
+
+            // 5. TOTALES AL PIE
+            val iva = totalFactura * 0.21
+            val totalConIva = totalFactura + iva
+
+            val pTotal = Paragraph("\nSubtotal: ${String.format("%.2f €", totalFactura)}", fuenteSubtitulo)
+            pTotal.alignment = Element.ALIGN_RIGHT
+            document.add(pTotal)
+
+            val pIva = Paragraph("IVA (21%): ${String.format("%.2f €", iva)}", fuenteSubtitulo)
+            pIva.alignment = Element.ALIGN_RIGHT
+            document.add(pIva)
+
+            val pFinal = Paragraph(
+                "TOTAL CON IVA: ${String.format("%.2f €", totalConIva)}",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f, Color(27, 94, 32))
+            )
+            pFinal.alignment = Element.ALIGN_RIGHT
+            document.add(pFinal)
+
+            document.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return ByteArrayInputStream(out.toByteArray())
+    }
+}
+```
+
+Y creamos `FacturaPdfController.kt` en `src/main/kotlin/com/example/plantasMongo/controller/`:
+
+```kotlin
+package com.example.plantasMongo.controller
+
+import com.example.plantasMongo.service.FacturaPdfService
+import com.example.plantasMongo.service.FacturaService
+import org.springframework.core.io.InputStreamResource
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.stereotype.Controller
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+
+@Controller
+class FacturaPdfController(
+    private val pdfService: FacturaPdfService,
+    private val facturaService: FacturaService
+) {
+
+    @GetMapping("/facturas/{id}/informe-pdf")
+    fun descargarPdfFactura(@PathVariable("id") idFactura: Int): ResponseEntity<InputStreamResource> {
+        val lineas = facturaService.obtenerLineasPorFactura(idFactura)
+        val pdfStream = pdfService.generarPdfFactura(idFactura, lineas)
+
+        val headers = HttpHeaders()
+        headers.add("Content-Disposition", "attachment; filename=factura_$idFactura.pdf")
+
+        return ResponseEntity
+            .ok()
+            .headers(headers)
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(InputStreamResource(pdfStream))
+    }
+}
+```
+
+!!! success "Prueba y analiza el ejemplo"
+
+    Prueba el código del ejemplo y comprueba que al pulsar **Generar Informe PDF** se descarga el archivo `factura_X.pdf` con las líneas de la factura obtenidas mediante `$lookup` desde MongoDB y los totales calculados correctamente.
+
+---
+
+Si quieres, también podemos añadir un **Reto final** (como hiciste en el punto 3 con el CSV) donde tengan que añadir una opción CRUD o un filtro/proyección en Spring Data MongoDB para su propio proyecto de 2º DAM. ¿Te gustaría añadirlo o ajustar algún detalle del formato Markdown que usas?
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
