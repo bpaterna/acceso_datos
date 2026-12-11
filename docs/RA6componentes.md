@@ -2728,6 +2728,8 @@ Para este ejemplo utilizaremos la colección **`plantas`** ampliada con los camp
 }
 ```
 
+
+
 <span class="mi_sombreado">**EJ6 - PASO 1: Crear el proyecto**</span>
 
 Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://start.spring.io/), indicamos el nombre de la aplicación **`plantasMongo`** (con *Project: Maven*, *Language: Kotlin*, *Spring Boot 4.1.x* y *Java 21*) y añadimos las dependencias siguientes:
@@ -2736,6 +2738,8 @@ Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://st
 * **Thymeleaf**
 * **Spring Boot DevTools** *(opcional)*
 * **Spring Data MongoDB**
+
+<img class="con_borde" src="img/RA6/ej6-1.png" alt="ej6-1">
 
 > **Nota:** En el archivo `pom.xml`, esta última opción añade el starter `spring-boot-starter-data-mongodb`, que incluye tanto el driver oficial de MongoDB como `MongoTemplate` y la autoconfiguración de Spring Boot.
 
@@ -3528,42 +3532,6 @@ class FacturaPdfController(
 !!! success "Prueba y analiza el ejemplo"
 
     Prueba el código del ejemplo y comprueba que al pulsar **Generar Informe PDF** se descarga el archivo `factura_X.pdf` con las líneas de la factura obtenidas mediante `$lookup` desde MongoDB y los totales calculados correctamente.
-
----
-
-Si quieres, también podemos añadir un **Reto final** (como hiciste en el punto 3 con el CSV) donde tengan que añadir una opción CRUD o un filtro/proyección en Spring Data MongoDB para su propio proyecto de 2º DAM. ¿Te gustaría añadirlo o ajustar algún detalle del formato Markdown que usas?
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 
 
 
