@@ -2698,6 +2698,10 @@ Estas son las capturas de pantalla:
 
 
 
+!!! warning "Reto 2: CRUD con Spring MVC, Thymeleaf y Spring JDBC sobre SQLite"
+
+    Sigue las instrucciones de la profesora. 
+
 
 
 
@@ -3533,6 +3537,10 @@ class FacturaPdfController(
 
     Prueba el código del ejemplo y comprueba que al pulsar **Generar Informe PDF** se descarga el archivo `factura_X.pdf` con las líneas de la factura obtenidas mediante `$lookup` desde MongoDB y los totales calculados correctamente.
 
+
+!!! warning "Reto 3: CRUD con Spring MVC, Thymeleaf y Spring Data MongoDB sobre MongoDB"
+
+    Sigue las instrucciones de la profesora. 
 
 
 ---
