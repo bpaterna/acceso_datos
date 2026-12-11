@@ -2710,11 +2710,6 @@ En este apartado utilizaremos **Spring Data MongoDB** junto con la herramienta *
 Seguiremos trabajando exactamente con la **misma arquitectura en capas** que ya conocemos: **el Controlador y las Vistas siguen funcionando igual**; únicamente adaptamos la capa de acceso a datos (`@Repository`) y las anotaciones del modelo.
 
 
-> **Nota técnica importante sobre Spring Boot 4.x:** Como en tus capturas de Spring Initializr trabajas con **Spring Boot 4.1.x**, ten en cuenta que en Spring Boot 4 el prefijo de propiedades de MongoDB pasó de `spring.data.mongodb.*` a `spring.mongodb.*` (por ejemplo, `spring.mongodb.uri`). Lo he tenido en cuenta y añadido como aclaración en el código y en la autoevaluación.
-
----
-
-
 <span class="mis_ejemplos">Ejemplo 6: Aplicación utilizando Spring MVC, Thymeleaf y Spring Data MongoDB</span>
 
 A continuación se describen los pasos para crear una aplicación que accede a la base de datos **`florabotanica`** que tenemos en nuestro servidor MongoDB dockerizado del RA5 (`mongo-srv`).
