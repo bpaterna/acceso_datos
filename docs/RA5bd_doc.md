@@ -1417,6 +1417,13 @@ fun importar(){
     - Se gestionan adecuadamente las excepciones y la aplicación no se detiene inesperadamente.
     - Se controlan fallos de formato (ej. datos corruptos al parsear números) para asegurar que el programa no cae de forma inesperada si un fichero contiene errores.
     - El código es legible, con nombres descriptivos y bien organizado. Los mensajes informativos son claros.
+    - En la cabecera de cada clase (arriba de todo) debe figurar un comentario con el nombre y apellidos del autor/a y la entidad que gestiona:
+        ```
+        /*
+        @author Nombre y Apellidos
+        Entidades: nombre de las entidades de tu aplicación
+        */
+        ```
 
 
 
@@ -1882,25 +1889,18 @@ fun mostrarFactura() {
 
     **Requisitos de funcionamiento:** mismos que en la práctica anterior.
 
-    **Aspectos técnicos:** mismos que en la páctica anterior. Además:
+    **Aspectos técnicos:** mismos que en la páctica anterior.
 
-    - En la cabecera de cada clase (arriba de todo) debe figurar un comentario con el nombre y apellidos del autor/a y la entidad que gestiona:
-        ```
-        /*
-        @author Nombre y Apellidos
-        Entidades: nombre de las entidades de tu aplicación
-        */
-        ```
 
 
 !!! danger "Entrega"
 
     Entrega en Aules el código fuente del proyecto comprimido en un único archivo `.zip` con:
 
-        - Carpeta `src`
-        - Carpeta `datos`
-        - Fichero `build.gradle.kts`
-        - Fichero `LEEME.md`
+    - Carpeta `src`
+    - Carpeta `datos`
+    - Fichero `build.gradle.kts`
+    - Fichero `LEEME.md`
 
 
 
