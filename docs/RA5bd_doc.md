@@ -79,14 +79,16 @@ Un fichero JSON está compuesto por **pares clave–valor**, donde:
     "nombre_comun": "Aloe Vera",
     "nombre_cientifico": "Aloe barbadensis miller",
     "stock": 7,
-    "precio": 0.6
+    "precio": 0.6,
+    "foto": "aloe.jpg"
   },
   {
     "id_planta": 2,
     "nombre_comun": "Lavanda",
     "nombre_cientifico": "Lavandula angustifolia",
     "stock": 3,
-    "precio": 1.0
+    "precio": 1.0,
+    "foto": "lavanda.jpg"
   }
 ]
 ```
@@ -105,6 +107,7 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
         "nombre_cientifico": "Aloe barbadensis miller",
         "stock": 7,
         "precio": 0.6,
+        "foto": "aloe.jpg",
         "jardinero": {
             "nombre": "Pol",
             "apellidos": "Ribas Colomer",
@@ -118,6 +121,7 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
         "nombre_cientifico": "Aloe barbadensis miller",
         "stock": 7,
         "precio": 0.6,
+        "foto": "rosa.jpg",
         "jardinero": {
             "nombre": "Eli",
             "apellidos": "Martínez Serra",
@@ -130,7 +134,8 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
         "nombre_comun": "Lavanda",
         "nombre_cientifico": "Lavandula angustifolia",
         "stock": 3,
-        "precio": 1.0
+        "precio": 1.0,
+        "foto": "lavanda.jpg"
         "jardinero": {
             "nombre": "Pol",
             "apellidos": "Ribas Colomer",
@@ -266,9 +271,9 @@ use florabotanica
 
 // Insertar documentos (si la colección no existe, se crea automáticamente)
 db.plantas.insertMany([
-  { id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30 },
-  { id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50 },
-  { id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120 }
+  { id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, foto:"aloe.jpg" },
+  { id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, foto:"pino.jpg" },
+  { id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, foto:"cactus.jpg" }
 ])
 
 // Comprobar bases de datos y colecciones
