@@ -2743,7 +2743,7 @@ Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://st
 * **Spring Boot DevTools** *(opcional)*
 * **Spring Data MongoDB**
 
-<img class="con_borde" src="img/RA6/ej6-1.png" alt="ej6-1">
+<img class="con_borde" src="img/RA6/ej6-1.jpg" alt="ej6-1">
 
 > **Nota:** En el archivo `pom.xml`, esta última opción añade el starter `spring-boot-starter-data-mongodb`, que incluye tanto el driver oficial de MongoDB como `MongoTemplate` y la autoconfiguración de Spring Boot.
 
@@ -2955,7 +2955,7 @@ class PlantaController(private val plantaService: PlantaService) {
 
 Reutilizamos exactamente las mismas cuatro vistas del Ejemplo 3 dentro de `src/main/resources/templates/`:
 
-- `plantas.html` (cambiando el título si lo deseas a *"Catálogo de plantas MongoDB"*).
+- `plantas.html`
 - `detallePlanta.html`
 - `formPlanta.html`
 - `errorPlanta.html`
@@ -3156,6 +3156,13 @@ class FacturaRepository(private val mongoTemplate: MongoTemplate) {
             .aggregate(aggregation, "facturas", LineaFactura::class.java)
             .mappedResults
     }
+
+    fun fechaFactura(idFactura: Int): String {
+        val query = Query(Criteria.where("id_factura").`is`(idFactura))
+
+        var fecha = mongoTemplate.findOne(query, FacturaResumen::class.java, "facturas")?.fecha
+        return if (fecha == null) "" else fecha
+    }
 }
 ```
 
@@ -3183,6 +3190,8 @@ class FacturaService(private val repository: FacturaRepository) {
 
     fun obtenerLineasPorFactura(idFactura: Int): List<LineaFactura> =
         repository.lineasPorFactura(idFactura)
+
+    fun obtenerFechaFactura(idFactura: Int): String = repository.fechaFactura(idFactura)
 }
 ```
 
@@ -3245,7 +3254,7 @@ Creamos una nueva vista llamada `facturas.html` dentro de `src/main/resources/te
 <div class="container mt-5">
     <!-- Encabezado -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="text-success fw-bold">Facturas (Agregación $lookup en MongoDB)</h1>
+        <h1 class="text-success fw-bold">Facturas</h1>
         <a th:href="@{/plantas}" class="btn btn-outline-secondary">Volver al Catálogo</a>
     </div>
 
@@ -3326,10 +3335,25 @@ Y añadimos en `plantas.html` un botón junto al de *"Agregar nueva planta"* par
 <a th:href="@{/facturas}" class="btn btn-outline-success me-2">Ver Facturas</a>
 ```
 
-> **Prueba y analiza el ejemplo**
->
-> 1. Asegúrate de haber importado los datos de la colección `facturas` en tu BD `florabotanica`.
-> 2. Prueba el código del ejemplo y verifica que al seleccionar una factura muestra los nombres de las plantas cruzados desde la colección `plantas`, sus subtotales y el cálculo del IVA.
+
+Estas son las capturas de pantalla:
+
+- Antes de seleccionar una factura
+
+<img class="con_borde" src="img/RA6/ej7-1.jpg" alt="ej7-1">
+
+- Datos de la factura seleccionada
+
+<img class="con_borde" src="img/RA6/ej7-2.jpg" alt="ej7-2">
+
+
+
+
+!!! success "Prueba y analiza el ejemplo"
+
+    1. Asegúrate de haber importado los datos de la colección `facturas` en tu BD `florabotanica`.
+    2. Prueba el código del ejemplo y verifica que al seleccionar una factura muestra los nombres de las plantas cruzados desde la colección `plantas`, sus subtotales y el cálculo del IVA.
+
 
 
 <span class="mis_ejemplos">Ejemplo 8: Creando informes PDF desde MongoDB</span>
@@ -3419,7 +3443,7 @@ class FacturaPdfService {
             celdaTitulo.border = Rectangle.NO_BORDER
             celdaTitulo.verticalAlignment = Element.ALIGN_MIDDLE
             celdaTitulo.addElement(Paragraph("FACTURA DE VENTA", fuenteTitulo))
-            val subtitulo = Paragraph("Factura Nº: $idFactura", fuenteSubtitulo)
+            val subtitulo = Paragraph("Factura Nº: $idFactura Fecha: $fecha", fuenteSubtitulo)
             subtitulo.spacingBefore = 4f
             celdaTitulo.addElement(subtitulo)
             tablaCabecera.addCell(celdaTitulo)
@@ -3523,7 +3547,8 @@ class FacturaPdfController(
     @GetMapping("/facturas/{id}/informe-pdf")
     fun descargarPdfFactura(@PathVariable("id") idFactura: Int): ResponseEntity<InputStreamResource> {
         val lineas = facturaService.obtenerLineasPorFactura(idFactura)
-        val pdfStream = pdfService.generarPdfFactura(idFactura, lineas)
+        val fecha = facturaService.obtenerFechaFactura(idFactura)
+        val pdfStream = pdfService.generarPdfFactura(idFactura, fecha, lineas)
 
         val headers = HttpHeaders()
         headers.add("Content-Disposition", "attachment; filename=factura_$idFactura.pdf")
@@ -3536,6 +3561,18 @@ class FacturaPdfController(
     }
 }
 ```
+
+
+Estas son las capturas de pantalla:
+
+- Botón para crear el informe
+
+<img class="con_borde" src="img/RA6/ej8-1.jpg" alt="ej8-1">
+
+- Informe con el listado y el valor total en PDF
+
+<img class="con_borde" src="img/RA6/ej8-2.jpg" alt="ej8-2">
+
 
 !!! success "Prueba y analiza el ejemplo"
 
