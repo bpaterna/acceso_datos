@@ -559,7 +559,7 @@ $ docker cp plantas.json mongo-srv2:/tmp/plantas.json
 ```
 
 
-**4. Restaurar:**
+**4. Restaurar en una BD existente:**
 
 ```console
 # mongoimport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --file=plantas.json --jsonArray
