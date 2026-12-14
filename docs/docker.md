@@ -15,10 +15,10 @@
 !!! info "Cómo leer los comandos de este documento"
     El símbolo al inicio de cada línea indica **dónde** debes escribir el comando. **No debes copiar el símbolo, solo el comando**:
 
-    * **`$`** *(en Linux/Mac/Git Bash)*, **`PS>`** *(en PowerShell)* o **`C:\>`** *(en CMD)* → En la **terminal de tu ordenador** (anfitrión).
-    * **`#`** → En la **terminal dentro del contenedor** Docker (`bash` o `sh`).
-    * **`mysql>`** → Dentro de la **consola de MySQL**.
-    * **`mongosh>`** *(en pantalla verás `admin>` o `florabotanica>`)* → Dentro de la **consola de MongoDB**.
+    - **`$`** *(en Linux/Mac/Git Bash)*, **`PS>`** *(en PowerShell)* o **`C:\>`** *(en CMD)* → En la **terminal de tu ordenador** (anfitrión).
+    - **`#`** → En la **terminal dentro del contenedor** Docker (`bash` o `sh`).
+    - **`mysql>`** → Dentro de la **consola de MySQL**.
+    - **`mongosh>`** *(en pantalla verás `admin>` o `florabotanica>`)* → Dentro de la **consola de MongoDB**.
 
 
 
@@ -386,8 +386,8 @@ admin> use florabotanica
 
 ```javascript
 florabotanica> db.plantas.insertMany([
-  { id_planta:1, nombre_comun: "Aloe Vera", nombre_cientifico: "Aloe barbadensis miller", stock: 7, precio: 2.5 },
-  { id_planta:2, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula angustifolia", stock: 3, precio: 1.8 }
+  { id_planta:1, nombre_comun: "Aloe Vera", nombre_cientifico: "Aloe barbadensis miller", stock: 7, precio: 2.5, foto:"aloe.jpg" },
+  { id_planta:2, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula angustifolia", stock: 3, precio: 1.8, foto:"lavanda.jpg" }
 ])
 ```
 
