@@ -1489,7 +1489,7 @@ A continuación se muestran las pantallas de la aplicación:
 
 
 
-Llegados a este punto, tenemos una aplicación web con un CRUD completamente operativo. Pero, como ya vimos en el RA1, almacenar la información directamente en la memoria RAM no es una solución para la mayoría de aplicaciones que requieren persistencia de datos. Por tanto el siguiente paso sería modificar la aplicación para guardar la información de las plantas en un fichero CSV.
+Llegados a este punto, tenemos una aplicación web con un CRUD completamente operativo. Pero, almacenar la información directamente en la memoria RAM, no es una solución para la mayoría de aplicaciones que requieren persistencia de datos. Por tanto el siguiente paso sería modificar la aplicación para guardar la información de las plantas en un fichero CSV.
 
 En una aplicación mal diseñada, habría que modificar el controlador, las vistas HTML y las rutas de red para adaptarlas a la lectura de archivos. Pero en nuestra aplicación:
 
@@ -2707,18 +2707,18 @@ Estas son las capturas de pantalla:
 
 ## 5. Spring Data MongoDB
 
-Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV (RA1) y con bases de datos relacionales como MySQL o SQLite mediante **Spring JDBC** (RA2). Sin embargo, muchas aplicaciones actuales almacenan la información en **bases de datos documentales NoSQL** como **MongoDB** (RA5).
+Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV y con bases de datos relacionales como MySQL o SQLite mediante **Spring JDBC**. Sin embargo, muchas aplicaciones actuales almacenan la información en **bases de datos documentales NoSQL** como **MongoDB**.
 
-En este apartado utilizaremos **Spring Data MongoDB** junto con la herramienta **`MongoTemplate`** para realizar operaciones CRUD (`find`, `findOne`, `insert`, `updateFirst`, `remove`) y **pipelines de agregación** (`aggregate`) sobre nuestra base de datos documental, sin tener que abrir y cerrar manualmente la conexión con `MongoClients.create()` en cada método como hacíamos con el driver básico en el RA5.
+En este apartado utilizaremos **Spring Data MongoDB** junto con la herramienta **`MongoTemplate`** para realizar operaciones CRUD (`find`, `findOne`, `insert`, `updateFirst`, `remove`) y **pipelines de agregación** (`aggregate`) sobre nuestra base de datos documental, sin tener que abrir y cerrar manualmente la conexión con `MongoClients.create()` en cada método.
 
 Seguiremos trabajando exactamente con la **misma arquitectura en capas** que ya conocemos: **el Controlador y las Vistas siguen funcionando igual**; únicamente adaptamos la capa de acceso a datos (`@Repository`) y las anotaciones del modelo.
 
 
 <span class="mis_ejemplos">Ejemplo 6: Aplicación utilizando Spring MVC, Thymeleaf y Spring Data MongoDB</span>
 
-A continuación se describen los pasos para crear una aplicación que accede a la base de datos **`florabotanica`** que tenemos en nuestro servidor MongoDB dockerizado del RA5 (`mongo-srv`).
+A continuación se describen los pasos para crear una aplicación que accede a la base de datos **`florabotanica`** que tenemos en nuestro servidor MongoDB dockerizado llamado `mongo-srv`.
 
-Para este ejemplo utilizaremos la colección **`plantas`** ampliada con los campos `precio` y `foto`, de forma equivalente a los ejemplos anteriores. Un documento de ejemplo en MongoDB tendrá la siguiente estructura:
+Para este ejemplo utilizaremos la colección **`plantas`** de forma equivalente a los ejemplos anteriores. Un documento de ejemplo en MongoDB tendrá la siguiente estructura:
 
 ```json
 {
@@ -2736,7 +2736,7 @@ Para este ejemplo utilizaremos la colección **`plantas`** ampliada con los camp
 
 <span class="mi_sombreado">**EJ6 - PASO 1: Crear el proyecto**</span>
 
-Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://start.spring.io/), indicamos el nombre de la aplicación **`plantasMongo`** (con *Project: Maven*, *Language: Kotlin*, *Spring Boot 4.1.x* y *Java 21*) y añadimos las dependencias siguientes:
+Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://start.spring.io/), indicamos el nombre de la aplicación **`plantasMongo`**, las mismas opciones que en ejemplos anteriores y las dependencias siguientes:
 
 * **Spring Web**
 * **Thymeleaf**
@@ -2749,7 +2749,7 @@ Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://st
 
 <span class="mi_sombreado">**EJ6 - PASO 2: Añadir configuración de conexión a nuestra BD**</span>
 
-Añadimos las siguientes líneas al archivo `application.properties` (en `src/main/resources/`) sustituyendo los datos si usaste otro usuario, contraseña o nombre de base de datos en el contenedor de MongoDB del RA5:
+Añadimos las siguientes líneas al archivo `application.properties` (en `src/main/resources/`) sustituyendo los datos si usaste otro usuario, contraseña o nombre de base de datos en el contenedor de MongoDB:
 
 ```properties
 # ============================================
@@ -2758,7 +2758,7 @@ Añadimos las siguientes líneas al archivo `application.properties` (en `src/ma
 spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin
 ```
 
-> **Recuerda:**
+> **Importante:**
 > * En Spring Boot 4.x las propiedades de conexión utilizan el prefijo `spring.mongodb.*` (en versiones 3.x anteriores se utilizaba `spring.data.mongodb.uri`).
 > * Como el usuario `admin` fue creado en la base de datos de autenticación `admin` del contenedor Docker, debemos indicar `?authSource=admin` al final de la URI para que valide correctamente las credenciales antes de acceder a `florabotanica`.
 
@@ -2785,9 +2785,9 @@ data class Planta(
 
 **Explicación del código:**
 
-* **`@Document(collection = "plantas")`**: Indica a Spring Data MongoDB que esta clase representa los documentos almacenados en la colección `plantas`.
-* **Valores por defecto (`= 0`, `= ""`, `= null`)**: En MongoDB el esquema es flexible y algún documento antiguo podría no tener todos los campos (por ejemplo, carecer de `foto` o `precio`). Al asignar valores por defecto en el `data class`, Spring puede instanciar el objeto sin errores aunque falte algún atributo en el BSON, y además facilita el enlace con los formularios de Thymeleaf.
-* **¿Qué pasa con el campo `_id`?** En MongoDB todo documento tiene un `_id` (`ObjectId`), pero en nuestro modelo usamos `id_planta` como identificador de negocio para mantener el mismo funcionamiento que en el RA5 y en los ejemplos anteriores. Si no declaramos ningún campo llamado `id` ni anotado con `@Id`, MongoDB genera el `_id` automáticamente al insertar y Spring lo ignora al mapear la clase `Planta`.
+- **`@Document(collection = "plantas")`**: Indica a Spring Data MongoDB que esta clase representa los documentos almacenados en la colección `plantas`.
+- **Valores por defecto (`= 0`, `= ""`, `= null`)**: En MongoDB el esquema es flexible y algún documento antiguo podría no tener todos los campos (por ejemplo, carecer de `foto` o `precio`). Al asignar valores por defecto en el `data class`, Spring puede instanciar el objeto sin errores aunque falte algún atributo en el BSON, y además facilita el enlace con los formularios de Thymeleaf.
+- **¿Qué pasa con el campo `_id`?** En MongoDB todo documento tiene un `_id` (`ObjectId`), pero en nuestro modelo usamos `id_planta` como identificador de negocio para mantener el mismo funcionamiento que en los ejemplos anteriores. Si no declaramos ningún campo llamado `id` ni anotado con `@Id`, MongoDB genera el `_id` automáticamente al insertar y Spring lo ignora al mapear la clase `Planta`.
 
 **Añadir el repositorio**: Nuestro repositorio interactúa directamente con MongoDB. Para ello inyectamos **`MongoTemplate`**, que cumple un papel análogo al de `JdbcClient` en Spring JDBC pero orientado a documentos BSON.
 
@@ -2854,9 +2854,9 @@ class PlantaRepository(private val mongoTemplate: MongoTemplate) {
 
 **Explicación del código:**
 
-* **`Criteria.where("id_planta").`is`(id)`**: Es el equivalente en Spring Data MongoDB a `Filters.eq("id_planta", id)` del RA5. En Kotlin, la palabra `is` es una palabra reservada del lenguaje, por lo que debe escribirse entre comillas invertidas (`` `is` ``).
-* **Cálculo de `nuevoId` en `crear()`**: A diferencia de MySQL, MongoDB no dispone de columnas `AUTO_INCREMENT` para campos personalizados como `id_planta` (solo autogenera `_id`). Por ello ordenamos de forma descendente (`Sort.Direction.DESC`) con `.limit(1)` para obtener el mayor `id_planta` existente y sumarle `1`.
-* **`Update().set(...)` y `updateFirst()`**: Aplica el operador `$set` de MongoDB sobre el primer documento que coincida con el filtro, modificando únicamente los campos indicados sin sobrescribir el documento completo (preservando `_id` u otros campos adicionales que pudiera tener el documento).
+- **`Criteria.where("id_planta").`is`(id)`**: Es el equivalente en Spring Data MongoDB a `Filters.eq("id_planta", id)`. En Kotlin, la palabra `is` es una palabra reservada del lenguaje, por lo que debe escribirse entre comillas invertidas (`` `is` ``).
+- **Cálculo de `nuevoId` en `crear()`**: A diferencia de MySQL, MongoDB no dispone de columnas `AUTO_INCREMENT` para campos personalizados como `id_planta` (solo autogenera `_id`). Por ello ordenamos de forma descendente (`Sort.Direction.DESC`) con `.limit(1)` para obtener el mayor `id_planta` existente y sumarle `1`.
+- **`Update().set(...)` y `updateFirst()`**: Aplica el operador `$set` de MongoDB sobre el primer documento que coincida con el filtro, modificando únicamente los campos indicados sin sobrescribir el documento completo (preservando `_id` u otros campos adicionales que pudiera tener el documento).
 
 **Añadir el servicio**: El **servicio** mantiene exactamente la misma estructura que en Spring JDBC. Creamos `PlantaService.kt` dentro de `src/main/kotlin/com/example/plantasMongo/service/`:
 
@@ -2954,18 +2954,21 @@ class PlantaController(private val plantaService: PlantaService) {
 <span class="mi_sombreado">**EJ6 - PASO 4, 5 y 6: Añadir las vistas Thymeleaf, fotos e inicio**</span>
 
 Reutilizamos exactamente las mismas cuatro vistas del Ejemplo 3 dentro de `src/main/resources/templates/`:
-* `plantas.html` (cambiando el título si lo deseas a *"Catálogo de plantas MongoDB"*).
-* `detallePlanta.html`
-* `formPlanta.html`
-* `errorPlanta.html`
+
+- `plantas.html` (cambiando el título si lo deseas a *"Catálogo de plantas MongoDB"*).
+- `detallePlanta.html`
+- `formPlanta.html`
+- `errorPlanta.html`
 
 Y dentro de `src/main/resources/static/` colocamos:
-* La carpeta `fotos/` con las imágenes de las plantas (`aloe.jpg`, `lavanda.jpg`, etc.).
-* El archivo `index.html` del Ejemplo 3, cambiando el texto del botón principal a *"Entrar al catálogo MongoDB"*.
+
+- La carpeta `fotos/` con las imágenes de las plantas (`aloe.jpg`, `lavanda.jpg`, etc.).
+- El archivo `index.html` del Ejemplo 3, cambiando el texto del botón principal a *"Entrar al catálogo MongoDB"*.
+
 
 !!! success "Prueba y analiza el ejemplo"
 
-    1. Asegúrate de que tu contenedor Docker `mongo-srv` del RA5 está arrancado y contiene la base de datos `florabotanica`.
+    1. Asegúrate de que tu contenedor Docker `mongo-srv` está arrancado y contiene la base de datos `florabotanica`.
     2. Ejecuta la aplicación Spring Boot y comprueba que puedes listar, consultar en detalle, añadir, editar y borrar plantas en MongoDB desde el navegador.
     3. Verifica desde `mongosh` (`db.plantas.find()`) que los cambios realizados en la web se persisten en MongoDB con su `_id` generado automáticamente.
 
@@ -3028,7 +3031,7 @@ Y dentro de `src/main/resources/static/` colocamos:
 
     ??? quote "Solución"
 
-        ✅ **A)** Tal como vimos en el RA5 al diferenciar `updateOne` con `$set` frente a `replaceOne`, usar `Update().set(...)` con `updateFirst` modifica solo los campos especificados en el primer documento que cumpla la condición `Query`, evitando la pérdida accidental de atributos extra o metadatos del documento.
+        ✅ **A)** Tal como vimos al diferenciar `updateOne` con `$set` frente a `replaceOne`, usar `Update().set(...)` con `updateFirst` modifica solo los campos especificados en el primer documento que cumpla la condición `Query`, evitando la pérdida accidental de atributos extra o metadatos del documento.
 
         ❌ **B)** Las operaciones de actualización no alteran la naturaleza flexible (*schemaless*) de las colecciones en MongoDB.
 
@@ -3059,11 +3062,12 @@ Y dentro de `src/main/resources/static/` colocamos:
         ❌ **D)** El valor mantiene su tipo `Int` al construirse la consulta BSON; si se convirtiera a `String`, no coincidiría con el campo numérico `id_planta` almacenado en MongoDB.
 
 
-<span class="mis_ejemplos">Ejemplo 7: Trabajando con información de varias colecciones (`$lookup` y `$unwind`)</span>
 
-Al igual que en el Ejemplo 4 realizábamos un `INNER JOIN` entre varias tablas en MySQL, en MongoDB podemos cruzar información de varias colecciones utilizando **pipelines de agregación** (`$match`, `$lookup`, `$unwind`, `$project`), tal como vimos en el **Ejemplo 8 del RA5**.
+<span class="mis_ejemplos">Ejemplo 7: Trabajando con información de varias colecciones</span>
 
-Recuerda que, además de la colección `plantas`, en nuestra base de datos `florabotanica` del RA5 tenemos la colección **`facturas`**, cuyos documentos tienen la siguiente estructura:
+Al igual que en el Ejemplo 4 realizábamos un `INNER JOIN` entre varias tablas en MySQL, en MongoDB podemos cruzar información de varias colecciones utilizando **pipelines de agregación** (`$match`, `$lookup`, `$unwind`, `$project`).
+
+Recuerda que, además de la colección `plantas`, en nuestra base de datos `florabotanica` tenemos la colección **`facturas`**, cuyos documentos tienen la siguiente estructura:
 
 | Campo | Tipo |
 | :--- | :--- |
@@ -3073,7 +3077,7 @@ Recuerda que, además de la colección `plantas`, en nuestra base de datos `flor
 | `precio` | Integer / Double |
 | `cantidad` | Integer |
 
-Vamos a ampliar la aplicación para poder consultar el **detalle de cada factura**, mostrando un **desplegable para elegir la factura** y una **tabla con sus líneas** (combinando el nombre de la planta desde `plantas`) junto con los **totales e IVA**.
+Vamos a ampliar la aplicación para poder consultar el **detalle de cada factura**, mostrando un **desplegable para elegir su número** y una **tabla con sus líneas** (combinando el nombre de la planta desde `plantas`) junto con los **totales e IVA**.
 
 
 
@@ -3157,7 +3161,7 @@ class FacturaRepository(private val mongoTemplate: MongoTemplate) {
 
 **Explicación del código:**
 
-* **`Aggregation.newAggregation(...)`**: Construye exactamente la misma tubería de etapas que escribíamos manualmente con `Document("\$lookup", ...)` en el RA5, pero de forma tipada y legible en Kotlin.
+* **`Aggregation.newAggregation(...)`**: Construye exactamente la misma tubería de etapas que escribíamos manualmente con `Document("\$lookup", ...)` pero de forma tipada y legible en Kotlin.
 * **`Aggregation.group("id_factura")`**: Agrupa las líneas repetidas de una misma factura para obtener una sola entrada por `id_factura` con su fecha.
 * **`Aggregation.lookup(...)` y `Aggregation.unwind(...)`**: Cruza `facturas` con `plantas` por `id_planta` y desenrolla el array resultante en un subdocumento `planta` para poder acceder a `planta.nombre_comun`.
 * **`ArithmeticOperators.Multiply`**: Equivale al operador `$multiply` de MongoDB para calcular el `subtotal` directamente en el servidor. Además, `MongoTemplate` convierte automáticamente resultados enteros o decimales al tipo `Double` de `LineaFactura`.
@@ -3324,7 +3328,7 @@ Y añadimos en `plantas.html` un botón junto al de *"Agregar nueva planta"* par
 
 > **Prueba y analiza el ejemplo**
 >
-> 1. Asegúrate de haber importado los datos de la colección `facturas` en tu BD `florabotanica` (tal como hiciste en el RA5).
+> 1. Asegúrate de haber importado los datos de la colección `facturas` en tu BD `florabotanica`.
 > 2. Prueba el código del ejemplo y verifica que al seleccionar una factura muestra los nombres de las plantas cruzados desde la colección `plantas`, sus subtotales y el cálculo del IVA.
 
 
