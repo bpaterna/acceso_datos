@@ -52,7 +52,7 @@ Además tiene tres pilares:
 
 Las anotaciones son etiquetas especiales que se colocan encima de clases, funciones o atributos para decirle a Spring cómo debe comportarse con ese código. Las anotaciones son, por tanto, la forma en la que Spring entiende la aplicación. Spring tiene muchísimas anotaciones, porque es un framework muy grande y sirve para muchos tipos de proyectos (web MVC, microservicios, seguridad, batch, mensajería, etc.).
 
-En nuestro caso, como vamos a trabajar únicamente con Spring Boot, API REST, vistas HTML y Spring JDBC (consultas SQL), no es necesario aprender todas las anotaciones que ofrece Spring. Basta con conocer un conjunto reducido de anotaciones básicas, suficientes para desarrollar un backend completo y funcional.
+En nuestro caso, como vamos a trabajar únicamente con Spring Boot, API REST, vistas HTML, Spring JDBC (consultas SQL) y Spring Data MongoDB, no es necesario aprender todas las anotaciones que ofrece Spring. Basta con conocer un conjunto reducido de anotaciones básicas, suficientes para desarrollar un backend completo y funcional.
 
 En las siguientes tablas se recogen las anotaciones más importantes que utilizaremos (a medida que avancemos, irán apareciendo otras anotaciones adicionales que se introducirán solo cuando sean necesarias para la aplicación):
 
@@ -3123,6 +3123,7 @@ import org.springframework.data.mongodb.core.MongoTemplate
 import org.springframework.data.mongodb.core.aggregation.Aggregation
 import org.springframework.data.mongodb.core.aggregation.ArithmeticOperators
 import org.springframework.data.mongodb.core.query.Criteria
+import org.springframework.data.mongodb.core.query.Query
 import org.springframework.stereotype.Repository
 
 @Repository
@@ -3159,7 +3160,6 @@ class FacturaRepository(private val mongoTemplate: MongoTemplate) {
 
     fun fechaFactura(idFactura: Int): String {
         val query = Query(Criteria.where("id_factura").`is`(idFactura))
-
         var fecha = mongoTemplate.findOne(query, FacturaResumen::class.java, "facturas")?.fecha
         return if (fecha == null) "" else fecha
     }
@@ -3358,7 +3358,7 @@ Estas son las capturas de pantalla:
 
 <span class="mis_ejemplos">Ejemplo 8: Creando informes PDF desde MongoDB</span>
 
-Igual que hicimos en el **Ejemplo 5** con MySQL, podemos generar un informe en PDF (por ejemplo, la factura lista para imprimir) utilizando la librería **OpenPDF** y la misma arquitectura de servicio y controlador. Esto demuestra que la capa que genera el informe (`PdfService`) es totalmente independiente del origen de datos (MySQL o MongoDB).
+Igual que hicimos en el **Ejemplo 5** con MySQL, podemos generar un informe en PDF (por ejemplo, la factura lista para imprimir) utilizando la librería **OpenPDF** y la misma arquitectura de servicio y controlador.
 
 
 <span class="mi_sombreado">**EJ8 - PASO 1: Añadir la dependencia al `pom.xml`**</span>
@@ -3374,7 +3374,7 @@ Igual que hicimos en el **Ejemplo 5** con MySQL, podemos generar un informe en P
 
 <span class="mi_sombreado">**EJ8 - PASO 2: Añadir el botón en `facturas.html`**</span>
 
-Debajo de la tabla de resultados (dentro del bloque `th:if="${lineas != null and lineas.size() > 0}"`), añadimos el botón para descargar la factura en PDF:
+Debajo de la tabla de resultados (dentro del bloque `th:if="${lineas != null and lineas.size() > 0}"` justo debajo de </table>), añadimos el botón para descargar la factura en PDF:
 
 ```html
 <div class="d-flex justify-content-end mb-4">
@@ -3406,7 +3406,7 @@ import java.io.ByteArrayOutputStream
 @Service
 class FacturaPdfService {
 
-    fun generarPdfFactura(idFactura: Int, lineas: List<LineaFactura>): ByteArrayInputStream {
+    fun generarPdfFactura(idFactura: Int, fecha: String, lineas: List<LineaFactura>): ByteArrayInputStream {
         val document = Document(PageSize.A4)
         val out = ByteArrayOutputStream()
 
