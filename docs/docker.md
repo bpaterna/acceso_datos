@@ -534,29 +534,32 @@ florabotanica> exit
 ```
 
 
+<span class="mi_h3">5.3. Trabajar con colecciones independientes</span>
 
 
+En caso de querer exportar solamente una colección a un fichero json para importarla en otro servidor podemos seguir estos pasos:
 
-En caso de querer exportar solamente una colección a un fichero json se puede utilizar el comando:
+**1. Exportar la colección:**
 
 ```console
 # mongoexport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --out=/tmp/plantas.json --jsonArray --pretty
 ```
 
-Luego copiar el fichero al anfitrión:
+**2. Copiar el `JSON` al anfitrión:**
 
 ```console
 $ docker cp mongo-srv:/tmp/plantas.json ./plantas.json
 ```
 
-Y del anfitrión al nuevo contenedor
+
+**3. Copiar el `JSON` del anfitrión al nuevo contenedor:**
 
 ```console
 $ docker cp plantas.json mongo-srv2:/tmp/plantas.json
 ```
 
 
-Y para restaurarlo en el nuevo contenedor:
+**4. Restaurar:**
 
 ```console
 # mongoimport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --file=plantas.json --jsonArray
