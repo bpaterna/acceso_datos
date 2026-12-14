@@ -458,7 +458,7 @@ Este comando crea un dump de la DB `florabotanica` y lo escribe en un directorio
 $ docker exec mongo-srv sh -c 'mongodump --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --archive=/tmp/florabotanica.archive --gzip'
 ```
 
-Este comando copia el fichero al host:
+Este comando copia el fichero al anfitrión:
 
 ```console
 $ docker cp mongo-srv:/tmp/florabotanica.archive ./florabotanica.archive
@@ -533,6 +533,34 @@ florabotanica> exit
 # exit
 ```
 
+
+
+
+
+En caso de querer exportar solamente una colección a un fichero json se puede utilizar el comando:
+
+```console
+# mongoexport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --out=/tmp/plantas.json --jsonArray --pretty
+```
+
+Luego copiar el fichero al anfitrión:
+
+```console
+$ docker cp mongo-srv:/tmp/plantas.json ./plantas.json
+```
+
+Y del anfitrión al nuevo contenedor
+
+```console
+$ docker cp plantas.json mongo-srv2:/tmp/plantas.json
+```
+
+
+Y para restaurarlo en el nuevo contenedor:
+
+```console
+# mongoimport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --file=plantas.json --jsonArray
+```
 
 
 ---
