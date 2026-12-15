@@ -8,7 +8,7 @@
 | Revisión | Fecha      | Descripción                                                               |
 |----------|------------|---------------------------------------------------------------------------|
 | 1.0      | 06-05-2026 | Adaptación de los materiales a markdown                                   |
-| 1.1      | 15-12-2026  | simplificación de los procesos de exportación e importación de las BD |
+| 1.1      | 15-12-2026  | Simplificación de los procesos de exportación e importación de las BD |
 
 
 
@@ -16,7 +16,7 @@
 !!! info "Cómo leer los comandos de este documento"
     El símbolo al inicio de cada línea indica **dónde** debes escribir el comando. **No debes copiar el símbolo, solo el comando**:
 
-    - **`$`** *(en Linux/Mac/Git Bash)*, **`PS>`** *(en PowerShell)* o **`C:\>`** *(en CMD)* → En la **terminal de tu ordenador** (anfitrión).
+    - **`$`** o **`C:\>`** → En tu ordenador anfitrión (la terminal en Linux/Mac o CMD en Windows).
     - **`#`** → En la **terminal dentro del contenedor** Docker (`bash` o `sh`).
     - **`mysql>`** → Dentro de la **consola de MySQL**.
     - **`mongosh>`** *(en pantalla verás `admin>` o `florabotanica>`)* → Dentro de la **consola de MongoDB**.
@@ -39,7 +39,7 @@ La siguiente tabla recoge algunos de los comandos que utilizaremos durante este 
 |run| **docker run --name mi-c -e VAR=valor -p 8080:80 -v datos:/data -d imagen:tag** Crea y ejecuta un contenedor a partir de una imagen; opciones controlan nombre, puertos, volúmenes, variables, modo detached, etc          |
 |ps| **docker ps** Lista contenedores en ejecución <br />**docker ps -a** Lista todos (incluidos detenidos)         |
 |logs| **docker logs mi-c** Muestra la salida (stdout/stderr) del contenedor <br />**docker logs -n 10 mi-c** Muestra las 10 últimas líneas <br />**docker logs -f** Para seguir en tiempo real    |
-|exec -it| Ejecuta un comando dentro de un contenedor en ejecución<br /> -i mantiene stdin <br />-t asigna un pseudo-TTY (útil para shells interactivos) <br />**docker exec -it mi-c bash** Ejecuta “bash” en el  contenedor <br />**docker exec -d mi-c touch /tmp/prueba** Ejecuta “touch” en el contenedor, (creará un fichero llamado “prueba” dentro del directorio “tmp”) |
+|exec | Ejecuta un comando dentro de un contenedor en ejecución<br /> -i mantiene stdin <br />-t asigna un pseudo-TTY (útil para shells interactivos) <br /> -d ejecuta el comando en segundo plano (detached) <br />**docker exec -it mi-c bash** Ejecuta “bash” en el  contenedor <br />**docker exec -d mi-c touch /tmp/prueba** Ejecuta “touch” en el contenedor, (creará un fichero llamado “prueba” dentro del directorio “/tmp”) |
 |start| **docker start mi-c** Inicia un contenedor detenido       |
 |stop| **docker stop mi-c** Detiene un contenedor iniciado     |
 |rm| **docker rm mi-c** Elimina un contenedor     |
@@ -48,13 +48,13 @@ La siguiente tabla recoge algunos de los comandos que utilizaremos durante este 
 
 **Más ejemplos de cómo copiar archivos entre el contenedor y el ordenador anfitrión:**
 
-Copia del anfitrión a la capeta /tmp del contenedor:
+Copia del anfitrión a la carpeta /tmp del contenedor:
 
 ```console
 $ docker cp florabotanica_dump.mysql mysql-srv:/tmp/florabotanica_dump.mysql
 ```
 
-Copia de la capeta /tmp del contenedor al anfitrión:
+Copia de la carpeta /tmp del contenedor al anfitrión:
 
 ```console
 $ docker cp mysql-srv:/tmp/florabotanica_dump.mysql ./florabotanica_dump.mysql
@@ -110,7 +110,7 @@ PS> wsl --install
 
 **5. Verificar que Docker funciona**
 
-- Abre **PowerShell**, **CMD** o **Ubuntu (WSL)**.
+- Abre un **Terminal** (Linux) o **CMD** (Windows).
 - Comprueba la versión instalada:
 
 ```console
@@ -177,12 +177,15 @@ Introduce la contraseña configurada en el paso 1:
 # mysql -u root -p
 ```
 
-Si aparece el prompt `mysql>` es que hemos entrado al servidor correctamete y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
+Si aparece el prompt `mysql>` es que hemos entrado al servidor correctamente y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
 
 
 <span class="mi_h3">Copiar la BD a otro servidor</span>
 
 A veces necesitamos llevar nuestra BD a otro servidor (por ejemplo el docker que tenemos en casa). A continuación se describen los pasos para llevar la BD de un servidor a otro. 
+
+> **Importante:**
+> `mysql-srv2` es el nombre de un hipotético contenedor de destino (por ejemplo, en otro ordenador, o si tienes un segundo contenedor en otro puerto).
 
 
 **Exportar la base de datos del servidor de origen**
@@ -190,7 +193,7 @@ A veces necesitamos llevar nuestra BD a otro servidor (por ejemplo el docker que
 A partir de la BD existente en el servidor del contenedor `mysql-srv` la siguiente instrucción genera un archivo llamado `florabotanica_dump.mysql` en el directorio actual del ordenador anfitrión.
 
 ```console
-$ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysqldump --no-tablespaces --routines -u root --databases --add-drop-database florabotanica > florabotanica_dump.mysql
+$ docker exec -e MYSQL_PWD=hola01 mysql-srv mysqldump --no-tablespaces --routines -u root --databases --add-drop-database florabotanica > florabotanica_dump.mysql
 ```
 
 
@@ -216,7 +219,7 @@ A continuación se describen los pasos para crear el contenedor y comprobar el f
 **1. Crear el contenedor**
 
 ```console
-$ docker run -d --name mongo-srv -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_INITDB_ROOT_PASSWORD=hola01 -p 27017:27017 mongo:6
+$ docker run -d --name mongo-srv -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_INITDB_ROOT_PASSWORD=hola01 -p 27017:27017 mongo:7
 ```
 
 **Explicación de las opciones utilizadas**
@@ -258,12 +261,15 @@ Utiliza las credenciales definidas en el paso 1:
 ```
 
 
-Si aparece el prompt `admin>` es que hemos entrado al servidor correctamete y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
+Si aparece el prompt `admin>` es que hemos entrado al servidor correctamente y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
 
 
 <span class="mi_h3">Copiar la BD a otro contenedor</span>
 
 A continuación se describen los pasos para exportar la BD en el servidor de origen e importarla en el de destino. Se asume usuario y contraseña utilizados en la creación del contenedor.
+
+> **Importante:**
+> `mongo-srv2` es el nombre de un hipotético contenedor de destino (por ejemplo, en otro ordenador, o si tienes un segundo contenedor en otro puerto).
 
 
 **Exportar la base de datos del servidor de origen**
@@ -290,31 +296,18 @@ $ docker exec -i mongo-srv2 mongorestore --uri="mongodb://admin:hola01@127.0.0.1
 
 En caso de querer exportar solamente una colección a un fichero json para importarla en otro servidor podemos seguir estos pasos:
 
-**1. Exportar la colección:**
+**1. Exportar la colección (al directorio actual del anfitrión)**
 
 ```console
-# mongoexport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --out=/tmp/plantas.json --jsonArray --pretty
+$ docker exec mongo-srv mongoexport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --jsonArray --pretty > plantas.json
 ```
 
-**2. Copiar el `JSON` al anfitrión:**
+**2. Importar la colección en el servidor de destino:**
 
 ```console
-$ docker cp mongo-srv:/tmp/plantas.json ./plantas.json
+$ docker exec -i mongo-srv2 mongoimport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --jsonArray --drop < plantas.json
 ```
 
-
-**3. Copiar el `JSON` del anfitrión al nuevo contenedor:**
-
-```console
-$ docker cp plantas.json mongo-srv2:/tmp/plantas.json
-```
-
-
-**4. Restaurar en una BD existente:**
-
-```console
-# mongoimport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --file=plantas.json --jsonArray
-```
 
 
 ---
