@@ -281,7 +281,6 @@ La siguiente instrucción restaura la BD contenida en el archivo `florabotanica_
 
 ```console
 $ docker exec -i mongo-srv2 mongorestore --uri="mongodb://admin:hola01@127.0.0.1:27017/?authSource=admin" --archive --drop < florabotanica_dump.mongo
-
 ```
 
 

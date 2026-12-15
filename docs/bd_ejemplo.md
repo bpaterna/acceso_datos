@@ -245,13 +245,27 @@ use florabotanica
 
 // Insertar documentos (si la colección no existe, se crea automáticamente)
 db.plantas.insertMany([
-  { id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, foto:"aloe.jpg" },
-  { id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, foto:"pino.jpg" },
-  { id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, foto:"cactus.jpg" }
+  {id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, foto: "aloe.jpg"},
+  {id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, foto: "pino.jpg"},
+  {id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, foto: "cactus.jpg"},
+  {id_planta: 4, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula", stock: 50, precio: 1.25, foto: "lavanda.jpg"},
+  {id_planta: 5, nombre_comun: "Rosal", nombre_cientifico: "Rosa", stock: 120, precio: 1.25, foto: "rosal.jpg"},
+  {id_planta: 6, nombre_comun: "Olivo", nombre_cientifico: "Olea europaea", stock: 800, precio: 1.25, foto: "olivo.jpg"}
 ])
 
-```
 
+db.facturas.insertMany([
+  {id_factura: 1, fecha: "2025-11-28", id_planta: 1, precio: 13, cantidad: 3},
+  {id_factura: 1, fecha: "2025-11-28", id_planta: 3, precio: 7, cantidad: 2},
+  {id_factura: 1, fecha: "2025-11-28", id_planta: 5, precio: 5, cantidad: 1},
+  {id_factura: 2, fecha: "2025-11-28", id_planta: 2, precio: 35, cantidad: 1},
+  {id_factura: 2, fecha: "2025-11-28", id_planta: 4, precio: 9, cantidad: 2},
+  {id_factura: 3, fecha: "2025-11-29", id_planta: 1, precio: 13, cantidad: 1},
+  {id_factura: 3, fecha: "2025-11-29", id_planta: 3, precio: 7, cantidad: 3},
+  {id_factura: 4, fecha: "2025-11-29", id_planta: 2, precio: 35, cantidad: 2},
+  {id_factura: 4, fecha: "2025-11-29", id_planta: 5, precio: 5, cantidad: 4}  
+])
+```
 
 
 <span class="mi_h3">Comandos útiles</span>
