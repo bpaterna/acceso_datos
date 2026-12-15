@@ -185,7 +185,7 @@ Si aparece el prompt `mysql>` es que hemos entrado al servidor correctamete y ya
 A veces necesitamos llevar nuestra BD a otro servidor (por ejemplo el docker que tenemos en casa). A continuación se describen los pasos para llevar la BD de un servidor a otro. 
 
 
-**Exportar la base de datos desde el servidor de origen**
+**Exportar la base de datos del servidor de origen**
 
 A partir de la BD existente en el servidor del contenedor `mysql-srv` la siguiente instrucción genera un archivo llamado `florabotanica_dump.mysql` en el directorio actual del ordenador anfitrión.
 
@@ -194,12 +194,12 @@ $ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysqldump --no-tablespaces --rout
 ```
 
 
-**Restaurar la copia de seguridad**
+**Restaurar la copia en el servidor de destino**
 
 La siguiente instrucción restaura la BD contenida en el archivo `florabotanica_dump.mysql` que se encuentra en el directorio actual del ordenador anfitrión en el servidor del contenedor `mysql-srv2`.
 
 ```console
-$ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysql -u root < florabotanica_dump.mysql
+$ docker exec -i -e MYSQL_PWD=hola01 mysql-srv2 mysql -u root < florabotanica_dump.mysql
 ```
 
 
@@ -266,7 +266,7 @@ Si aparece el prompt `admin>` es que hemos entrado al servidor correctamete y ya
 A continuación se describen los pasos para exportar la BD en el servidor de origen e importarla en el de destino. Se asume usuario y contraseña utilizados en la creación del contenedor.
 
 
-**Exportar la base de datos (dump) en el contenedor origen**
+**Exportar la base de datos del servidor de origen**
 
 A partir de la BD existente en el servidor del contenedor `mongo-srv` la siguiente instrucción genera un archivo llamado `florabotanica_dump.mongo` en el directorio actual del ordenador anfitrión.
 
@@ -275,9 +275,9 @@ A partir de la BD existente en el servidor del contenedor `mongo-srv` la siguien
 $ docker exec mongo-srv mongodump --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --archive > florabotanica_dump.mongo
 ```
 
-**Restaurar la copia en el contenedor destino**
-La siguiente instrucción restaura la BD contenida en el archivo `florabotanica_dump.mongo` que se encuentra en el directorio actual del ordenador anfitrión en el servidor del contenedor `mongo-srv2`.
+**Restaurar la copia en el servidor de destino**
 
+La siguiente instrucción restaura la BD contenida en el archivo `florabotanica_dump.mongo` que se encuentra en el directorio actual del ordenador anfitrión en el servidor del contenedor `mongo-srv2`.
 
 ```console
 $ docker exec -i mongo-srv2 mongorestore --uri="mongodb://admin:hola01@127.0.0.1:27017/?authSource=admin" --archive --drop < florabotanica_dump.mongo
