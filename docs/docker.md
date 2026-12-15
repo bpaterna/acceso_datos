@@ -161,6 +161,7 @@ Introduce la contraseña configurada en el paso 1:
 # mysql -u root -p
 ```
 
+Ya puedes trabajar normalmente desde la consola de mysql, tienen la BD de ejemplo y algunos comandos útiles en el documento [Ejemplos BD](bd_ejemplo.html))
 
 
 <span class="mi_h3">4.2. Copiar la BD a otro servidor</span>
@@ -168,10 +169,9 @@ Introduce la contraseña configurada en el paso 1:
 Para llevar la base de datos a otro servidor es necesario exportarla desde el servidor de origen e importarla en servidor de destino.
 
 
-
 **1. Exportar la base de datos (dump) en el servidor de origen**
 
-La siguiente instrucción generará un archivo llamado `florabotanica.sql` en el directorio actual de nuestro ordenador (anfitrión).
+La siguiente instrucción generará un archivo llamado `florabotanica_dump.mysql` en el directorio actual del ordenador anfitrión.
 
 ```console
 $ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysqldump --no-tablespaces --routines -u root --databases --add-drop-database florabotanica > florabotanica_dump.mysql
@@ -191,12 +191,6 @@ Se asume que el servidor de destino está en un contenedor llamado `mysql-srv2`.
 
 ```console
 $ docker cp florabotanica_dump.mysql mysql-srv2:/tmp/florabotanica_dump.mysql
-```
-
-Para verificar que el archivo se ha copiado correctamente:
-
-```console
-$ docker exec mysql-srv2 ls -l /tmp/florabotanica_dump.mysql
 ```
 
 
