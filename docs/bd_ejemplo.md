@@ -235,6 +235,24 @@ mysql> EXIT;
 
 ## 2. Ejemplo MongoDB
 
+A continuación tienes los scripts para replicar la BD de ejemplo MySQL que se está utilizando en estos apuntes:
+
+<span class="mi_h3">Colecciones</span>
+
+```js
+// Crear y seleccionar la base de datos
+use florabotanica
+
+// Insertar documentos (si la colección no existe, se crea automáticamente)
+db.plantas.insertMany([
+  { id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, foto:"aloe.jpg" },
+  { id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, foto:"pino.jpg" },
+  { id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, foto:"cactus.jpg" }
+])
+
+```
+
+
 
 <span class="mi_h3">Comandos útiles</span>
 
@@ -251,15 +269,12 @@ admin> show dbs
 admin> use florabotanica
 ```
 
-
-**Crear una colección e insertar documentos**
+**Consultar las colecciones existentes en la BD `florabotanica`**
 
 ```javascript
-florabotanica> db.plantas.insertMany([
-  { id_planta:1, nombre_comun: "Aloe Vera", nombre_cientifico: "Aloe barbadensis miller", stock: 7, precio: 2.5, foto:"aloe.jpg" },
-  { id_planta:2, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula angustifolia", stock: 3, precio: 1.8, foto:"lavanda.jpg" }
-])
+florabotanica> show collections
 ```
+
 
 **Listar documentos de la colección `plantas`**
 

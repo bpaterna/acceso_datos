@@ -5,9 +5,10 @@
 
 <span class="mi_h3">Revisiones</span>
 
-| Revisión | Fecha      | Descripción                             |
-|----------|------------|-----------------------------------------|
-| 1.0      | 06-05-2026 | Adaptación de los materiales a markdown |
+| Revisión | Fecha      | Descripción                                                               |
+|----------|------------|---------------------------------------------------------------------------|
+| 1.0      | 06-05-2026 | Adaptación de los materiales a markdown                                   |
+| 1.1      | 15-12-2026  | simplificación de los procesos de exportación e importación de las BD |
 
 
 
@@ -43,6 +44,21 @@ La siguiente tabla recoge algunos de los comandos que utilizaremos durante este 
 |stop| **docker stop mi-c** Detiene un contenedor iniciado     |
 |rm| **docker rm mi-c** Elimina un contenedor     |
 |cp| **docker cp host_file mi-c:/ruta/** Copia del anfitrión al contenedor<br />**docker cp mi-c:/tmp/prueba ./** Copia del contenedor al directorio actual del anfitrión                    |
+
+
+**Más ejemplos de cómo copiar archivos entre el contenedor y el ordenador anfitrión:**
+
+Copia del anfitrión a la capeta /tmp del contenedor:
+
+```console
+$ docker cp florabotanica_dump.mysql mysql-srv:/tmp/florabotanica_dump.mysql
+```
+
+Copia de la capeta /tmp del contenedor al anfitrión:
+
+```console
+$ docker cp mysql-srv:/tmp/florabotanica_dump.mysql ./florabotanica_dump.mysql
+```
 
 
 ## 3. Instalar Docker en Windows
@@ -112,7 +128,7 @@ $ docker run hello-world
 
 ## 4. Contenedor de MySQL
 
-<span class="mi_h3">4.1. Crear contenedor y BD</span>
+A continuación se describen los pasos para crear el contenedor y comprobar el funcionamiento del servidor MySQL.
 
 **1. Crear el contenedor**
 
@@ -137,7 +153,7 @@ Explicación de las opciones utilizadas
 $ docker ps -a
 ```
 
-Deberías ver un contenedor llamado `mysql-srv` en la lista que ha aparecido.
+Debería aparecer un contenedor llamado `mysql-srv` en la lista.
 
 
 **3. Abrir una terminal dentro del contenedor**
@@ -161,91 +177,40 @@ Introduce la contraseña configurada en el paso 1:
 # mysql -u root -p
 ```
 
-Ya puedes trabajar normalmente desde la consola de mysql, tienen la BD de ejemplo y algunos comandos útiles en el documento [Ejemplos BD](bd_ejemplo.html))
+Si aparece el prompt `mysql>` es que hemos entrado al servidor correctamete y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
 
 
-<span class="mi_h3">4.2. Copiar la BD a otro servidor</span>
+<span class="mi_h3">Copiar la BD a otro servidor</span>
 
-Para llevar la base de datos a otro servidor es necesario exportarla desde el servidor de origen e importarla en servidor de destino.
+A veces necesitamos llevar nuestra BD a otro servidor (por ejemplo el docker que tenemos en casa). A continuación se describen los pasos para llevar la BD de un servidor a otro. 
 
 
-**1. Exportar la base de datos (dump) en el servidor de origen**
+**Exportar la base de datos desde el servidor de origen**
 
-La siguiente instrucción generará un archivo llamado `florabotanica_dump.mysql` en el directorio actual del ordenador anfitrión.
+A partir de la BD existente en el servidor del contenedor `mysql-srv` la siguiente instrucción genera un archivo llamado `florabotanica_dump.mysql` en el directorio actual del ordenador anfitrión.
 
 ```console
 $ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysqldump --no-tablespaces --routines -u root --databases --add-drop-database florabotanica > florabotanica_dump.mysql
 ```
 
-Para comprobar que se ha creado el archivo:
+
+**Restaurar la copia de seguridad**
+
+La siguiente instrucción restaura la BD contenida en el archivo `florabotanica_dump.mysql` que se encuentra en el directorio actual del ordenador anfitrión en el servidor del contenedor `mysql-srv2`.
 
 ```console
-$ ls -l
-```
-> Si utilizas CMD o PowerShell en Windows usa el comando `dir`
-
-
-**2. Copiar el archivo al servidor de destino**
-
-Se asume que el servidor de destino está en un contenedor llamado `mysql-srv2`.
-
-```console
-$ docker cp florabotanica_dump.mysql mysql-srv2:/tmp/florabotanica_dump.mysql
+$ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysql -u root < florabotanica_dump.mysql
 ```
 
 
-**3. Abrir una terminal dentro del contenedor de destino**
-
-```console
-$ docker exec -it mysql-srv2 bash
-```
-
-> Si la imagen no dispone de `bash`, utiliza:
->
-> ```console
-> $ docker exec -it mysql-srv2 sh
-> ```
-
-
-
-**4. Conectarse a MySQL**
-
-Introduce la contraseña del usuario root cuando se solicite:
-
-```console
-# mysql -u root -p
-```
-
-
-
-**5. Restaurar la copia de seguridad**
-
-Importa el archivo SQL:
-
-```sql
-mysql> SOURCE /tmp/florabotanica_dump.mysql;
-```
-
-
-**6. Comprobar tablas y procedimientos**
-
-```sql
-mysql> show tables;
-```
-
-```sql
-mysql> SELECT ROUTINE_TYPE, ROUTINE_NAME
-       FROM information_schema.ROUTINES
-       WHERE ROUTINE_SCHEMA = DATABASE();
-```
-
-
+> **Importante:**
+> Comprueba que tu archivo se importa correctamente consultando la información de la BD.
 
 
 
 ## 5. Contenedor de MongoDB
 
-<span class="mi_h3">5.1. Crear contenedor y BD</span>
+A continuación se describen los pasos para crear el contenedor y comprobar el funcionamiento del servidor MongoDB.
 
 
 **1. Crear el contenedor**
@@ -269,8 +234,7 @@ $ docker run -d --name mongo-srv -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_IN
 ```console
 $ docker ps -a
 ```
-
-Deberías ver un contenedor llamado `mongo-srv` en la lista que ha aparecido.
+Debería aparecer un contenedor llamado `mongo-srv` en la lista.
 
 **3. Abrir una terminal dentro del contenedor**
 
@@ -294,99 +258,35 @@ Utiliza las credenciales definidas en el paso 1:
 ```
 
 
+Si aparece el prompt `admin>` es que hemos entrado al servidor correctamete y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
 
 
+<span class="mi_h3">Copiar la BD a otro contenedor</span>
+
+A continuación se describen los pasos para exportar la BD en el servidor de origen e importarla en el de destino. Se asume usuario y contraseña utilizados en la creación del contenedor.
 
 
-<span class="mi_h3">5.2. Copiar la BD a otro contenedor</span>
+**Exportar la base de datos (dump) en el contenedor origen**
 
+A partir de la BD existente en el servidor del contenedor `mongo-srv` la siguiente instrucción genera un archivo llamado `florabotanica_dump.mongo` en el directorio actual del ordenador anfitrión.
 
-**1. Exportar la base de datos (dump) en el contenedor origen**
-Se asume usuario y contraseña utilizados en la creación del contenedor.
-
-Este comando crea un dump de la DB `florabotanica` y lo escribe en un directorio temporal dentro del contenedor:
 
 ```console
-$ docker exec mongo-srv sh -c 'mongodump --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --archive=/tmp/florabotanica.archive --gzip'
+$ docker exec mongo-srv mongodump --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --archive > florabotanica_dump.mongo
 ```
 
-Este comando copia el fichero al anfitrión:
+**Restaurar la copia en el contenedor destino**
+La siguiente instrucción restaura la BD contenida en el archivo `florabotanica_dump.mongo` que se encuentra en el directorio actual del ordenador anfitrión en el servidor del contenedor `mongo-srv2`.
+
 
 ```console
-$ docker cp mongo-srv:/tmp/florabotanica.archive ./florabotanica.archive
-```
+$ docker exec -i mongo-srv2 mongorestore --uri="mongodb://admin:hola01@127.0.0.1:27017/?authSource=admin" --archive --drop < florabotanica_dump.mongo
 
-Para comprobar que se ha creado el archivo ejecuta el comando `ls -l` o `dir` si utilizas CMD o PowerShell en Windows.
-
-
-**2. Copiar el archivo al contenedor destino**
-Se asume que el contenedor destino se llama `mongo-srv2`.
-
-```console
-$ docker cp florabotanica.archive mongo-srv2:/tmp/florabotanica.archive
-```
-
-Comprueba dentro del contenedor destino:
-
-```console
-$ docker exec mongo-srv2 ls -l /tmp/florabotanica.archive
 ```
 
 
-**3. Abrir una terminal dentro del contenedor de destino**
 
-```console
-$ docker exec -it mongo-srv2 bash
-```
-
-> Si la imagen no dispone de `bash`, utiliza:
->
-> ```console
-> $ docker exec -it mongo-srv2 sh
-> ```
-
-
-**4. Restaurar la copia en el contenedor destino**
-Restaura la DB `florabotanica` usando `mongorestore` (usa las credenciales root del destino). Esto importará la base de datos desde el archivo archivado y comprimido:
-
-```console
-# mongorestore --uri="mongodb://admin:hola01@127.0.0.1:27017" --archive=/tmp/florabotanica.archive --gzip --nsFrom="florabotanica.*" --nsTo="florabotanica.*"
-```
-
-**5. Comprueba las bases de datos y los datos**
-Conéctate con `mongosh` (desde dentro del contenedor) y verifica:
-
-```console
-# mongosh "mongodb://admin:hola01@127.0.0.1:27017/admin"
-```
-
-```javascript
-admin> show dbs
-```
-
-```javascript
-admin> use florabotanica
-```
-
-```javascript
-florabotanica> db.plantas.find().pretty()
-```
-
-
-**6. Desconectarse de MongoDB**
-
-```javascript
-florabotanica> exit
-``` 
-
-**7. Salir de la terminal del contenedor**
-
-```console
-# exit
-```
-
-
-<span class="mi_h3">5.3. Trabajar con colecciones independientes</span>
+<span class="mi_h3">Trabajar con colecciones independientes</span>
 
 
 En caso de querer exportar solamente una colección a un fichero json para importarla en otro servidor podemos seguir estos pasos:
