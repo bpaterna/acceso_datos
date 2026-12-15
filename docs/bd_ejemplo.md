@@ -189,9 +189,7 @@ Si prefieres importar la BD directamente en tu servidor puedes descargar una cop
 | mysql> CREATE DATABASE florabotanica; | Crear la base de datos llamada `florabotanica` |
 | mysql> USE florabotanica; | Seleccionar la base de datos con la que se quiere trabajar     |
 | mysql> show tables; | Consultar las tablas existentes en la BD     |
-| SELECT ROUTINE_TYPE, ROUTINE_NAME
-FROM information_schema.ROUTINES
-WHERE ROUTINE_SCHEMA = DATABASE(); | Consultar las funciones y procedimientos almacenados en la BD     |
+| SELECT ROUTINE_TYPE, ROUTINE_NAME <br>FROM information_schema.ROUTINES <br>WHERE ROUTINE_SCHEMA = DATABASE(); | Consultar las funciones y procedimientos almacenados en la BD     |
 | mysql> SELECT * FROM plantas; | Listar todos los datos de la tabla `plantas`  |
 | mysql> EXIT; | Desconectarse del servidor MySQL  |
 
