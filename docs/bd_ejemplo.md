@@ -268,6 +268,13 @@ db.facturas.insertMany([
 ```
 
 
+<span class="mi_h3">Copia de la BD completa</span>
+
+Si prefieres importar la BD directamente en tu servidor puedes descargar una copia en el siguiente enlace: [florabotanica_dump.mongo](recursos/florabotanica_dump.mongo){:florabotanica_dump.mongo}
+
+
+
+
 <span class="mi_h3">Comandos útiles</span>
 
 
