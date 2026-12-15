@@ -182,20 +182,121 @@ Si prefieres importar la BD directamente en tu servidor puedes descargar una cop
 
 <span class="mi_h3">Comandos útiles</span>
 
+**Consultar las bases de datos existentes en el servidor**
 
-| Comando                | Descripción                                |
-|------------------------|--------------------------------------------|
-| mysql> SHOW DATABASES; | Consulta las bases de datos existentes en el servidor    |
-| mysql> CREATE DATABASE florabotanica; | Crea la base de datos llamada `florabotanica` |
-| mysql> DROP DATABASE florabotanica; | Elimina la base de datos llamada `florabotanica` |
-| mysql> USE florabotanica; | Selecciona la base de datos con la que se quiere trabajar     |
-| mysql> show tables; | Consulta las tablas existentes en la BD     |
-| SELECT ROUTINE_TYPE, ROUTINE_NAME <br>FROM information_schema.ROUTINES <br>WHERE ROUTINE_SCHEMA = DATABASE(); | Consulta funciones y procedimientos almacenados en la BD     |
-| mysql> SELECT * FROM plantas; | Lista todos los datos de la tabla `plantas`  |
-| mysql> EXIT; | Desconecta del servidor MySQL  |
+```sql
+mysql> SHOW DATABASES;
+```
+
+**Crear una base de datos llamada `florabotanica`**
+
+```sql
+mysql> CREATE DATABASE florabotanica;
+```
+
+**Eliminar una base de datos llamada `florabotanica`**
+
+```sql
+mysql> DROP DATABASE florabotanica;
+```
+
+**Seleccionar la base de datos con la que se quiere trabajar**
+
+```sql
+mysql> USE florabotanica;
+```
+
+**Consultar las tablas existentes en la BD**
+
+```sql
+mysql> show tables;
+```
+
+**Consultar funciones y procedimientos almacenados en la BD**
+
+```sql
+mysql> SELECT ROUTINE_TYPE, ROUTINE_NAME FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA = DATABASE();
+```
+
+**Listar todos los datos de la tabla `plantas`**
+
+```sql
+mysql> SELECT * FROM plantas;
+```
+
+**Desconecta del servidor MySQL**
+
+```sql
+mysql> EXIT;
+```
 
 
 
 
 ## 2. Ejemplo MongoDB
 
+
+<span class="mi_h3">Comandos útiles</span>
+
+
+**Consultar las bases de datos existentes en el servidor**
+
+```javascript
+admin> show dbs
+```
+
+**Crear y seleccionar la BD (MongoDB crea la base de datos cuando se insertan datos por primera vez)**
+
+```javascript
+admin> use florabotanica
+```
+
+
+**Crear una colección e insertar documentos**
+
+```javascript
+florabotanica> db.plantas.insertMany([
+  { id_planta:1, nombre_comun: "Aloe Vera", nombre_cientifico: "Aloe barbadensis miller", stock: 7, precio: 2.5, foto:"aloe.jpg" },
+  { id_planta:2, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula angustifolia", stock: 3, precio: 1.8, foto:"lavanda.jpg" }
+])
+```
+
+**Listar documentos de la colección `plantas`**
+
+```javascript
+florabotanica> db.plantas.find().pretty()
+```
+
+**Contar documentos de la colección `plantas`**
+
+```javascript
+florabotanica> db.plantas.countDocuments()
+```
+
+**Filtrar por `nombre_comun`**
+
+```javascript
+florabotanica> db.plantas.find({ nombre_comun: "Lavanda" }).pretty()
+```
+
+**Actualizar un documento (por ejemplo, cambiar el stock de Lavanda)**
+
+```javascript
+florabotanica> db.plantas.updateOne(
+        { nombre_comun: "Lavanda" },
+        { $set: { stock: 10 } }
+)
+```
+
+**Eliminar un documento (por ejemplo, Aloe Vera)**
+
+```javascript
+florabotanica> db.plantas.deleteOne({ nombre_comun: "Aloe Vera" })
+```
+
+
+**Desconectar del servidor**
+
+```javascript
+florabotanica> exit
+```
