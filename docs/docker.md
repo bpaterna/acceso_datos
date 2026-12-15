@@ -149,11 +149,11 @@ Explicación de las opciones utilizadas
 
 **2. Comprobar que el contenedor está funcionando**
 
+Debería aparecer un contenedor llamado `mysql-srv` en la lista.
+
 ```console
 $ docker ps -a
 ```
-
-Debería aparecer un contenedor llamado `mysql-srv` en la lista.
 
 
 **3. Abrir una terminal dentro del contenedor**
@@ -177,7 +177,7 @@ Introduce la contraseña definida en el paso 1:
 # mysql -u root -p
 ```
 
-Si aparece el prompt `mysql>` es que hemos entrado al servidor correctamente y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
+> **Nota:** Si aparece el prompt `mysql>` es que hemos entrado al servidor correctamente y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
 
 
 <span class="mi_h3">Copiar la BD a otro servidor</span>
@@ -232,10 +232,12 @@ $ docker run -d --name mongo-srv -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_IN
 
 **2. Comprobar que el contenedor está funcionando**
 
+Debería aparecer un contenedor llamado `mongo-srv` en la lista.
+
 ```console
 $ docker ps -a
 ```
-Debería aparecer un contenedor llamado `mongo-srv` en la lista.
+
 
 **3. Abrir una terminal dentro del contenedor**
 
@@ -259,7 +261,7 @@ Utiliza las credenciales definidas en el paso 1:
 ```
 
 
-Si aparece el prompt `admin>` es que hemos entrado al servidor correctamente y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
+> **Nota:** Si aparece el prompt `admin>` es que hemos entrado al servidor correctamente y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
 
 
 <span class="mi_h3">Copiar la BD a otro servidor</span>
