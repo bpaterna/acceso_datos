@@ -38,8 +38,8 @@ La siguiente tabla recoge algunos de los comandos que utilizaremos durante este 
 |pull| **docker pull mysql:8.0** Descarga imagen desde un registry (por defecto Docker Hub) al host local (se indica tag para evitar :latest)        |
 |run| **docker run --name mi-c -e VAR=valor -p 8080:80 -v datos:/data -d imagen:tag** Crea y ejecuta un contenedor a partir de una imagen; opciones controlan nombre, puertos, volúmenes, variables, modo detached, etc          |
 |ps| **docker ps** Lista contenedores en ejecución <br />**docker ps -a** Lista todos (incluidos detenidos)         |
-|logs| **docker logs mi-c** Muestra la salida (stdout/stderr) del contenedor <br />**docker logs -n 10 mi-c** Muestra las 10 últimas líneas <br />**docker logs -f** Para seguir en tiempo real    |
-|exec | Ejecuta un comando dentro de un contenedor en ejecución<br /> -i mantiene stdin <br />-t asigna un pseudo-TTY (útil para shells interactivos) <br /> -d ejecuta el comando en segundo plano (detached) <br />**docker exec -it mi-c bash** Ejecuta “bash” en el  contenedor <br />**docker exec -d mi-c touch /tmp/prueba** Ejecuta “touch” en el contenedor, (creará un fichero llamado “prueba” dentro del directorio “/tmp”) |
+|logs| **docker logs mi-c** Muestra la salida (stdout/stderr) del contenedor <br />**docker logs -n 10 mi-c** Muestra las 10 últimas líneas <br />**docker logs -f mi-c** Para seguir en tiempo real    |
+|exec | Ejecuta un comando dentro de un contenedor en ejecución<br /> -i mantiene stdin <br />-t asigna un pseudo-TTY (útil para shells interactivos) <br /> -d ejecuta el comando en segundo plano (detached) <br />**docker exec -it mi-c bash** Ejecuta “bash” en el  contenedor <br />**docker exec -d mi-c touch /tmp/prueba** Ejecuta “touch” en el contenedor (creará un fichero llamado “prueba” dentro del directorio “/tmp”) |
 |start| **docker start mi-c** Inicia un contenedor detenido       |
 |stop| **docker stop mi-c** Detiene un contenedor iniciado     |
 |rm| **docker rm mi-c** Elimina un contenedor     |
@@ -140,10 +140,10 @@ Explicación de las opciones utilizadas
 
 - `-d`: ejecuta el contenedor en segundo plano (*detached mode*).
 - `--name`: asigna un nombre al contenedor.
-- `-e`: define variables de entorno (en este caso, la contraseña del usuario root).
+- `-e`: define variables de entorno (la contraseña del usuario root).
 - `-p`: realiza el mapeo de puertos `host:contenedor`.
 
-> **Nota:** En este ejemplo se utiliza la contraseña `hola01` porque es un entorno de pruebas. En entornos reales se recomienda utilizar contraseñas más robustas.
+> **Nota:** En este ejemplo se utiliza la contraseña `hola01` porque es un entorno de pruebas. Utiliza contraseñas más robustas en entornos reales.
 
 
 
@@ -171,7 +171,7 @@ $ docker exec -it mysql-srv bash
 
 **4. Conectarse a MySQL**
 
-Introduce la contraseña configurada en el paso 1:
+Introduce la contraseña definida en el paso 1:
 
 ```console
 # mysql -u root -p
@@ -184,8 +184,7 @@ Si aparece el prompt `mysql>` es que hemos entrado al servidor correctamente y y
 
 A veces necesitamos llevar nuestra BD a otro servidor (por ejemplo el docker que tenemos en casa). A continuación se describen los pasos para llevar la BD de un servidor a otro. 
 
-> **Importante:**
-> `mysql-srv2` es el nombre de un hipotético contenedor de destino (por ejemplo, en otro ordenador, o si tienes un segundo contenedor en otro puerto).
+> **Importante:** `mysql-srv2` es el nombre de un hipotético contenedor de destino (por ejemplo, en otro ordenador, o si tienes un segundo contenedor en otro puerto).
 
 
 **Exportar la base de datos del servidor de origen**
@@ -206,8 +205,7 @@ $ docker exec -i -e MYSQL_PWD=hola01 mysql-srv2 mysql -u root < florabotanica_du
 ```
 
 
-> **Importante:**
-> Comprueba que tu archivo se importa correctamente consultando la información de la BD.
+> **Importante:** Comprueba que tu archivo se importa correctamente consultando la información de la BD.
 
 
 
@@ -224,10 +222,10 @@ $ docker run -d --name mongo-srv -e MONGO_INITDB_ROOT_USERNAME=admin -e MONGO_IN
 
 **Explicación de las opciones utilizadas**
 
-- **-d**: ejecuta el contenedor en segundo plano.
-- **--name**: nombre del contenedor.
-- **-e**: variables de entorno (usuario y contraseña root).
-- **-p**: mapeo de puertos `host:contenedor`.
+- `-d`: ejecuta el contenedor en segundo plano (*detached mode*).
+- `--name`: asigna un nombre al contenedor.
+- `-e`: define variables de entorno (el usuario y la contraseña root).
+- `-p`: realiza el mapeo de puertos `host:contenedor`.
 
 > **Nota:** En este ejemplo se utiliza la contraseña `hola01` porque es un entorno de pruebas. Utiliza contraseñas más robustas en entornos reales.
 
@@ -264,12 +262,11 @@ Utiliza las credenciales definidas en el paso 1:
 Si aparece el prompt `admin>` es que hemos entrado al servidor correctamente y ya podemos trabajar con bases de datos. La BD de ejemplo de estos apuntes está en el documento [Ejemplos BD](bd_ejemplo.html)
 
 
-<span class="mi_h3">Copiar la BD a otro contenedor</span>
+<span class="mi_h3">Copiar la BD a otro servidor</span>
 
-A continuación se describen los pasos para exportar la BD en el servidor de origen e importarla en el de destino. Se asume usuario y contraseña utilizados en la creación del contenedor.
+A veces necesitamos llevar nuestra BD a otro servidor (por ejemplo el docker que tenemos en casa). A continuación se describen los pasos para llevar la BD de un servidor a otro.
 
-> **Importante:**
-> `mongo-srv2` es el nombre de un hipotético contenedor de destino (por ejemplo, en otro ordenador, o si tienes un segundo contenedor en otro puerto).
+> **Importante:** `mongo-srv2` es el nombre de un hipotético contenedor de destino (por ejemplo, en otro ordenador, o si tienes un segundo contenedor en otro puerto).
 
 
 **Exportar la base de datos del servidor de origen**
@@ -289,6 +286,7 @@ La siguiente instrucción restaura la BD contenida en el archivo `florabotanica_
 $ docker exec -i mongo-srv2 mongorestore --uri="mongodb://admin:hola01@127.0.0.1:27017/?authSource=admin" --archive --drop < florabotanica_dump.mongo
 ```
 
+> **Importante:** Comprueba que tu archivo se importa correctamente consultando la información de la BD.
 
 
 <span class="mi_h3">Trabajar con colecciones independientes</span>
@@ -302,7 +300,7 @@ En caso de querer exportar solamente una colección a un fichero json para impor
 $ docker exec mongo-srv mongoexport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --jsonArray --pretty > plantas.json
 ```
 
-**2. Importar la colección en el servidor de destino:**
+**2. Importar la colección en el servidor de destino**
 
 ```console
 $ docker exec -i mongo-srv2 mongoimport --uri="mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin" --collection=plantas --jsonArray --drop < plantas.json
