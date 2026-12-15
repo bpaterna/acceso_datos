@@ -271,10 +271,11 @@ use florabotanica
 
 // Insertar documentos (si la colección no existe, se crea automáticamente)
 db.plantas.insertMany([
-  { id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, foto:"aloe.jpg" },
-  { id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, foto:"pino.jpg" },
-  { id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, foto:"cactus.jpg" }
+  {id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, categoria: "suculenta", foto: "aloe.jpg"},
+  {id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, categoria: "arbol", foto: "pino.jpg"},
+  {id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, categoria: "suculenta", foto: "cactus.jpg"}
 ])
+
 
 // Comprobar bases de datos y colecciones
 show dbs
@@ -367,7 +368,7 @@ plantas
     
     A) Ambas operaciones se completarán con éxito. MongoDB creará automáticamente la colección `plantas` durante la primera inserción y, al basarse en un esquema flexible, permitirá almacenar el segundo documento con campos y tipos diferentes (incluyendo objetos anidados), asignando a cada uno un `_id` único en formato BSON.
     
-    B) La primera inserción fallará arrojando un error de tipo `NamespaceNotFoundException`, ya que el motor exige instanciar la colección previamente mediante `db.createCollection("plantas")`.
+    B) La primera inserción fallará arrojando un error `NamespaceNotFoundException`, ya que el motor exige instanciar la colección previamente mediante `db.createCollection("plantas")`.
     
     C) La primera inserción se completará correctamente, pero la segunda fallará por conflicto de esquema, ya que MongoDB infiere la estructura de la colección a partir del primer documento insertado y rechaza registros con atributos nuevos como `es_exterior` o `cuidados`.
     
@@ -440,9 +441,9 @@ El siguiente ejemplo realiza las siguientes operaciones sobre la colección `pla
 ```js
 // 1) Insertar tres nuevos documentos
 db.plantas.insertMany([
-  { id_planta: 4, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula", stock: 50, tipo: "arbusto" },
-  { id_planta: 5, nombre_comun: "Rosal", nombre_cientifico: "Rosa", stock: 120, tipo: "arbusto" },
-  { id_planta: 6, nombre_comun: "Olivo", nombre_cientifico: "Olea europaea", stock: 800, tipo: "árbol" }
+  {id_planta: 4, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula", stock: 50, precio: 1.25, categoria: "flor", foto: "lavanda.jpg"},
+  {id_planta: 5, nombre_comun: "Rosal", nombre_cientifico: "Rosa", stock: 120, precio: 1.25, categoria: "flor", foto: "rosal.jpg"},
+  {id_planta: 6, nombre_comun: "Olivo", nombre_cientifico: "Olea europaea", stock: 800, precio: 1.25, categoria: "arbol", foto: "olivo.jpg"}
 ])
 
 // 2) Recuperar todos los documentos
@@ -493,7 +494,7 @@ El ejemplo funciona de la siguiente manera:
     ```javascript
     db.plantas.find(
         { stock: { $gt: 100 } },
-        { nombre_comun: 1, tipo: 1, _id: 0 }
+        { nombre_comun: 1, _id: 0 }
     )
     ```
     
@@ -503,7 +504,7 @@ El ejemplo funciona de la siguiente manera:
     
     B) Se producirá un error de sintaxis en `mongosh`, ya que no está permitido proyectar campos (`nombre_comun: 1`) y al mismo tiempo excluir otros (`_id: 0`) dentro del mismo objeto de proyección.
     
-    C) Se recuperarán todos los documentos cuyo stock sea estrictamente superior a 100, devolviendo únicamente los campos `nombre_comun` y `tipo`, y suprimiendo explícitamente el campo `_id` (el cual MongoDB incluye por defecto salvo que se indique `_id: 0`).
+    C) Se recuperarán todos los documentos cuyo stock sea estrictamente superior a 100, devolviendo únicamente el campo `nombre_comun`, y suprimiendo explícitamente el campo `_id` (el cual MongoDB incluye por defecto salvo que se indique `_id: 0`).
     
     D) Se devolverá únicamente el primer documento que coincida con el criterio de búsqueda, transformando el formato BSON en una cadena de texto plana sin procesar en memoria.
     
@@ -513,7 +514,7 @@ El ejemplo funciona de la siguiente manera:
         
         ❌ B) En las proyecciones de MongoDB no se permite mezclar inclusiones (`1`) y exclusiones (`0`), con una única excepción: el campo `_id`. Es completamente válido proyectar los campos deseados con `1` y apagar la inclusión por defecto del identificador con `_id: 0`.
         
-        ✅ C) El primer parámetro `{ stock: { $gt: 100 } }` actúa como filtro de selección (WHERE), seleccionando registros con stock superior a 100. El segundo parámetro `{ nombre_comun: 1, tipo: 1, _id: 0 }` corresponde a la proyección, permitiendo delimitar qué campos viajan al cliente y forzando la exclusión del `_id`.
+        ✅ C) El primer parámetro `{ stock: { $gt: 100 } }` actúa como filtro de selección (WHERE), seleccionando registros con stock superior a 100. El segundo parámetro `{ nombre_comun: 1, _id: 0 }` corresponde a la proyección, permitiendo delimitar qué campos viajan al cliente y forzando la exclusión del `_id`.
         
         ❌ D) El método `find()` devuelve un cursor con todos los documentos coincidentes de la colección, no únicamente el primero (para obtener uno solo se emplearía `findOne()`), y mantiene la representación como documento BSON/JSON.
 
@@ -609,7 +610,7 @@ El método **`aggregate()`** permite realizar **consultas complejas** y **proces
 El siguiente ejemplo realiza lo siguiente:
 
 1. Usa `aggregate()` para calcular el stock medio de las plantas.
-2. Agrupa por tipo de planta con `$group` y ordena los resultados.
+2. Agrupa por categoria de planta con `$group` y ordena los resultados.
 3. Limita la salida a los tres resultados con más stock usando `$limit`.
 
 
@@ -619,10 +620,10 @@ db.plantas.aggregate([
   { $group: { _id: null, stockMedio: { $avg: "$stock" } } }
 ])
 
-// Agrupar por tipo y calcular media, ordenar descendente
+// Agrupar por categoria y calcular media, ordenar descendente
 db.plantas.aggregate([
-  { $match: { tipo: { $exists: true } } },
-  { $group: { _id: "$tipo", mediaStock: { $avg: "stock" }, cantidad: { $sum: 1 } } },
+  { $match: { categoria: { $exists: true } } },
+  { $group: { _id: "$categoria", mediaStock: { $avg: "stock" }, cantidad: { $sum: 1 } } },
   { $sort: { mediaStock: -1 } }
 ])
 
@@ -678,7 +679,7 @@ db.plantas.aggregate([
     
     A) Permite tratar todos los documentos filtrados como un único grupo global, aplicando los acumuladores (`$sum` y `$avg`) sobre la totalidad de la colección para devolver un único documento de resumen.
     
-    B) Se producirá un error de sintaxis en el motor de MongoDB, ya que la directiva `_id` dentro de `$group` exige obligatoriamente referenciar un campo existente precedido por el símbolo `$` (por ejemplo, `_id: "$tipo"`).
+    B) Se producirá un error de sintaxis en el motor de MongoDB, ya que la directiva `_id` dentro de `$group` exige obligatoriamente referenciar un campo existente precedido por el símbolo `$` (por ejemplo, `_id: "$stock"`).
     
     C) Indica al optimizador de consultas que únicamente se deben acumular aquellos documentos cuyo identificador de clave primaria `_id` tenga asignado explícitamente un valor nulo.
     
@@ -699,9 +700,9 @@ db.plantas.aggregate([
     
     ```javascript
     db.plantas.aggregate([
-        { $match: { tipo: { $exists: true } } },
+        { $match: { categoria: { $exists: true } } },
         { $group: { 
-            _id: "$tipo", 
+            _id: "categoria", 
             mediaStock: { $avg: "stock" }, 
             cantidad: { $sum: 1 } 
         }},
@@ -717,7 +718,7 @@ db.plantas.aggregate([
     
     C) La fase `$sort` causará un fallo de ejecución porque no es posible ordenar por `mediaStock`, ya que las ordenaciones únicamente pueden aplicarse sobre campos físicos indexados en la colección original.
     
-    D) La canalización opera secuencialmente de modo que la salida de cada etapa sirve de entrada a la siguiente: descarta documentos sin el campo `tipo`, agrupa por categoría calculando el stock medio y el conteo de elementos (sumando 1 por documento), y finalmente ordena las categorías de mayor a menor stock medio.
+    D) La canalización opera secuencialmente de modo que la salida de cada etapa sirve de entrada a la siguiente: descarta documentos sin el campo `categoria`, agrupa por categoría calculando el stock medio y el conteo de elementos (sumando 1 por documento), y finalmente ordena las categorías de mayor a menor stock medio.
     
     ??? quote "Solución"
     
@@ -727,7 +728,7 @@ db.plantas.aggregate([
         
         ❌ C) La etapa `$sort` puede ordenar por cualquier campo presente en los documentos que recibe en ese momento, independientemente de si es un campo original de la colección o un atributo calculado dinámicamente en una etapa anterior como `$group`.
         
-        ✅ D) Describe fielmente la arquitectura de una tubería de agregación: primero se realiza un filtrado previo con `$match` (evitando procesar datos incompletos), después se compactan los registros en grupos por la clave `$tipo` extrayendo agregados, y por último se ordenan de manera descendente (`-1`) según el valor calculado.
+        ✅ D) Describe fielmente la arquitectura de una tubería de agregación: primero se realiza un filtrado previo con `$match` (evitando procesar datos incompletos), después se compactan los registros en grupos por la clave `categoria` extrayendo agregados, y por último se ordenan de manera descendente (`-1`) según el valor calculado.
 
 
 !!! warning "Práctica 1: Trabaja con tu BD" 
@@ -744,7 +745,7 @@ db.plantas.aggregate([
     9. Actualiza uno de los documentos cambiando el valor de un campo.
     10. Elimina un documento específico mediante `deleteOne()`.
     11. Usa `aggregate()` para realizar algún cálculo.
-    12. Agrupa por tipo o categoría utilizando `$group` y ordena los resultados.
+    12. Agrupa por categoría utilizando `$group` y ordena los resultados.
     13. Limita la salida a los tres resultados con más stock usando con `$limit`.
 
 
@@ -912,7 +913,7 @@ fun mostrarPlantas() {
     
     **Al analizar este fragmento, ¿qué representa el parámetro `doc` recibido en la lambda de `.forEach` y cómo se recuperan sus atributos?**
     
-    A) Es un cursor de tipo `ResultSet` heredado de la especificación JDBC, por lo que requiere posicionar el puntero en la siguiente fila antes de leer cada dato mediante su índice posicional.
+    A) Es un cursor `ResultSet` heredado de la especificación JDBC, por lo que requiere posicionar el puntero en la siguiente fila antes de leer cada dato mediante su índice posicional.
     
     B) Es una cadena de texto en formato JSON plano (`String`), sobre la cual los métodos de ayuda como `getInteger()` aplican internamente expresiones regulares en cada iteración para extraer el número.
     
@@ -1055,9 +1056,9 @@ fun eliminarPlanta() {
     
     **Al construir el objeto `Document` no se ha establecido explícitamente el campo `_id`. ¿Qué ocurrirá durante la ejecución de `insertOne()` y cómo se obtiene el valor mostrado en `resultado.insertedId`?**
     
-    A) El driver de MongoDB comprueba que el documento carece de la clave `_id` y genera automáticamente un identificador único de tipo `ObjectId` antes de persistirlo, el cual queda registrado en la base de datos y disponible en la propiedad `resultado.insertedId`.
+    A) El driver de MongoDB comprueba que el documento carece de la clave `_id` y genera automáticamente un identificador único `ObjectId` antes de persistirlo, el cual queda registrado en la base de datos y disponible en la propiedad `resultado.insertedId`.
     
-    B) Se producirá una excepción de tipo `MongoWriteException` al ejecutar la inserción, ya que en MongoDB es un requisito obligatorio que el desarrollador defina manualmente el valor del campo `_id` en el código.
+    B) Se producirá una excepción `MongoWriteException` al ejecutar la inserción, ya que en MongoDB es un requisito obligatorio que el desarrollador defina manualmente el valor del campo `_id` en el código.
     
     C) El motor de la base de datos renombrará internamente el atributo `id_planta` como `_id` para utilizarlo como clave primaria, eliminando el campo numérico original del documento.
     
@@ -1065,7 +1066,7 @@ fun eliminarPlanta() {
     
     ??? quote "Solución"
     
-        ✅ A) En MongoDB, todo documento requiere obligatoriamente una clave primaria denominada `_id`. Si al instanciar el objeto `Document` en Kotlin no se añade dicha clave, el driver oficial genera de forma transparente un identificador único de tipo `ObjectId` (compuesto por una marca de tiempo, identificador de máquina, proceso y contador) antes de transmitir la orden al servidor, permitiendo acceder a él inmediatamente a través de `resultado.insertedId`.
+        ✅ A) En MongoDB, todo documento requiere obligatoriamente una clave primaria denominada `_id`. Si al instanciar el objeto `Document` en Kotlin no se añade dicha clave, el driver oficial genera de forma transparente un identificador único `ObjectId` (compuesto por una marca de tiempo, identificador de máquina, proceso y contador) antes de transmitir la orden al servidor, permitiendo acceder a él inmediatamente a través de `resultado.insertedId`.
         
         ❌ B) No se produce ninguna excepción. La generación automática del campo `_id` es una de las características básicas del driver de persistencia de MongoDB cuando este se omite en la inserción.
         
@@ -1702,13 +1703,13 @@ Tras pasar por `$unwind`, el campo `planta` pasa de ser una lista a ser un subdo
     
     C) Porque `$unwind` actúa como una cláusula `DISTINCT`, eliminando automáticamente del cursor las facturas que hagan referencia a una misma planta para evitar resultados duplicados en el bucle.
     
-    D) Porque el compilador de Kotlin exige convertir todos los campos de tipo texto a representaciones BSON binarias antes de poder invocar métodos de acceso tipados como `getString()`.
+    D) Porque el compilador de Kotlin exige convertir todos los campos de texto a representaciones BSON binarias antes de poder invocar métodos de acceso tipados como `getString()`.
     
     ??? quote "Solución"
     
         ❌ A) La etapa `$unwind` es un operador de transformación de documentos en la canalización, no un disparador de ejecución. La ejecución de la consulta la inicia el propio método `aggregate()` del driver.
         
-        ✅ B) Dado que `$lookup` devuelve siempre una lista (un array de documentos: `planta: [ { ... } ]`), en Kotlin `doc["planta"]` es recibido como un objeto de tipo `java.util.List`. Si se intentara hacer `doc["planta"] as Document` sin `$unwind`, el programa se detendría con una excepción en tiempo de ejecución de tipo `ClassCastException` (no se puede convertir una lista a un `Document`). Al aplicar `$unwind`, el array se «desenrolla» y el atributo `planta` pasa a contener directamente el subdocumento plano (`planta: { ... }`), haciendo que el *cast* sea seguro y directo.
+        ✅ B) Dado que `$lookup` devuelve siempre una lista (un array de documentos: `planta: [ { ... } ]`), en Kotlin `doc["planta"]` es recibido como un objeto `java.util.List`. Si se intentara hacer `doc["planta"] as Document` sin `$unwind`, el programa se detendría con una excepción en tiempo de ejecución `ClassCastException` (no se puede convertir una lista a un `Document`). Al aplicar `$unwind`, el array se «desenrolla» y el atributo `planta` pasa a contener directamente el subdocumento plano (`planta: { ... }`), haciendo que el *cast* sea seguro y directo.
         
         ❌ C) `$unwind` no elimina duplicados ni filtra registros; al contrario, si un array contuviera varios elementos, duplicaría el documento padre por cada elemento del array. En este caso de relación 1 a 1, simplemente extrae el objeto del array unitario.
         
@@ -1836,7 +1837,7 @@ fun mostrarFactura() {
     
     C) Filtra y descarta todas las líneas de factura donde el producto de `precio` por `cantidad` sea igual a 1, renombrando la colección de origen como `nombre_planta`.
     
-    D) Establece una restricción de validación en tiempo de compilación que fuerza a que `precio` y `cantidad` no admitan valores nulos, lanzando un error de tipo en el cliente si alguno de los operandos no es un número decimal (`Double`).
+    D) Establece una restricción de validación en tiempo de compilación que fuerza a que `precio` y `cantidad` no admitan valores nulos, lanzando un error en el cliente si alguno de los operandos no es un número decimal (`Double`).
     
     ??? quote "Solución"
     

@@ -245,12 +245,12 @@ use florabotanica
 
 // Insertar documentos (si la colección no existe, se crea automáticamente)
 db.plantas.insertMany([
-  {id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, foto: "aloe.jpg"},
-  {id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, foto: "pino.jpg"},
-  {id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, foto: "cactus.jpg"},
-  {id_planta: 4, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula", stock: 50, precio: 1.25, foto: "lavanda.jpg"},
-  {id_planta: 5, nombre_comun: "Rosal", nombre_cientifico: "Rosa", stock: 120, precio: 1.25, foto: "rosal.jpg"},
-  {id_planta: 6, nombre_comun: "Olivo", nombre_cientifico: "Olea europaea", stock: 800, precio: 1.25, foto: "olivo.jpg"}
+  {id_planta: 1, nombre_comun: "Aloe", nombre_cientifico: "Aloe vera", stock: 30, precio: 2.5, categoria: "suculenta", foto: "aloe.jpg"},
+  {id_planta: 2, nombre_comun: "Pino", nombre_cientifico: "Pinus sylvestris", stock: 50, precio: 20.5, categoria: "arbol", foto: "pino.jpg"},
+  {id_planta: 3, nombre_comun: "Cactus", nombre_cientifico: "Cactaceae", stock: 120, precio: 1.25, categoria: "suculenta", foto: "cactus.jpg"},
+  {id_planta: 4, nombre_comun: "Lavanda", nombre_cientifico: "Lavandula", stock: 50, precio: 1.25, categoria: "flor", foto: "lavanda.jpg"},
+  {id_planta: 5, nombre_comun: "Rosal", nombre_cientifico: "Rosa", stock: 120, precio: 1.25, categoria: "flor", foto: "rosal.jpg"},
+  {id_planta: 6, nombre_comun: "Olivo", nombre_cientifico: "Olea europaea", stock: 800, precio: 1.25, categoria: "arbol", foto: "olivo.jpg"}
 ])
 
 
