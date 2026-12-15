@@ -185,15 +185,14 @@ Si prefieres importar la BD directamente en tu servidor puedes descargar una cop
 
 | Comando                | Descripción                                |
 |------------------------|--------------------------------------------|
-| mysql> SHOW DATABASES; | Consultar las bases de datos existentes en el servidor    |
-| mysql> CREATE DATABASE florabotanica; | Crear la base de datos llamada `florabotanica` |
-| mysql> USE florabotanica; | Seleccionar la base de datos con la que se quiere trabajar     |
-| mysql> show tables; | Consultar las tablas existentes en la BD     |
-| SELECT ROUTINE_TYPE, ROUTINE_NAME <br>FROM information_schema.ROUTINES <br>WHERE ROUTINE_SCHEMA = DATABASE(); | Consultar las funciones y procedimientos almacenados en la BD     |
-| mysql> SELECT * FROM plantas; | Listar todos los datos de la tabla `plantas`  |
-| mysql> EXIT; | Desconectarse del servidor MySQL  |
-
-
+| mysql> SHOW DATABASES; | Consulta las bases de datos existentes en el servidor    |
+| mysql> CREATE DATABASE florabotanica; | Crea la base de datos llamada `florabotanica` |
+| mysql> DROP DATABASE florabotanica; | Elimina la base de datos llamada `florabotanica` |
+| mysql> USE florabotanica; | Selecciona la base de datos con la que se quiere trabajar     |
+| mysql> show tables; | Consulta las tablas existentes en la BD     |
+| SELECT ROUTINE_TYPE, ROUTINE_NAME <br>FROM information_schema.ROUTINES <br>WHERE ROUTINE_SCHEMA = DATABASE(); | Consulta funciones y procedimientos almacenados en la BD     |
+| mysql> SELECT * FROM plantas; | Lista todos los datos de la tabla `plantas`  |
+| mysql> EXIT; | Desconecta del servidor MySQL  |
 
 
 
