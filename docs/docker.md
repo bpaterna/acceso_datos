@@ -153,58 +153,12 @@ $ docker exec -it mysql-srv bash
 > ```
 
 
-
 **4. Conectarse a MySQL**
 
 Introduce la contraseña configurada en el paso 1:
 
 ```console
 # mysql -u root -p
-```
-
-
-
-**5. Consultar las bases de datos existentes**
-
-```sql
-mysql> SHOW DATABASES;
-```
-
-
-
-**6. Crear la base de datos**
-
-```sql
-mysql> CREATE DATABASE florabotanica;
-```
-
-**7. Seleccionar la base de datos**
-
-```sql
-mysql> USE florabotanica;
-```
-
-**8. Crear una tabla e insertar datos**
-
-Puedes copiar y pegar los scripts SQL que encontrarás en el documento [ejemplo BD MySQL](florabotanica_mysql.html).
-
-
-**9. Comprobar los datos**
-
-```sql
-mysql> SELECT * FROM plantas;
-```
-
-**10. Desconectarse de MySQL**
-
-```sql
-mysql> EXIT;
-```
-
-**11. Salir de la terminal del contenedor**
-
-```console
-# exit
 ```
 
 
@@ -220,7 +174,7 @@ Para llevar la base de datos a otro servidor es necesario exportarla desde el se
 La siguiente instrucción generará un archivo llamado `florabotanica.sql` en el directorio actual de nuestro ordenador (anfitrión).
 
 ```console
-$ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysqldump --no-tablespaces --routines -u root florabotanica > florabotanica.sql
+$ docker exec -i -e MYSQL_PWD=hola01 mysql-srv mysqldump --no-tablespaces --routines -u root --databases --add-drop-database florabotanica > florabotanica_dump.mysql
 ```
 
 Para comprobar que se ha creado el archivo:
@@ -236,13 +190,13 @@ $ ls -l
 Se asume que el servidor de destino está en un contenedor llamado `mysql-srv2`.
 
 ```console
-$ docker cp florabotanica.sql mysql-srv2:/tmp/florabotanica.sql
+$ docker cp florabotanica_dump.mysql mysql-srv2:/tmp/florabotanica_dump.mysql
 ```
 
 Para verificar que el archivo se ha copiado correctamente:
 
 ```console
-$ docker exec mysql-srv2 ls -l /tmp/florabotanica.sql
+$ docker exec mysql-srv2 ls -l /tmp/florabotanica_dump.mysql
 ```
 
 
@@ -269,51 +223,29 @@ Introduce la contraseña del usuario root cuando se solicite:
 ```
 
 
-**5. Comprobar si la base de datos existe**
 
-```sql
-mysql> SHOW DATABASES;
-```
-
-Si no existe, créala:
-
-```sql
-mysql> CREATE DATABASE florabotanica;
-```
-
-
-**6. Restaurar la copia de seguridad**
-
-Selecciona la base de datos:
-
-```sql
-mysql> USE florabotanica;
-```
+**5. Restaurar la copia de seguridad**
 
 Importa el archivo SQL:
 
 ```sql
-mysql> SOURCE /tmp/florabotanica.sql;
+mysql> SOURCE /tmp/florabotanica_dump.mysql;
 ```
 
 
-**7. Comprobar los datos**
+**6. Comprobar tablas y procedimientos**
 
 ```sql
-mysql> SELECT * FROM plantas;
+mysql> show tables;
 ```
-
-**8. Desconectarse de MySQL**
 
 ```sql
-mysql> EXIT;
+mysql> SELECT ROUTINE_TYPE, ROUTINE_NAME
+       FROM information_schema.ROUTINES
+       WHERE ROUTINE_SCHEMA = DATABASE();
 ```
 
-**9. Salir de la terminal del contenedor**
 
-```console
-# exit
-```
 
 
 

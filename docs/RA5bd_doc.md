@@ -135,7 +135,7 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
         "nombre_cientifico": "Lavandula angustifolia",
         "stock": 3,
         "precio": 1.0,
-        "foto": "lavanda.jpg"
+        "foto": "lavanda.jpg",
         "jardinero": {
             "nombre": "Pol",
             "apellidos": "Ribas Colomer",
