@@ -157,7 +157,7 @@ De la segunda manera tendríamos la colección **Jardineros** donde la informaci
         "pais": "Espanya",
         "plantas": [
             {
-                "nombre_comun": "Aloe Vera",
+                "nombre_comun": "Aloe",
                 "ubicacion": "Jardín Atenea"
             },
             {
@@ -1667,7 +1667,7 @@ Por defecto, `$lookup` siempre genera un **array**, incluso cuando la coincidenc
     {
       "nombre_comun": "Aloe",
       "nombre_cientifico": "Aloe vera",
-      "stock": 60,
+      "stock": 30,
       "id_planta": 1
     }
   ]
@@ -1688,7 +1688,7 @@ Tras pasar por `$unwind`, el campo `planta` pasa de ser una lista a ser un subdo
 "planta": {
   "nombre_comun": "Aloe",
   "nombre_cientifico": "Aloe vera",
-  "stock": 60,
+  "stock": 30,
   "id_planta": 1
 }
 ```
@@ -1850,7 +1850,7 @@ fun mostrarFactura() {
 
                     println(
                         String.format(
-                            "%-15s %-10d %-10s %-12.2f",
+                            "%-15s %-10d %-10.2f %-12.2f",
                             nombre, cantidad, precio, subtotal
                         )
                     )
