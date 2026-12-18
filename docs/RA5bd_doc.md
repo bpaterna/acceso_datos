@@ -76,8 +76,8 @@ Un fichero JSON está compuesto por **pares clave–valor**, donde:
 [
   {
     "id_planta": 1,
-    "nombre_comun": "Aloe Vera",
-    "nombre_cientifico": "Aloe barbadensis miller",
+    "nombre_comun": "Aloe",
+    "nombre_cientifico": "Aloe vera",
     "stock": 7,
     "precio": 0.6,
     "foto": "aloe.jpg"
@@ -103,8 +103,8 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
 [
     {
         "id_planta": 1,
-        "nombre_comun": "Aloe Vera",
-        "nombre_cientifico": "Aloe barbadensis miller",
+        "nombre_comun": "Aloe",
+        "nombre_cientifico": "Aloe vera",
         "stock": 7,
         "precio": 0.6,
         "foto": "aloe.jpg",
@@ -352,7 +352,7 @@ plantas
     ```javascript
     florabotanica> db.plantas.insertOne({ 
       id_planta: 1, 
-      nombre_comun: "Aloe Vera", 
+      nombre_comun: "Aloe", 
       stock: 20 
     })
     
@@ -436,6 +436,7 @@ El siguiente ejemplo realiza las siguientes operaciones sobre la colección `pla
 3. Filtra aquellos cuyo `stock` sea mayor de 100.
 4. Actualiza uno de los documentos cambiando el stock.
 5. Elimina una planta específica mediante `deleteOne()`.
+6. Vuelve a insertar la planta eliminada en el paso anterior.
 
 
 ```js
@@ -460,7 +461,6 @@ db.plantas.deleteOne({ nombre_comun: "Rosal" })
 
 // listamos las plantas
 db.plantas.find().pretty()
-
 
 // 6) Volvemos a añadir Rosal
 db.plantas.insertOne({id_planta: 5, nombre_comun: "Rosal", nombre_cientifico: "Rosa", stock: 120, precio: 1.25, categoria: "flor", foto: "rosal.jpg"})
@@ -762,7 +762,7 @@ db.plantas.aggregate([
     10. Elimina un documento específico mediante `deleteOne()`.
     11. Usa `aggregate()` para realizar algún cálculo.
     12. Agrupa por categoría utilizando `$group` y ordena los resultados.
-    13. Limita la salida a los tres resultados con más stock usando con `$limit`.
+    13. Limita la salida a los tres resultados con más stock usando `$limit`.
 
 
 
@@ -1406,7 +1406,7 @@ fun importarColeccion(rutaJSON: String, coleccion: MongoCollection<Document>) {
     }
 
 
-    val nombreColeccion =coleccion.namespace.collectionName
+    val nombreColeccion = coleccion.namespace.collectionName
 
     // Borrar colección si existe
     if (db.listCollectionNames().contains(nombreColeccion)) {
@@ -1666,7 +1666,7 @@ Por defecto, `$lookup` siempre genera un **array**, incluso cuando la coincidenc
   "planta": [
     {
       "nombre_comun": "Aloe",
-      "nombre_cientifico": "Aloe barbadensis miller",
+      "nombre_cientifico": "Aloe vera",
       "stock": 60,
       "id_planta": 1
     }
@@ -1687,7 +1687,7 @@ Tras pasar por `$unwind`, el campo `planta` pasa de ser una lista a ser un subdo
 ```json
 "planta": {
   "nombre_comun": "Aloe",
-  "nombre_cientifico": "Aloe barbadensis miller",
+  "nombre_cientifico": "Aloe vera",
   "stock": 60,
   "id_planta": 1
 }
@@ -1792,7 +1792,7 @@ fun mostrarFactura() {
         // Obtener la fecha de la factura y verificar que la factura indicada existe
         val facturaDoc = coleccionFacturas
             .find(Document("id_factura", idFactura))
-            .first()
+            .firstOrNull()
 
         if (facturaDoc == null) {
             println("No existe ninguna factura con ID $idFactura")
@@ -1843,7 +1843,7 @@ fun mostrarFactura() {
                 lineas.forEach { linea ->
                     val nombre = linea["nombre_planta"] as String
                     val cantidad = linea["cantidad"] as Int
-                    val precio = linea["precio"] as Int
+                    val precio = (linea["precio"] as Number).toDouble()
                     val subtotal = (linea["subtotal"] as Number).toDouble()
 
                     totalFactura += subtotal
