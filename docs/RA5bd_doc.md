@@ -457,6 +457,16 @@ db.plantas.updateOne({ nombre_comun: "Cactus" }, { $set: { stock: 130 } })
 
 // 5) Eliminar una planta por nombre
 db.plantas.deleteOne({ nombre_comun: "Rosal" })
+
+// listamos las plantas
+db.plantas.find().pretty()
+
+
+// 6) Volvemos a añadir Rosal
+db.plantas.insertOne({id_planta: 5, nombre_comun: "Rosal", nombre_cientifico: "Rosa", stock: 120, precio: 1.25, categoria: "flor", foto: "rosal.jpg"})
+
+//listamos las plantas
+db.plantas.find().pretty()
 ```
 
 El ejemplo funciona de la siguiente manera:
@@ -466,6 +476,7 @@ El ejemplo funciona de la siguiente manera:
 - `find({ stock: { $gt: 100 }})` listará pinos, olivos, etc.
 - `updateOne` devuelve un objeto con `matchedCount` y `modifiedCount`.
 - `deleteOne` devuelve `deletedCount: 1` si eliminó un documento.
+- `insertOne` devuelve `acknowledged: true` con `insertedId`.
 
 **Salida de `updateOne`:**
 
@@ -616,9 +627,7 @@ El siguiente ejemplo realiza lo siguiente:
 
 ```js
 // Calcular stock medio de todas las plantas
-db.plantas.aggregate([
-  { $group: { _id: null, stockMedio: { $avg: "$stock" } } }
-])
+db.plantas.aggregate([  { $group: { _id: null, stockMedio: { $avg: "$stock" } } } ])
 
 // Agrupar por categoria y calcular media, ordenar descendente
 db.plantas.aggregate([
@@ -639,18 +648,22 @@ db.plantas.aggregate([
 
 ```json
 // Resultado del primer aggregate
-{ "_id" : null, "stockMedio" : 250.25 }
+[ { _id: null, stockMedio: 196.66666666666666 } ]
 
 // Resultado del group
-{ _id: 'arbol', mediaStock: 505.3333333333333, cantidad: 3 },
-{ _id: 'flor', mediaStock: 85, cantidad: 2 },
-{ _id: 'suculenta', mediaStock: 75, cantidad: 2 }
-
-
+[
+  { _id: 'arbol', mediaStock: 425, cantidad: 2 },
+  { _id: 'flor', mediaStock: 85, cantidad: 2 },
+  { _id: 'suculenta', mediaStock: 80, cantidad: 2 }
+]
+        
 // Resultado del limit
-{ "nombre_comun" : "Olivo", "stock" : 800 }
-{ "nombre_comun" : "Pino", "stock" : 330 }
-{ "nombre_comun" : "Cactus", "stock" : 130 }
+[
+{ nombre_comun: 'Olivo', stock: 800 },
+{ nombre_comun: 'Cactus', stock: 130 },
+{ nombre_comun: 'Rosal', stock: 120 }
+]
+
 ```
 
 
@@ -875,19 +888,23 @@ fun mostrarPlantas() {
     
     ```kotlin
     fun conectarBD(): Boolean {
-        return try {
-            cliente = MongoClients.create(uri)
-            db = cliente.getDatabase(NOM_BD)
-            
+    return try {
+    cliente = MongoClients.create(uri)
+    db = cliente.getDatabase(NOM_BD)
+    
             // Comprobación explícita de la conexión
             db.runCommand(Document("ping", 1))
-            
+    
             coleccionPlantas = db.getCollection("plantas")
             println("Conexión establecida con éxito.")
             true
         } catch (e: Exception) {
             println("Error al conectar con MongoDB: ${e.message}")
-            try { cliente?.close() } catch (_: Exception) {}
+            if (::cliente.isInitialized) {
+                try {
+                    cliente.close()
+                } catch (_: Exception) {}
+            }
             false
         }
     }
@@ -1843,9 +1860,9 @@ fun mostrarFactura() {
 
                 // Mostrar pie de factura con totales
                 println("---------------------------------------------------------------")
-                println(String.format("%-15s %-10s %-10.2f %-12s", "", "TOTAL:", totalFactura, ""))
-                println(String.format("%-15s %-10s %-10.2f %-12s", "", "IVA 21%:", totalIVA, ""))
-                println(String.format("%-15s %-10s %-10.2f %-12s", "", "TOTAL CON IVA:", totalFactura + totalIVA, ""))
+                println(String.format("%-15s %-15s %-10.2f %-12s", "", "TOTAL:", totalFactura, ""))
+                println(String.format("%-15s %-15s %-10.2f %-12s", "", "IVA 21%:", totalIVA, ""))
+                println(String.format("%-15s %-15s %-10.2f %-12s", "", "TOTAL CON IVA:", totalFactura + totalIVA, ""))
                 println("===============================================================")
 
             }

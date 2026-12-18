@@ -10,7 +10,7 @@
 
 ## 1. Ejemplo MySQL
 
-A continuación tienes los scripts para replicar la BD de ejemplo MySQL que se está utilizando en estos apuntes:
+A continuación tienes los scripts para replicar la BD de ejemplo `MySQL` que se está utilizando en los apuntes de bases de datos relacionales:
 
 <span class="mi_h3">Tablas</span>
 
@@ -235,7 +235,7 @@ mysql> EXIT;
 
 ## 2. Ejemplo MongoDB
 
-A continuación tienes los scripts para replicar la BD de ejemplo MySQL que se está utilizando en estos apuntes:
+A continuación tienes los scripts para replicar la BD de ejemplo `MongoDB` que se está utilizando en los apuntes de bases de datos documentales:
 
 <span class="mi_h3">Colecciones</span>
 
@@ -324,10 +324,10 @@ florabotanica> db.plantas.updateOne(
 )
 ```
 
-**Eliminar un documento (por ejemplo, Aloe Vera)**
+**Eliminar un documento (por ejemplo, Aloe)**
 
 ```javascript
-florabotanica> db.plantas.deleteOne({ nombre_comun: "Aloe Vera" })
+florabotanica> db.plantas.deleteOne({ nombre_comun: "Aloe" })
 ```
 
 
