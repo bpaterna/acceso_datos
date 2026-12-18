@@ -14,7 +14,7 @@
 
 ## 1. Introducción
 
-Las bases de datos documentales nativas (como MongoDB, Redis o Firebase) almacenan información en forma de documentos, usualmente codificados en JSON, BSON o XML, en lugar de filas y columnas como en las bases de datos relacionales.
+Las bases de datos documentales nativas (como MongoDB o Firebase) almacenan información en forma de documentos, usualmente codificados en JSON, BSON o XML, en lugar de filas y columnas como en las bases de datos relacionales.
 
 Cada documento puede tener una estructura diferente, lo que permite mayor flexibilidad y agilidad en el desarrollo.
 
@@ -113,12 +113,12 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
             "apellidos": "Ribas Colomer",
             "pais": "Espanya"
         },
-        "localización": "Jardín Atenea"
+        "ubicacion": "Jardín Atenea"
     },
     {
         "id_planta": 2,
         "nombre_comun": "Rosa silvestre",
-        "nombre_cientifico": "Aloe barbadensis miller",
+        "nombre_cientifico": "Rosa canina",
         "stock": 7,
         "precio": 0.6,
         "foto": "rosa.jpg",
@@ -127,10 +127,10 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
             "apellidos": "Martínez Serra",
             "anyo_nacimiento": 1985
         },
-        "localización": "Jardín Atenea"
+        "ubicacion": "Jardín Atenea"
     },
     {
-        "id_planta": 2,
+        "id_planta": 3,
         "nombre_comun": "Lavanda",
         "nombre_cientifico": "Lavandula angustifolia",
         "stock": 3,
@@ -141,7 +141,7 @@ De la primera manera podríamos tener una colección llamada **Plantas**. Observ
             "apellidos": "Ribas Colomer",
             "pais": "Espanya"
         },
-        "localización": "Jardín Olimpo"
+        "ubicacion": "Jardín Olimpo"
     }
 ]
 ```
@@ -157,11 +157,11 @@ De la segunda manera tendríamos la colección **Jardineros** donde la informaci
         "pais": "Espanya",
         "plantas": [
             {
-                "nombre": "Aloe Vera",
+                "nombre_comun": "Aloe Vera",
                 "ubicacion": "Jardín Atenea"
             },
             {
-                "nombre": "Lavanda",
+                "nombre_comun": "Lavanda",
                 "ubicacion": "Jardín Olimpo"
             }
         ]
@@ -174,7 +174,7 @@ De la segunda manera tendríamos la colección **Jardineros** donde la informaci
         "plantas": [
             {
                 "nombre_comun": "Rosa silvestre",
-                "nombre_cientifico": "Aloe barbadensis miller",
+                "nombre_cientifico": "Rosa canina",
                 "stock": 7,
                 "precio": 0.6,
                 "ubicacion": "Jardín Atenea"
@@ -257,7 +257,7 @@ Todo esto se realiza en la misma terminal, y cada uno de nosotros obtendrá un n
 
 <span class="mis_ejemplos">Ejemplo 1: Crear una BD, insertar plantas y mostrarlas</span>
 
-Para el siguiente ejemplo se parte de un servidor mongoDB ya montado sobre un contenedor llamado `mongo-srv`. El siguiente ejemplo crea una base de datos llamada `florabotanica`. Crea una colección llamada `plantas` e inserta tres documentos con campos: `nombre_comun`, `nombre_cientifico` y `stock`. Por último muestra todas las bases de datos y las colecciones creadas.
+Para el siguiente ejemplo se parte de un servidor mongoDB ya montado sobre un contenedor llamado `mongo-srv`. El ejemplo crea una base de datos llamada `florabotanica`. Crea una colección llamada `plantas` e inserta tres documentos. Por último muestra todas las bases de datos y las colecciones creadas.
 
 ```js
 // Abrir el terminal dentro del contenedor
@@ -544,7 +544,7 @@ El ejemplo funciona de la siguiente manera:
     
     A) La operación fallará y cancelará los cambios, ya que toda modificación en MongoDB requiere obligatoriamente el operador `$set` para poder aplicarse.
     
-    B) El documento original se sustituirá por completo: conservará únicamente su `_id` original y el nuevo campo `stock: 130`, perdiéndose definitivamente el resto de campos (`id_planta`, `nombre_comun`, `nombre_cientifico`, `stock`).
+    B) El documento original se sustituirá por completo: conservará únicamente su `_id` original y el nuevo campo `stock: 130`, perdiéndose definitivamente el resto de campos (`id_planta`, `nombre_comun`, `nombre_cientifico`).
     
     C) El comando actualizará correctamente el stock a 130 y mantendrá intactos todos los demás campos, comportándose de manera idéntica a `updateOne`.
     
@@ -623,7 +623,7 @@ db.plantas.aggregate([
 // Agrupar por categoria y calcular media, ordenar descendente
 db.plantas.aggregate([
   { $match: { categoria: { $exists: true } } },
-  { $group: { _id: "$categoria", mediaStock: { $avg: "stock" }, cantidad: { $sum: 1 } } },
+  { $group: { _id: "$categoria", mediaStock: { $avg: "$stock" }, cantidad: { $sum: 1 } } },
   { $sort: { mediaStock: -1 } }
 ])
 
@@ -642,7 +642,10 @@ db.plantas.aggregate([
 { "_id" : null, "stockMedio" : 250.25 }
 
 // Resultado del group
-{ "_id" : "árbol", "mediaStock" : 540, "cantidad" : 1 }
+{ _id: 'arbol', mediaStock: 505.3333333333333, cantidad: 3 },
+{ _id: 'flor', mediaStock: 85, cantidad: 2 },
+{ _id: 'suculenta', mediaStock: 75, cantidad: 2 }
+
 
 // Resultado del limit
 { "nombre_comun" : "Olivo", "stock" : 800 }
@@ -702,8 +705,8 @@ db.plantas.aggregate([
     db.plantas.aggregate([
         { $match: { categoria: { $exists: true } } },
         { $group: { 
-            _id: "categoria", 
-            mediaStock: { $avg: "stock" }, 
+            _id: "$categoria", 
+            mediaStock: { $avg: "$stock" }, 
             cantidad: { $sum: 1 } 
         }},
         { $sort: { mediaStock: -1 } }
@@ -794,7 +797,6 @@ val scanner = Scanner(System.`in`)
 lateinit var cliente: MongoClient
 lateinit var db: MongoDatabase
 lateinit var coleccionPlantas: MongoCollection<Document>
-lateinit var coleccionFacturas: MongoCollection<Document>
 
 //servidor y BD con la que se trabajará
 const val uri = "mongodb://admin:hola01@127.0.0.1:27017/admin"
@@ -816,18 +818,21 @@ fun conectarBD(): Boolean {
         db.runCommand(Document("ping", 1))
 
         coleccionPlantas = db.getCollection("plantas")
-        coleccionFacturas = db.getCollection("facturas")
-        //  coleccionClientes = db.getCollection("clientes")
 
         println("Servidor iniciado en $uri")
         true
     } catch (e: Exception) {
         println("Error al conectar con MongoDB: ${e.message}")
         // Opcional: si falló la conexión, puedes cerrar el cliente si se llegó a instanciar
-        try { cliente?.close() } catch (_: Exception) {}
+        if (::cliente.isInitialized) {
+            try {
+                cliente.close()
+            } catch (_: Exception) {}
+        }
         false
     }
 }
+
 
 fun desconectarBD() {
     cliente.close()
@@ -841,14 +846,14 @@ fun desconectarBD() {
 ```kotlin
 fun mostrarPlantas() {
     if (conectarBD()) {
-        println();
+        println()
         println("**** Listado de plantas:")
         coleccionPlantas.find().forEach { doc ->
             val id = doc.getInteger("id_planta")
             val nombre_comun = doc.getString("nombre_comun")
             val nombre_cientifico = doc.getString("nombre_cientifico")
             val stock = doc.getInteger("stock")
-            val precio = doc.getDouble("precio")
+            val precio = (doc["precio"] as Number).toDouble() // para que no falle si hay un entero en la BD
             val categoria = doc.getString("categoria")
             val foto = doc.getString("foto")
             println("[$id] $categoria - $nombre_comun ($nombre_cientifico): ${stock} ud. ${precio} € (${foto})")
@@ -1306,18 +1311,22 @@ A continuación se muestra el código que exporta una colección a un archivo `.
 fun exportarColeccion(coleccion: MongoCollection<Document>, rutaJSON: String) {
     val settings = JsonWriterSettings.builder().indent(true).build()
     val file = File(rutaJSON)
+
     file.printWriter().use { out ->
         out.println("[")
+
         val cursor = coleccion.find().iterator()
-        var first = true
-        while (cursor.hasNext()) {
-            if (!first) out.println(",")
-            val doc = cursor.next()
-            out.print(doc.toJson(settings))
-            first = false
+        cursor.use {
+            var first = true
+            while (it.hasNext()) {
+                if (!first) out.println(",")
+                val doc = it.next()
+                out.print(doc.toJson(settings))
+                first = false
+            }
         }
+
         out.println("]")
-        cursor.close()
     }
 
     println("Exportación de ${coleccion.namespace.collectionName} completada")
@@ -1404,7 +1413,6 @@ Como estamos pasando como parámetro la colección, hemos de conectar primero co
 fun importar(){
     if (conectarBD()) {
         importarColeccion("datos/florabotanica_plantas.json",coleccionPlantas)
-        importarColeccion("datos/florabotanica_facturas.json",coleccionFacturas)
         desconectarBD()
     }
 }
@@ -1419,7 +1427,7 @@ fun importar(){
     **Realiza los siguientes pasos:**
 
     1. Crea un proyecto kotlin con `Gradle` y añade las dependencias para trabajar con MongoDB.
-    2. Crea un menú con las opciones siguientes (sustituye el texto de las 3 últimos opciones por unos que describan su funcionalidad):
+    2. Crea un menú con las opciones siguientes (sustituye el texto de las opciones entre paréntesis por unos que describan su funcionalidad):
 
         ```text
         --------------------------------------        
@@ -1446,10 +1454,10 @@ fun importar(){
         **** Listado de plantas:
         [1] Aloe (Aloe vera): 30 unidades
         [2] Pino (Pinus sylvestris): 50 unidades
-        [3] Cactus (Cactaceae): 120 cm
+        [3] Cactus (Cactaceae): 120 unidades
         ```
 
-    - Opción **AÑADIR**: Pide el ID y comprueba se sea válido (para ser válido ha de ser un número y no existir en la colección de la BD), si no es válido lo vuelve a pedir hasta que lo sea. Después pide el resto de campos (los campos numéricos se pedirán hasta que sean válidos, es decir, ser número y ser del tipo correcto). Por último añade un documento a la colección de la BD con toda la información.
+    - Opción **AÑADIR**: Pide el ID y comprueba que sea válido (para ser válido ha de ser un número y no existir en la colección de la BD), si no es válido lo vuelve a pedir hasta que lo sea. Después pide el resto de campos (los campos numéricos se pedirán hasta que sean válidos, es decir, ser número y ser del tipo correcto). Por último añade un documento a la colección de la BD con toda la información.
     - Opción **MODIFICAR**: Pide ID hasta que sea válido (debe ser un número entero) y comprueba si existe en la colección, si no lo encuentra informa con un mensaje y no realiza ningún cambio pero si lo encuentra muestra el nombre o algún otro campo representativo, pide alguno de los otros campos (comprobando que es correcto) y actualiza la información informando con un mensaje.
     - Opción **ELIMINAR**: Pide ID hasta que sea válido (debe ser un número entero) y comprueba si existe en la colección, si no lo encuentra informa con un mensaje pero si lo encuentra muestra el nombre o algún otro campo representativo y pide confirmación para eliminar, entonces, si se confirma el borrado se elimina el documento y en caso contrario no se elimina (en ambos casos se informa con un mensaje).
     - (Operación utilizando filtros) se realiza utilizando filtros con `Filters.eq`, `Filters.gt`, etc.
@@ -1597,11 +1605,11 @@ fun listaFacturas(){
 }
 ```
 
+> **Nota:** Antes de crear la función se ha definido la variable `coleccionFacturas` y se ha inicializado en la función que conecta a la BD (igual que se hacía con `coleccionPlantas`).
 
 **Explicación del código:**
 
 Para realizar la unión entre las dos colecciones (`facturas` y `plantas`), se define una `pipeline` con una secuencia de **dos etapas**:
-
 
 
 Etapa 1: `$lookup` (Equivalente al `JOIN` de SQL)
@@ -1750,7 +1758,7 @@ Tras pasar por `$unwind`, el campo `planta` pasa de ser una lista a ser un subdo
         
         ✅ B) Dado que `$lookup` devuelve siempre una lista (un array de documentos: `planta: [ { ... } ]`), en Kotlin `doc["planta"]` es recibido como un objeto `java.util.List`. Si se intentara hacer `doc["planta"] as Document` sin `$unwind`, el programa se detendría con una excepción en tiempo de ejecución `ClassCastException` (no se puede convertir una lista a un `Document`). Al aplicar `$unwind`, el array se «desenrolla» y el atributo `planta` pasa a contener directamente el subdocumento plano (`planta: { ... }`), haciendo que el *cast* sea seguro y directo.
         
-        ❌ C) `$unwind` no elimina duplicados ni filtra registros; al contrario, si un array contuviera varios elementos, duplicaría el documento padre por cada elemento del array. En este caso de relación 1 a 1, simplemente extrae el objeto del array unitario.
+        ❌ C) `$unwind` no elimina duplicados ni filtra registros; al contrario, si un array contuviera varios elementos, duplicaría el documento padre por cada elemento del array. En este caso de relación N a 1, simplemente extrae el objeto del array unitario.
         
         ❌ D) La invocación de `getString()` se realiza sobre el subdocumento ya parseado; no requiere ninguna conversión manual previa a binario por parte del desarrollador.
 
@@ -1825,19 +1833,19 @@ fun mostrarFactura() {
 
                     println(
                         String.format(
-                            "%-15s %-10d %-10s %-12s",
+                            "%-15s %-10d %-10s %-12.2f",
                             nombre, cantidad, precio, subtotal
                         )
                     )
                 }
 
-                var totalIVA = totalFactura * 0.21
+                val totalIVA = totalFactura * 0.21
 
                 // Mostrar pie de factura con totales
                 println("---------------------------------------------------------------")
-                println(String.format("%-15s %-10s %-10s %-12s", "", "TOTAL:", totalFactura, ""))
-                println(String.format("%-15s %-10s %-10s %-12s", "", "IVA 21%:", totalIVA, ""))
-                println(String.format("%-15s %-10s %-10s %-12s", "", "TOTAL CON IVA:", totalFactura + totalIVA, ""))
+                println(String.format("%-15s %-10s %-10.2f %-12s", "", "TOTAL:", totalFactura, ""))
+                println(String.format("%-15s %-10s %-10.2f %-12s", "", "IVA 21%:", totalIVA, ""))
+                println(String.format("%-15s %-10s %-10.2f %-12s", "", "TOTAL CON IVA:", totalFactura + totalIVA, ""))
                 println("===============================================================")
 
             }
@@ -1934,7 +1942,7 @@ fun mostrarFactura() {
 
     **Requisitos de funcionamiento:** mismos que en la práctica anterior.
 
-    **Aspectos técnicos:** mismos que en la páctica anterior.
+    **Aspectos técnicos:** mismos que en la práctica anterior.
 
 
 
