@@ -2801,9 +2801,9 @@ spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSour
 > **Importante:** En Spring Boot 4.x las propiedades de conexión utilizan el prefijo spring.mongodb.* (en versiones 3.x anteriores se utilizaba spring.data.mongodb.uri). Como el usuario `admin` fue creado en la base de datos de autenticación `admin` del contenedor Docker, debemos indicar `?authSource=admin` al final de la URI para que valide correctamente las credenciales antes de acceder a florabotanica.
 
 
-<span class="mi_sombreado">**EJ6 - PASO 3: Añadir modelo, repositorio, servicio**</span>
+<span class="mi_sombreado">**EJ6 - PASO 3: Añadir modelo, repositorio y servicio**</span>
 
-**Añadir el modelo**: El **modelo** representa los documentos de la colección. Creamos el archivo `Planta.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasMongo/model/` con el código siguiente:
+El **modelo** representa los documentos de la colección. Creamos el archivo `Planta.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasMongo/model/` con el código siguiente:
 
 ```kotlin
 package com.example.plantasMongo.model
@@ -2830,7 +2830,7 @@ data class Planta(
 
 
 
-**Añadir el repositorio**: Nuestro repositorio interactúa directamente con MongoDB mediante `MongoTemplate`. Creamos el archivo `PlantaRepository.kt` dentro de `src/main/kotlin/com/example/plantasMongo/repository/`:
+El **repositorio** interactúa directamente con MongoDB mediante `MongoTemplate`. Creamos el archivo `PlantaRepository.kt` dentro de `src/main/kotlin/com/example/plantasMongo/repository/`:
 
 ```kotlin
 package com.example.plantasMongo.repository
@@ -2900,7 +2900,7 @@ class PlantaRepository(private val mongoTemplate: MongoTemplate) {
 
 
 
-**Añadir el servicio**: El **servicio** mantiene exactamente la misma estructura que en Spring JDBC. Creamos `PlantaService.kt` dentro de `src/main/kotlin/com/example/plantasMongo/service/`:
+El **servicio** mantiene exactamente la misma estructura que en Spring JDBC. Creamos `PlantaService.kt` dentro de `src/main/kotlin/com/example/plantasMongo/service/`:
 
 ```kotlin
 package com.example.plantasMongo.service
@@ -3017,10 +3017,10 @@ class PlantaRestController(private val plantaService: PlantaService) {
 
 - **`ResponseEntity`:** Permite devolver tanto los datos JSON como el código de estado HTTP adecuado:
 
-  - `ResponseEntity.ok(...)`: 200 OK con el JSON en el cuerpo.
-  - `ResponseEntity.status(HttpStatus.CREATED).body(...)`: 201 Created con la planta recién creada (incluyendo su nuevo id_planta).
-  - `ResponseEntity.noContent().build()`: 204 No Content tras borrar correctamente.
-  - `ResponseEntity.notFound().build()`: 404 Not Found si el ID solicitado no existe.
+    - `ResponseEntity.ok(...)`: 200 OK con el JSON en el cuerpo.
+    - `ResponseEntity.status(HttpStatus.CREATED).body(...)`: 201 Created con la planta recién creada (incluyendo su nuevo id_planta).
+    - `ResponseEntity.noContent().build()`: 204 No Content tras borrar correctamente.
+    - `ResponseEntity.notFound().build()`: 404 Not Found si el ID solicitado no existe.
 
 
 > **Nota:** Fíjate en lo ligero que queda el proyecto en comparación con los ejemplos anteriores: no necesitamos carpeta templates/, ni vistas HTML, ni index.html
@@ -3032,7 +3032,7 @@ Arrancamos la aplicación en IntelliJ y comprobamos que el servidor Tomcat se in
 
 <span class="mi_h3">Consultas GET desde el navegador</span>
 
-Si abrimos el navegador y accedemos a http://localhost:8080/api/plantas, el navegador mostrará directamente el array JSON con todas las plantas de MongoDB:
+Si abrimos el navegador y accedemos a `http://localhost:8080/api/plantas`, el navegador mostrará directamente el array JSON con todas las plantas de MongoDB:
 
 ```json
 [
@@ -3055,7 +3055,7 @@ Si abrimos el navegador y accedemos a http://localhost:8080/api/plantas, el nave
 ]
 ```
 
-Si accedemos a http://localhost:8080/api/plantas/1 obtendremos el objeto JSON de esa planta (200 OK), mientras que si accedemos a un ID inexistente como http://localhost:8080/api/plantas/999 el servidor responderá con el código de estado 404 Not Found.
+Si accedemos a `http://localhost:8080/api/plantas/1` obtendremos el objeto JSON de esa planta (200 OK), mientras que si accedemos a un ID inexistente como `http://localhost:8080/api/plantas/999` el servidor responderá con el código de estado 404 Not Found.
 
 
 <span class="mi_h3">Probar POST, PUT y DELETE</span>
