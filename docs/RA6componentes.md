@@ -3076,7 +3076,9 @@ Como la barra de direcciones del navegador solo realiza peticiones GET, utilizar
 
 Con la aplicación iniciada, abre en el navegador http://localhost:8080/swagger-ui.html (automáticamente te redirigirá a /swagger-ui/index.html). Aparecerá una página con el bloque planta-rest-controller y dentro los 5 endpoints diferenciados por colores (GET en azul, POST en verde, PUT en naranja y DELETE en rojo).
 
-En Swagger UI la mecánica para probar los endpoints es siempre la misma: desplegar el endpoint > pulsar Try it out > rellenar datos > pulsar el botón azul Execute > revisar abajo Server response.
+<img class="con_borde" src="img/RA6/ej6-2.jpg" alt="ej6-2">
+
+En Swagger UI la mecánica para probar los endpoints es siempre la misma: desplegar el endpoint > pulsar Try it out > rellenar datos > pulsar el botón azul Execute > revisar abajo Server response. A continuación se describen los pasos para probar los 5 endpoints:
 
 - Listar todas (GET /api/plantas):
 
@@ -3150,7 +3152,7 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
 !!! success "Prueba y analiza el ejemplo"
 
     1. Asegúrate de que tu contenedor Docker `mongo-srv` está arrancado y contiene la base de datos `florabotanica`.
-    2. Ejecuta la aplicación Spring Boot y prueba los 5 endpoints (GET, GET /{id}, POST, PUT, DELETE) en tu navegador.
+    2. Ejecuta la aplicación Spring Boot y prueba los 5 endpoints (GET, GET /{id}, POST, PUT, DELETE) utilizando `Swagger UI` en tu navegador.
     3. Verifica desde mongosh (db.plantas.find()) que las plantas creadas, modificadas o borradas mediante la API REST han persistido en MongoDB con su _id generado automáticamente.
 
 
