@@ -3060,77 +3060,97 @@ Si accedemos a `http://localhost:8080/api/plantas/1` obtendremos el objeto JSON 
 
 <span class="mi_h3">Probar POST, PUT y DELETE</span>
 
-Como la barra de direcciones del navegador solo realiza peticiones GET, utilizaremos Postman (seleccionando el método HTTP y en la pestaña Body > raw > JSON) o comandos curl desde la terminal (si utilizas IntelliJ IDEA Ultimate, también puedes crear un archivo pruebas.http en el proyecto y ejecutar las peticiones directamente desde el editor):
+Como la barra de direcciones del navegador solo realiza peticiones GET, utilizaremos `Swagger UI` para probar todos los endpoints. El proceso es el siguiente:
 
-**Crear una planta (POST /api/plantas):**
+**Añadir dependencia al `pom.xml`**
 
-Petición:
-
-```bash
-curl -X POST http://localhost:8080/api/plantas \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nombre_comun": "Romero",
-    "nombre_cientifico": "Salvia rosmarinus",
-    "stock": 15,
-    "precio": 6.50,
-    "foto": "romero.jpg"
-  }'
+```
+<dependency>
+    <groupId>org.springdoc</groupId>
+    <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+    <version>3.2.0</version>
+</dependency>
 ```
 
-Respuesta esperada (201 Created):
+**Abrir Swagger UI en el navegador**
 
-```json
+Con la aplicación iniciada, abre en el navegador http://localhost:8080/swagger-ui.html (automáticamente te redirigirá a /swagger-ui/index.html). Aparecerá una página con el bloque planta-rest-controller y dentro los 5 endpoints diferenciados por colores (GET en azul, POST en verde, PUT en naranja y DELETE en rojo).
+
+En Swagger UI la mecánica para probar los endpoints es siempre la misma: desplegar el endpoint > pulsar Try it out > rellenar datos > pulsar el botón azul Execute > revisar abajo Server response.
+
+- Listar todas (GET /api/plantas):
+
+    - Haz clic en la barra azul GET /api/plantas. 
+    - Haz clic en `Try it out` (arriba a la derecha del bloque) y después en `Execute`. 
+    - Abajo verás Code: 200 y en Response body el array JSON con todas las plantas de MongoDB.
+
+- Buscar por ID (GET /api/plantas/{id})
+
+    - Despliega GET /api/plantas/{id}
+    - Haz clic en `Try it out`. 
+    - En el campo de texto id * escribe 1 y haz clic en `Execute`.
+    - Verás Code: 200 y el JSON de la planta 1. 
+
+- Buscar por ID (GET /api/plantas/{id}) (Prueba de error) 
+
+    - Despliega GET /api/plantas/{id}
+    - Haz clic en `Try it out`.
+    - En el campo de texto id * escribe 999 y haz clic en `Execute`.
+    - Verás Code: 404.
+
+- Crear nueva planta (POST /api/plantas)
+
+    - Despliega la barra verde POST /api/plantas
+    - Haz clic en `Try it out` (verás que Swagger rellena automáticamente un JSON de ejemplo en Request body leyendo tu data class Planta. Sustitúyelo por los datos reales. Puedes borrar "id_planta" o dejarlo en 0, porque tu repositorio calcula el siguiente ID).
+    - Haz clic en `Execute`.
+    - Verás Code: 201 y en el Response body la planta recién guardada con su nuevo id_planta (por ejemplo, 3).
+
+ ```json
 {
-  "id_planta": 3,
   "nombre_comun": "Romero",
   "nombre_cientifico": "Salvia rosmarinus",
   "stock": 15,
-  "precio": 6.5,
+  "precio": 6.50,
   "foto": "romero.jpg"
 }
 ```
 
+- Actualizar planta (PUT /api/plantas/{id})
 
+    - Despliega la barra naranja PUT /api/plantas/{id} 
+    - Haz clic en `Try it out`. 
+    - En el campo id * escribe el ID que quieras editar (por ejemplo 3). 
+    - En Request body pega el JSON modificado, por ejemplo:
 
-**Modificar una planta (PUT /api/plantas/3):**
-
-Petición:
-
-```bash
-curl -X PUT http://localhost:8080/api/plantas/3 \
-  -H "Content-Type: application/json" \
-  -d '{
-    "nombre_comun": "Romero Ecológico",
-    "nombre_cientifico": "Salvia rosmarinus",
-    "stock": 25,
-    "precio": 7.20,
-    "foto": "romero.jpg"
-  }'
+```json
+{
+  "nombre_comun": "Romero Ecológico",
+  "nombre_cientifico": "Salvia rosmarinus",
+  "stock": 25,
+  "precio": 7.20,
+  "foto": "romero.jpg"
+}
 ```
 
-Respuesta esperada (200 OK): Devuelve el JSON de la planta con id_planta: 3 y los nuevos valores (o 404 Not Found si el ID no existiera).
+    - Pulsa Execute y verás Code: 200 y el JSON actualizado.
 
 
-**Borrar una planta (DELETE /api/plantas/3):**
 
-Petición:
+- Borrar planta (DELETE /api/plantas/{id})
 
-```bash
-    curl -X DELETE http://localhost:8080/api/plantas/3
-```
-    
-Respuesta esperada: Código de estado 204 No Content sin cuerpo en la respuesta (o 404 Not Found si volvemos a ejecutar la misma petición por segunda vez).
-
+    - Despliega la barra roja DELETE /api/plantas/{id} 
+    - Haz clic en `Try it out`. 
+    - En el campo id * escribe 3
+    - Haz clic en `Execute`. 
+    - Verás Code: 204 (sin cuerpo, borrado correcto). Si vuelves a pulsar Execute otra vez sobre el mismo 3, responderá Code: 404.
 
 
 
 !!! success "Prueba y analiza el ejemplo"
 
     1. Asegúrate de que tu contenedor Docker `mongo-srv` está arrancado y contiene la base de datos `florabotanica`.
-    2. Ejecuta la aplicación Spring Boot y prueba los 5 endpoints (GET, GET /{id}, POST, PUT, DELETE) con tu navegador y Postman (o curl).
-    3. Verifica desde mongosh (db.plantas.find()) que las plantas creadas, modificadas o borradas mediante la API REST se han persistido en MongoDB con su _id generado automáticamente.
-
+    2. Ejecuta la aplicación Spring Boot y prueba los 5 endpoints (GET, GET /{id}, POST, PUT, DELETE) en tu navegador.
+    3. Verifica desde mongosh (db.plantas.find()) que las plantas creadas, modificadas o borradas mediante la API REST han persistido en MongoDB con su _id generado automáticamente.
 
 
 

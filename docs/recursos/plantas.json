@@ -1,37 +1,63 @@
-[
-    {
-        "id_planta": 1,
-        "nombre_comun": "Aloe Vera",
-        "nombre_cientifico": "Aloe barbadensis miller",
-        "stock": 7,
-        "precio": 0.6
-    },
-    {
-        "id_planta": 2,
-        "nombre_comun": "Lavanda",
-        "nombre_cientifico": "Lavandula angustifolia",
-        "stock": 3,
-        "precio": 1.0
-    },
-    {
-        "id_planta": 3,
-        "nombre_comun": "Helecho de Boston",
-        "nombre_cientifico": "Nephrolepis exaltata",
-        "stock": 5,
-        "precio": 0.9
-    },
-    {
-        "id_planta": 4,
-        "nombre_comun": "Bambú de la suerte",
-        "nombre_cientifico": "Dracaena sanderiana",
-        "stock": 4,
-        "precio": 1.5
-    },
-    {
-        "id_planta": 5,
-        "nombre_comun": "Girasol",
-        "nombre_cientifico": "Helianthus annuus",
-        "stock": 2,
-        "precio": 3.0
-    }
-]
+[{
+	"_id": {
+		"$oid": "6aad7e9c408f99042dbdfeb1"
+	},
+	"nombre_comun": "Aloe Vera",
+	"precio": 2.5,
+	"nombre_cientifico": "Aloe barbadensis miller",
+	"stock": 555,
+	"id_planta": 1
+},
+{
+	"_id": {
+		"$oid": "6aad7e9c408f99042dbdfeb2"
+	},
+	"nombre_comun": "Lavanda",
+	"tipo": "arbusto",
+	"nombre_cientifico": "Lavandula",
+	"stock": 50,
+	"id_planta": 4
+},
+{
+	"_id": {
+		"$oid": "6aad7e9c408f99042dbdfeb3"
+	},
+	"nombre_comun": "Olivo",
+	"tipo": "árbol",
+	"nombre_cientifico": "Olea europaea",
+	"stock": 800,
+	"id_planta": 6
+},
+{
+	"_id": {
+		"$oid": "6aad7e9c408f99042dbdfeb4"
+	},
+	"nombre_comun": "Pino",
+	"nombre_cientifico": "Pinus sylvestris",
+	"stock": 50,
+	"id_planta": 2
+},
+{
+	"_id": {
+		"$oid": "6aad7e9c408f99042dbdfeb5"
+	},
+	"nombre_comun": "Cactus",
+	"nombre_cientifico": "Cactaceae",
+	"stock": 130,
+	"id_planta": 3,
+	"foto": "cactus.jpg",
+	"precio": 0.0
+},
+{
+	"_id": {
+		"$oid": "6b200e4adac29faced3c2143"
+	},
+	"id_planta": 7,
+	"nombre_comun": "Rosa",
+	"nombre_cientifico": "Rosae",
+	"stock": 5,
+	"precio": 12.2,
+	"foto": "rosa.jpg",
+	"_class": "com.example.plantasMongo.model.Planta"
+}]
+
