@@ -3086,6 +3086,8 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
     - Haz clic en `Try it out` (arriba a la derecha del bloque) y después en `Execute`. 
     - Abajo verás Code: 200 y en Response body el array JSON con todas las plantas de MongoDB.
 
+<img class="con_borde" src="img/RA6/ej6-3.jpg" alt="ej6-3">
+
 - Buscar por ID (GET /api/plantas/{id})
 
     - Despliega GET /api/plantas/{id}
