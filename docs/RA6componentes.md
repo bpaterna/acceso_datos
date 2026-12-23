@@ -3100,20 +3100,22 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
 
 - Crear nueva planta (POST /api/plantas)
 
-    - Despliega la barra verde POST /api/plantas
-    - Haz clic en `Try it out` (verás que Swagger rellena automáticamente un JSON de ejemplo en Request body leyendo tu data class Planta. Sustitúyelo por los datos reales. Puedes borrar "id_planta" o dejarlo en 0, porque tu repositorio calcula el siguiente ID).
+    - Despliega la barra verde POST /api/plantas 
+    - Haz clic en `Try it out`. Verás que Swagger rellena automáticamente un JSON de ejemplo en Request body leyendo tu data class Planta. Sustitúyelo por los datos reales (puedes borrar "id_planta" o dejarlo en 0, porque tu repositorio calcula el siguiente ID), por ejemplo estos:
+
+        ```json
+        {
+          "nombre_comun": "Romero",
+          "nombre_cientifico": "Salvia rosmarinus",
+          "stock": 15,
+          "precio": 6.50,
+          "foto": "romero.jpg"
+        }
+        ```
+
     - Haz clic en `Execute`.
     - Verás Code: 201 y en el Response body la planta recién guardada con su nuevo id_planta (por ejemplo, 3).
 
- ```json
-{
-  "nombre_comun": "Romero",
-  "nombre_cientifico": "Salvia rosmarinus",
-  "stock": 15,
-  "precio": 6.50,
-  "foto": "romero.jpg"
-}
-```
 
 - Actualizar planta (PUT /api/plantas/{id})
 
@@ -3122,18 +3124,17 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
     - En el campo id * escribe el ID que quieras editar (por ejemplo 3). 
     - En Request body pega el JSON modificado, por ejemplo:
 
-```json
-{
-  "nombre_comun": "Romero Ecológico",
-  "nombre_cientifico": "Salvia rosmarinus",
-  "stock": 25,
-  "precio": 7.20,
-  "foto": "romero.jpg"
-}
-```
+        ```json
+        {
+          "nombre_comun": "Romero Ecológico",
+          "nombre_cientifico": "Salvia rosmarinus",
+          "stock": 25,
+          "precio": 7.20,
+          "foto": "romero.jpg"
+        }
+        ```
 
     - Pulsa Execute y verás Code: 200 y el JSON actualizado.
-
 
 
 - Borrar planta (DELETE /api/plantas/{id})
