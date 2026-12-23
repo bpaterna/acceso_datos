@@ -2740,6 +2740,7 @@ En la siguiente tabla se resumen las principales diferencias respecto al enfoque
 | **Gestión de errores / estado** | Redirección o vista `errorPlanta.html` | Códigos HTTP mediante `ResponseEntity` (`200`, `201`, `204`, `404`...) |
 
 > **¿Qué es `ResponseEntity`?** Ya lo utilizamos en el Ejemplo 5 para devolver un archivo PDF con sus cabeceras. En una API REST, envolver la respuesta en `ResponseEntity<T>` nos permite controlar exactamente el **código de estado HTTP** que recibe el cliente:
+> 
 > * `200 OK`: La consulta o actualización ha ido bien (incluye el JSON en el cuerpo).
 > * `201 Created`: Se ha creado un nuevo recurso correctamente (en peticiones `POST`).
 > * `204 No Content`: La operación ha tenido éxito y no hace falta devolver cuerpo (muy habitual en `DELETE`).
