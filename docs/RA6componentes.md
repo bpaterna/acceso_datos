@@ -3262,7 +3262,7 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
     
     ??? quote "Solución"
 
-    ❌ **A)** En una API REST no existen formularios HTML de Thymeleaf (para los que usábamos `@ModelAttribute`) ni se aplican redirecciones del patrón PRG (`redirect:...`). El cliente envía y recibe datos puros en formato JSON.
+        ❌ **A)** En una API REST no existen formularios HTML de Thymeleaf (para los que usábamos `@ModelAttribute`) ni se aplican redirecciones del patrón PRG (`redirect:...`). El cliente envía y recibe datos puros en formato JSON.
     
         ✅ **B)** Al anotar el parámetro con `@RequestBody`, Spring Boot delega en la biblioteca Jackson la conversión automática del cuerpo JSON de la petición a una instancia de `Planta` (asignando los valores por defecto a los campos omitidos, como `id_planta`). Por su parte, `ResponseEntity.status(HttpStatus.CREATED).body(nuevaPlanta)` nos da control total sobre la respuesta HTTP para informar al cliente con el código estándar `201 Created` y entregarle el JSON completo del nuevo documento.
     
