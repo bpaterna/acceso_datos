@@ -512,7 +512,6 @@ Hacemos algunos cambios en nuestro archivo `index.html` en `src/main/resources/s
 ```
 
 
-> **Importante:** Escribir código HTML dentro de un @RestController sirve aquí para entender cómo funciona la cabecera Content-Type, pero en aplicaciones reales no se hace así. Para devolver HTML usaremos @Controller + Thymeleaf (apartado 3), y reservaremos @RestController para devolver datos puros en JSON (apartado 5).
 
 
 **Explicación de los cambios realizados:**
@@ -521,7 +520,6 @@ Hacemos algunos cambios en nuestro archivo `index.html` en `src/main/resources/s
 - `class="form-control"` Cambia el cuadro de texto simple por un campo de texto con bordes suaves y que resalta al hacer clic.
 - `class="btn btn-success"` Convierte el botón gris por defecto del navegador en un botón verde.
 - `class="text-muted"` y `class="link-secondary"` Suavizan el color del texto secundario y del enlace para mejorar la jerarquía visual.
-
 
 
 Y sustituimos el código del fichero `Plantas1Application.kt` por el siguiente:
@@ -587,6 +585,8 @@ fun main(args: Array<String>) {
 - `Cadenas triples (""") de Kotlin` Permiten escribir código HTML estructurado en múltiples líneas sin tener que concatenar constantemente con símbolos +, facilitando mucho la legibilidad del código fuente de la clase.
 - `Diseño minimalista` Se envuelve el mensaje en un componente alert `alert-success` y se incluye un pequeño botón para volver a la página principal (/), lo que permite navegar entre el formulario y el resultado de forma fluida.
 
+
+> **Importante:** Escribir código HTML dentro de un @RestController sirve aquí para entender cómo funciona la cabecera Content-Type, pero en aplicaciones reales no se hace así. Para devolver HTML usaremos @Controller + Thymeleaf (apartado 3), y reservaremos @RestController para devolver datos puros en JSON (apartado 5).
 
 
 Ahora es aspecto de nuestra aplicación es el que se muestra en las siguientes imágenes:
@@ -2711,7 +2711,7 @@ Estas son las capturas de pantalla:
 
 
 
-## 5. Spring Data MongoDB
+## 5. Spring Data MongoDB y API REST
 
 Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV y con bases de datos relacionales como MySQL o SQLite mediante **Spring JDBC**. Sin embargo, muchas aplicaciones actuales almacenan la información en **bases de datos documentales NoSQL** como **MongoDB**.
 
@@ -2746,7 +2746,7 @@ En la siguiente tabla se resumen las principales diferencias respecto al enfoque
 > * `204 No Content`: La operación ha tenido éxito y no hace falta devolver cuerpo (muy habitual en `DELETE`).
 > * `404 Not Found`: El identificador buscado no existe en la base de datos.
 
-> **¿Cómo probaremos los endpoints?** Las rutas `GET` pueden consultarse directamente desde el navegador web, que mostrará el JSON devuelto. Sin embargo, para probar peticiones `POST`, `PUT` y `DELETE` enviando un cuerpo JSON necesitaremos un cliente HTTP como **Postman**, `curl`, o el **cliente HTTP integrado en IntelliJ** (archivos `.http`).
+> **¿Cómo probaremos los endpoints?** Las rutas `GET` pueden consultarse directamente desde el navegador web, que mostrará el JSON devuelto. Sin embargo, para probar peticiones POST, PUT y DELETE enviando un cuerpo JSON desde el propio navegador utilizaremos `Swagger UI` integrado en nuestro proyecto (aunque en entornos profesionales también se usan clientes externos como Postman o curl).
 
 
 
@@ -2893,14 +2893,14 @@ class PlantaRepository(private val mongoTemplate: MongoTemplate) {
 
 **Explicación del código:**
 
-- **`Criteria.where("id_planta").`is`(id)`**: Es el equivalente en Spring Data MongoDB a `Filters.eq("id_planta", id)`. En Kotlin, la palabra `is` es una palabra reservada del lenguaje, por lo que debe escribirse entre comillas invertidas (`` `is` ``).
+- **``Criteria.where("id_planta").`is`(id)``**: Es el equivalente en Spring Data MongoDB a `Filters.eq("id_planta", id)`. En Kotlin, la palabra `is` es una palabra reservada del lenguaje, por lo que debe escribirse entre comillas invertidas (`` `is` ``).
 - **Cálculo de `nuevoId` en `crear()`**: A diferencia de MySQL, MongoDB no dispone de columnas `AUTO_INCREMENT` para campos personalizados como `id_planta` (solo autogenera `_id`). Por ello ordenamos de forma descendente (`Sort.Direction.DESC`) con `.limit(1)` para obtener el mayor `id_planta` existente y sumarle `1`. Además, el método devuelve el objeto `Planta` recién insertado para poder retornarlo en la respuesta JSON del POST.
 - **`Update().set(...)` y `updateFirst()`**: Aplica el operador `$set` de MongoDB sobre el primer documento que coincida con el filtro, modificando únicamente los campos indicados sin sobrescribir el documento completo (preservando `_id` u otros campos adicionales que pudiera tener el documento).
 
 
 
 
-El **servicio** mantiene exactamente la misma estructura que en Spring JDBC. Creamos `PlantaService.kt` dentro de `src/main/kotlin/com/example/plantasMongo/service/`:
+El **servicio** mantiene la misma arquitectura intermedia que en Spring JDBC, adaptando sus métodos a las operaciones REST. Creamos `PlantaService.kt` dentro de `src/main/kotlin/com/example/plantasMongo/service/`:
 
 ```kotlin
 package com.example.plantasMongo.service
@@ -3023,7 +3023,7 @@ class PlantaRestController(private val plantaService: PlantaService) {
     - `ResponseEntity.notFound().build()`: 404 Not Found si el ID solicitado no existe.
 
 
-> **Nota:** Fíjate en lo ligero que queda el proyecto en comparación con los ejemplos anteriores: no necesitamos carpeta templates/, ni vistas HTML, ni index.html
+> **Nota:** Fíjate en lo ligero que queda el proyecto en comparación con los ejemplos anteriores: no necesitamos carpeta templates/, ni vistas HTML, ni index.html.
 
 
 <span class="mi_sombreado">**EJ6 - PASO 5: Probar la API REST**</span>
@@ -3072,7 +3072,10 @@ Como la barra de direcciones del navegador solo realiza peticiones GET, utilizar
 </dependency>
 ```
 
-**Abrir Swagger UI en el navegador**
+> **Importante:** Después de pegar la dependencia, pulsa el icono de recargar Maven en IntelliJ (la M con flechas arriba a la derecha) para que descargue la librería.
+
+
+**Arrancar la aplicación y abrir Swagger UI en el navegador**
 
 Con la aplicación iniciada, abre en el navegador http://localhost:8080/swagger-ui.html (automáticamente te redirigirá a /swagger-ui/index.html). Aparecerá una página con el bloque planta-rest-controller y dentro los 5 endpoints diferenciados por colores (GET en azul, POST en verde, PUT en naranja y DELETE en rojo).
 
@@ -3199,7 +3202,7 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
         
         ❌ **B)** Cuando un objeto se inserta con `mongoTemplate.insert(...)` sin campo `@Id` o con valor nulo, el driver de MongoDB genera automáticamente un `ObjectId` único para `_id` en el documento almacenado.
         
-        ✅ **C)** En bases de datos documentales sin esquema fijo, un documento puede carecer de atributos como `foto` o `precio`. Los valores por defecto del `data class` evitan fallos de instanciación al deserializar desde BSON y simplifican la vinculación en formularios HTML, mientras MongoDB gestiona internamente el `_id`.
+        ✅ **C)** En bases de datos documentales sin esquema fijo, un documento puede carecer de atributos como `foto` o `precio`. Los valores por defecto del `data class` evitan fallos de instanciación al deserializar desde BSON y facilitan que Jackson instancie el objeto si en el JSON recibido en un POST o PUT se omite algún campo opcional (como id_planta o foto), mientras MongoDB gestiona internamente el `_id`.
         
         ❌ **D)** `MongoTemplate` persiste directamente los documentos en la colección indicada por `@Document(collection = "plantas")` dentro del servidor MongoDB.
 
@@ -3212,7 +3215,7 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
     
     C) Es el único método que puede utilizarse en Kotlin, ya que `MongoTemplate` prohíbe modificar documentos si tienen campos numéricos.
     
-    D) Devuelve automáticamente una lista con todas las plantas de la colección para enviarla directamente a Thymeleaf.
+    D) Devuelve automáticamente una lista con todas las plantas de la colección para devolverla directamente en formato JSON.
 
     ??? quote "Solución"
 
@@ -3226,7 +3229,7 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
 
 
 
-    **Pregunta 24: En el método `buscarPorID(id: Int)` escribimos `Criteria.where("id_planta").`is`(id)`. ¿Por qué debemos rodear `is` con comillas invertidas (`` `is` ``) en Kotlin y qué devuelve `findOne` si no encuentra ninguna planta?**
+    **Pregunta 24: En el método `buscarPorID(id: Int)` escribimos ``Criteria.where("id_planta").`is`(id)``. ¿Por qué debemos rodear `is` con comillas invertidas (`` `is` ``) en Kotlin y qué devuelve `findOne` si no encuentra ninguna planta?**
 
     A) Las comillas invertidas indican a MongoDB que realice una comparación insensible a mayúsculas; si no encuentra nada, devuelve un objeto `Planta` vacío.
 
@@ -3240,16 +3243,35 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
 
         ❌ **A)** La comparación con `.is(id)` es de igualdad exacta (equivalente a `$eq` / `Filters.eq`) y en este caso compara un valor entero.
 
-        ✅ **B)** Spring Data MongoDB está escrito en Java, donde `is` no es palabra reservada. En Kotlin, `is` sí es palabra clave del lenguaje, por lo que las comillas invertidas permiten llamar al método sin error de sintaxis. Si ningún documento cumple el criterio, `mongoTemplate.findOne(...)` retorna `null` (por eso el tipo de retorno de la función es `Planta?`), permitiendo que el controlador redirija a `errorPlanta`.
+        ✅ **B)** Spring Data MongoDB está escrito en Java, donde `is` no es palabra reservada. En Kotlin, `is` sí es palabra clave del lenguaje, por lo que las comillas invertidas permiten llamar al método sin error de sintaxis. Si ningún documento cumple el criterio, `mongoTemplate.findOne(...)` retorna `null` (por eso el tipo de retorno de la función es `Planta?`), permitiendo que el controlador REST devuelva un código de error 404 Not Found (ResponseEntity.notFound().build()).
 
         ❌ **C)** Solo es necesario escapar identificadores que coincidan con palabras reservadas de Kotlin (como `is`, `in`, `as`, `object`). Además, `findOne` devuelve `null`, no lanza excepción si no hay resultados.
 
         ❌ **D)** El valor mantiene su tipo `Int` al construirse la consulta BSON; si se convirtiera a `String`, no coincidiría con el campo numérico `id_planta` almacenado en MongoDB.
 
 
+    **Pregunta 25: En `PlantaRestController.kt`, el método `crearPlanta(@RequestBody planta: Planta): ResponseEntity<Planta>` utiliza la anotación `@RequestBody` y devuelve un objeto `ResponseEntity`. ¿Cuál es la función exacta de ambos elementos en este endpoint `POST`?**
+    
+    A) `@RequestBody` lee los campos enviados desde un formulario HTML tradicional de Thymeleaf y `ResponseEntity` redirige automáticamente al navegador hacia `/api/plantas` para evitar registros duplicados.
+    
+    B) `@RequestBody` indica a Spring que deserialice el JSON recibido en el cuerpo de la petición HTTP a un objeto `Planta` (mediante Jackson), mientras que `ResponseEntity` permite devolver en la respuesta tanto la planta creada en JSON como el código de estado HTTP `201 Created`.
+    
+    C) `@RequestBody` extrae los valores enviados como parámetros en la URL (por ejemplo, `?nombre=Romero`) y `ResponseEntity` ordena a MongoDB que genere automáticamente el campo numérico `id_planta`.
+    
+    D) `@RequestBody` es una anotación exclusiva para que Swagger UI pueda dibujar el botón *Try it out*, y `ResponseEntity` sirve únicamente para bloquear el acceso desde navegadores web convencionales.
+    
+    ??? quote "Solución"
+
+    ❌ **A)** En una API REST no existen formularios HTML de Thymeleaf (para los que usábamos `@ModelAttribute`) ni se aplican redirecciones del patrón PRG (`redirect:...`). El cliente envía y recibe datos puros en formato JSON.
+    
+        ✅ **B)** Al anotar el parámetro con `@RequestBody`, Spring Boot delega en la biblioteca Jackson la conversión automática del cuerpo JSON de la petición a una instancia de `Planta` (asignando los valores por defecto a los campos omitidos, como `id_planta`). Por su parte, `ResponseEntity.status(HttpStatus.CREATED).body(nuevaPlanta)` nos da control total sobre la respuesta HTTP para informar al cliente con el código estándar `201 Created` y entregarle el JSON completo del nuevo documento.
+    
+        ❌ **C)** Para leer parámetros en la ruta o en la consulta de la URL se utilizan `@PathVariable` o `@RequestParam`, no `@RequestBody`. Además, `ResponseEntity` pertenece por completo a la capa web HTTP y no tiene relación con la lógica de autogeneración de `id_planta` que programamos en `PlantaRepository`.
+    
+        ❌ **D)** Swagger UI inspecciona las rutas y anotaciones de Spring MVC/REST para generar su interfaz, pero `@RequestBody` forma parte del núcleo de Spring Web y funciona exactamente igual con Postman, `curl` o cualquier cliente frontend. Asimismo, `ResponseEntity` no bloquea navegadores; simplemente estructura el código de estado, las cabeceras y el cuerpo de la respuesta HTTP.
 
 
-!!! warning "Reto 3: CRUD con Spring MVC, Thymeleaf y Spring Data MongoDB sobre MongoDB"
+!!! warning "Reto 3: API REST CRUD con Spring Boot y Spring Data MongoDB"
 
     Sigue las instrucciones de la profesora. 
 
