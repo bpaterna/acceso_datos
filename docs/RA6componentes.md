@@ -45,7 +45,9 @@ Además tiene tres pilares:
 |--------------------------------|-------------------------------|
 | spring-boot-starter-web        | para rutas y controladores    |
 | spring-boot-starter-thymeleaf  | para páginas HTML             |
-| spring-boot-starter-jdbc   | para conexión a BD y consultas SQL                |
+| spring-boot-starter-jdbc       | para conexión a BD y consultas SQL                |
+| spring-boot-starter-data-mongodb   | para conexión a BD y consultas MongoDB                |
+
 
 
 **3. Anotaciones: indican qué hace cada clase**
@@ -174,7 +176,7 @@ Una vez creado el proyecto tendremos las configuraciones y dependencias en los a
 
 <span class="mis_ejemplos">Ejemplo 1: Aplicación Spring Boot con Spring Web</span>
 
-A continuación se describen los pasos para a crear una aplicación utilizando Spring Web.
+A continuación se describen los pasos para crear una aplicación utilizando Spring Web.
 
 <span class="mi_sombreado">**EJ1 - PASO 1: Crear el proyecto**</span>
 
@@ -186,7 +188,7 @@ Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://st
 
 <span class="mi_sombreado">**EJ1 - PASO 2: Abrir el proyecto y ejecutarlo**</span>
 
-Descomprimimos el archivo obtenido en el paso anterior y lo abrimos con IntelliJ. Vemos que, además de los archivos **application.properties** y **pom.xml** se ha creado automaticamente la clase **Plantas1Application** (con la anotación **@SpringBootApplication**) y la función de extensión **runApplication** que sirve para lanzar la aplicación.
+Descomprimimos el archivo obtenido en el paso anterior y lo abrimos con IntelliJ. Vemos que, además de los archivos **application.properties** y **pom.xml** se ha creado automáticamente la clase **Plantas1Application** (con la anotación **@SpringBootApplication**) y la función de extensión **runApplication** que sirve para lanzar la aplicación.
 
 <img class="con_borde" src="img/RA6/springboot2.jpg" alt="springboot2">
 
@@ -414,7 +416,7 @@ Ahora, al acceder a [http://localhost:8080/](http://localhost:8080/), el navegad
 
 <img class="con_borde" src="img/RA6/springboot7.jpg" alt="springboot7">
 
-Al rellenar el cuadro de texto y pulsar "Consultar", el formulario redirigirá automáticamente a `/planta?nombre=valor_introducido`. Devolviendo el mismo resultado que en el pasos 4.
+Al rellenar el cuadro de texto y pulsar "Consultar", el formulario redirigirá automáticamente a `/planta?nombre=valor_introducido`. Devolviendo el mismo resultado que en el paso 4.
 
 
 !!! success "Prueba y analiza el ejemplo"
@@ -469,7 +471,7 @@ Al rellenar el cuadro de texto y pulsar "Consultar", el formulario redirigirá a
 
 <span class="mi_sombreado">**EJ1 - PASO 6: Mejorar el aspecto**</span>
 
-Ahora vamos a darle a nuestra aplicación un aspecto más profesional utilizando `Bootstrap`. Podemos encontrar mucha documentacion en internet sobre como utilizarlo. Por ejemplo en:
+Ahora vamos a darle a nuestra aplicación un aspecto más profesional utilizando `Bootstrap`. Podemos encontrar mucha documentación en internet sobre como utilizarlo. Por ejemplo en:
 
 - [https://getbootstrap.com/docs/5.3/getting-started/introduction/](https://getbootstrap.com/docs/5.3/getting-started/introduction/)
 - [https://www.w3schools.com/bootstrap5/](https://www.w3schools.com/bootstrap5/)
@@ -676,7 +678,7 @@ Ahora el aspecto de nuestra aplicación es el que se muestra en las siguientes i
 
 Estos tres componentes trabajan de la siguiente forma:
 
-1) El usuario interactúa con la **Vista** (interfaz). Envia un formulario o hace clic en un enlace.
+1) El usuario interactúa con la **Vista** (interfaz). Envía un formulario o hace clic en un enlace.
 
 2) La petición es enviada al **Controlador**.
 
@@ -730,7 +732,7 @@ A continuación se describen los pasos para crear una aplicación que es un CRUD
 
 - Pantalla de bienvenida desde la que se accede al listado de plantas.
 - Pantalla de listado con un botón para añadir plantas nuevas y el listado de plantas con botones para mostrar sus detalles, modificarlos o eliminarla.
-- Formulario con campos para modificar la información de un planta o añadir una nueva.
+- Formulario con campos para modificar la información de una planta o añadir una nueva.
 
 
 <span class="mi_sombreado">**EJ2 - PASO 1: Crear el proyecto**</span>
@@ -961,14 +963,14 @@ class PlantaController(private val plantaService: PlantaService) {
 | Función                                      | Descripción                                                                                                                            |
 |:---------------------------------------------|:------------------------------------------------------------------------------------------------------------------|
 | `@GetMapping("/plantas")`                    | Llama al servicio para obtener la lista de todas las plantas y las muestra en `plantas.html`.                    |
-| `@GetMapping("/plantas/{id_planta}")`        | Solicita al servicio una planta específica por su ID para mostrarla en `detallePlanta.html`. Si no existe, muestra `errorPlanta.html`. |
+| `@GetMapping("/planta/{id_planta}")`        | Solicita al servicio una planta específica por su ID para mostrarla en `detallePlanta.html`. Si no existe, muestra `errorPlanta.html`. |
 | `@GetMapping("/plantas/editar/{id_planta}")` | Recupera la planta a través del servicio y la carga en el formulario de edición `formPlanta.html`.                      |
 
 `@PostMapping` Atiende peticiones HTTP **POST** (normalmente el envío de un formulario) para procesar datos.
 
 | Función                            | Descripción                         |
 |:-----------------------------------|:--------------------------------------|
-| `@PostMapping("/plantas/guardar")` | Envía los datos modificados al **servicio** para que los actualice en el repositorio. Al terminar, redirige al detalle de la planta con `redirect:/planta/{id_planta}`. Se utiliza `redirect` para evitar el reenvío duplicado de formularios si el usuario refresca la página. |
+| `@PostMapping("/plantas/guardar")` | Envía los datos modificados al **servicio** para que los actualice en el repositorio. Al terminar, redirige al listado de plantas con `redirect:/plantas`. Se utiliza `redirect` para evitar el reenvío duplicado de formularios si el usuario refresca la página. |
 
 `Model` Interfaz de Spring utilizada para pasar datos desde el controlador hacia la vista HTML (Thymeleaf).
 
@@ -1190,7 +1192,7 @@ Imágenes dinámicas:
 
 Formulario:
 
-* th:action="@{/planta/guardar}" indica la URL a la que se enviarán los datos del formulario cuando se haga submit.
+* th:action="@{/plantas/guardar}" indica la URL a la que se enviarán los datos del formulario cuando se haga submit.
 
 * th:object="${planta}" asocia un objeto del modelo de Spring (Model) con el formulario. En este caso `${planta}` hace referencia a la planta que se pasó al modelo desde el controlador: `model.addAttribute("planta", planta)`. Esto permite usar atributos de planta en los campos del formulario.
 
@@ -1534,7 +1536,7 @@ Para este ejemplo hemos ampliado la tabla `plantas` con un nuevo campo para alma
 
 | id_planta  | nombre_comun | nombre_cientifico       | stock | precio | foto |
 |:-----------|:-------------|:------------------------|:-------|:-------| :-------|
-| 1          | Aloe Vera    | Aloe barbadensis miller | 30    | 2.5   | aloe.jpg   |
+| 1          | Aloe    | Aloe vera | 30    | 2.5   | aloe.jpg   |
 | 2          | Pino      | Pinus sylvestris  | 50    | 20.5   | pino.jpg   |
 
 
@@ -1685,7 +1687,7 @@ class PlantaService(private val repository: PlantaRepository) {
     fun buscar(id: Int): Planta? = repository.buscarPorID(id)
 
     fun guardar(planta: Planta) {
-        if (planta.id_planta == null || planta.id_planta == 0) {
+        if (planta.id_planta == 0) {
             repository.crear(planta)
         } else {
             repository.actualizar(planta)
@@ -3023,8 +3025,7 @@ class PlantaRestController(private val plantaService: PlantaService) {
     - `ResponseEntity.notFound().build()`: 404 Not Found si el ID solicitado no existe.
 
 
-> **Nota:** Fíjate en lo ligero que queda el proyecto en comparación con los ejemplos anteriores: no necesitamos carpeta templates/, ni vistas HTML, ni index.html.
-
+> **Nota:** Fíjate en lo ligero y desacoplado que queda el servidor: no necesitamos carpeta templates/ ni el motor Thymeleaf. En el Paso 5 probaremos la API directamente con Swagger UI, y en el Paso 6 veremos cómo consumirla desde un sencillo index.html estático con JavaScript.
 
 <span class="mi_sombreado">**EJ6 - PASO 5: Probar la API REST**</span>
 
@@ -3154,11 +3155,376 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
 
 
 
+<span class="mi_sombreado">**EJ6 - PASO 6: Interfaz web estática consumiendo la API REST**</span>
+
+Para comprobar cómo un cliente web consume nuestra API REST sin utilizar Thymeleaf, vamos a crear cuatro páginas HTML estáticas dentro de `src/main/resources/static/`. Spring Boot las servirá directamente en la raíz del servidor (`/plantas.html`, `/formPlanta.html`, etc.) y cada una usará **`fetch()`** para comunicarse mediante JSON con `PlantaRestController`.
+
+> **Opcional (fotos):** Si quieres que en la vista de detalle se muestre la fotografía de cada planta, copia la carpeta `fotos/` dentro de `src/main/resources/static/` igual que en los ejemplos anteriores.
+
+
+**Página de inicio**
+
+Creamos `src/main/resources/static/index.html` con la portada de bienvenida:
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bienvenido - Botánica (MongoDB)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light d-flex align-items-center justify-content-center" style="min-height: 100vh;">
+
+<div class="container text-center py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <div class="display-1 text-success mb-4">🌿</div>
+            <h1 class="fw-bold mb-3">Botánica (API REST)</h1>
+            <p class="fs-5 text-muted mb-5">
+                Aplicación web conectada a MongoDB mediante una API REST que utiliza <code>fetch()</code> para acceder a
+                los datos en formato JSON.
+            </p>
+            <div class="d-grid gap-3 col-8 mx-auto">
+                <a href="/plantas.html" class="btn btn-info btn-lg shadow-sm py-3">
+                    Entrar al catálogo MongoDB
+                </a>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
+```
+
+<img class="con_borde" src="img/RA6/ej6-4.jpg" alt="ej6-4">
+
+
+
+**Lista de plantas**
+
+Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET /api/plantas para rellenar la tabla y permite eliminar plantas llamando a DELETE /api/plantas/{id}:
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Catálogo de plantas MongoDB (API REST)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-info fw-bold">Catálogo de plantas MongoDB</h1>
+        <a href="/formPlanta.html" class="btn btn-info">Agregar nueva planta</a>
+    </div>
+
+    <div id="contenedorTabla" class="table-responsive d-none">
+        <table class="table table-striped table-hover align-middle shadow-sm bg-white rounded">
+            <thead class="table-info">
+            <tr>
+                <th>ID</th>
+                <th>Nombre común</th>
+                <th>Nombre científico</th>
+                <th class="text-center">Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="cuerpoTabla"></tbody>
+        </table>
+    </div>
+
+    <div id="sinPlantas" class="alert alert-warning text-center shadow-sm d-none">
+        No se han encontrado plantas registradas en el sistema.
+    </div>
+
+    <div class="text-start mt-4">
+        <a href="/" class="btn btn-outline-secondary">Volver al inicio</a>
+    </div>
+</div>
+
+<script>
+    // 1. Al abrir la página, pedimos el listado JSON a la API REST
+    document.addEventListener("DOMContentLoaded", cargarPlantas);
+
+    async function cargarPlantas() {
+        const respuesta = await fetch("/api/plantas");
+        const plantas = await respuesta.json();
+
+        const cuerpo = document.getElementById("cuerpoTabla");
+        const contenedorTabla = document.getElementById("contenedorTabla");
+        const sinPlantas = document.getElementById("sinPlantas");
+
+        cuerpo.innerHTML = "";
+
+        if (plantas.length === 0) {
+            contenedorTabla.classList.add("d-none");
+            sinPlantas.classList.remove("d-none");
+            return;
+        }
+
+        sinPlantas.classList.add("d-none");
+        contenedorTabla.classList.remove("d-none");
+
+        plantas.forEach(p => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="col-id"></td>
+                <td class="col-comun"></td>
+                <td class="col-cientifico"></td>
+                <td class="text-center">
+                    <a href="/detallePlanta.html?id=${p.id_planta}" class="btn btn-outline-secondary btn-sm">Detalles</a>
+                    <a href="/formPlanta.html?id=${p.id_planta}" class="btn btn-outline-secondary btn-sm">Editar</a>
+                    <button class="btn btn-outline-secondary btn-sm btn-borrar">Borrar</button>
+                </td>
+            `;
+            tr.querySelector(".col-id").textContent = p.id_planta;
+            tr.querySelector(".col-comun").textContent = p.nombre_comun;
+            tr.querySelector(".col-cientifico").textContent = p.nombre_cientifico;
+            tr.querySelector(".btn-borrar").onclick = () => borrarPlanta(p.id_planta, p.nombre_comun);
+
+            cuerpo.appendChild(tr);
+        });
+    }
+
+    // 2. Petición DELETE al pulsar "Borrar"
+    async function borrarPlanta(id, nombre) {
+        if (!confirm(`¿Estás seguro de borrar "${nombre}"?`)) return;
+
+        const respuesta = await fetch(`/api/plantas/${id}`, { method: "DELETE" });
+        if (respuesta.ok) {
+            cargarPlantas(); // Recargamos la tabla sin recargar la página entera
+        } else {
+            alert(`No se pudo borrar la planta (HTTP ${respuesta.status})`);
+        }
+    }
+</script>
+
+</body>
+</html>
+```
+
+<img class="con_borde" src="img/RA6/ej6-5.jpg" alt="ej6-5">
+
+**Detalle de una planta**
+
+Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=...` de la URL y consulta GET /api/plantas/{id} (si la API devuelve 404, muestra el aviso de error directamente en la página):
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Detalles de la planta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5" style="max-width: 500px;">
+
+    <!-- Tarjeta con los datos de la planta -->
+    <div id="tarjetaPlanta" class="card shadow-sm border-0 text-center d-none">
+        <img id="fotoPlanta" src="" alt="Foto" class="img-fluid rounded mb-4 d-none"
+             style="max-height: 250px;" onerror="this.classList.add('d-none')">
+        <div class="card-body p-4">
+            <h1 id="nombreComun" class="text-info fw-bold mb-3"></h1>
+            <p class="text-muted fs-5">
+                <strong>Nombre científico:</strong> <span id="nombreCientifico"></span><br>
+                <strong>Stock:</strong> <span id="stock"></span><br>
+                <strong>Precio:</strong> <span id="precio"></span> €
+            </p>
+            <hr>
+            <div class="d-flex justify-content-around mt-4">
+                <a href="/plantas.html" class="btn btn-outline-secondary">Volver al listado</a>
+                <a id="btnEditar" href="#" class="btn btn-outline-secondary">Editar</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Aviso en caso de error (HTTP 404) -->
+    <div id="cajaError" class="alert alert-danger shadow-sm d-none">
+        <h4>Error</h4>
+        <p>La planta que estás buscando no existe.</p>
+        <a href="/plantas.html" class="btn btn-outline-danger btn-sm">Volver a la lista de plantas</a>
+    </div>
+
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", async () => {
+        const id = new URLSearchParams(window.location.search).get("id");
+        if (!id) {
+            document.getElementById("cajaError").classList.remove("d-none");
+            return;
+        }
+
+        const respuesta = await fetch(`/api/plantas/${id}`);
+        if (!respuesta.ok) {
+            document.getElementById("cajaError").classList.remove("d-none");
+            return;
+        }
+
+        const planta = await respuesta.json();
+        document.getElementById("nombreComun").textContent = planta.nombre_comun;
+        document.getElementById("nombreCientifico").textContent = planta.nombre_cientifico;
+        document.getElementById("stock").textContent = planta.stock;
+        document.getElementById("precio").textContent = Number(planta.precio).toFixed(2);
+        document.getElementById("btnEditar").href = `/formPlanta.html?id=${planta.id_planta}`;
+
+        if (planta.foto) {
+            const img = document.getElementById("fotoPlanta");
+            img.src = `/fotos/${planta.foto}`;
+            img.classList.remove("d-none");
+        }
+
+        document.getElementById("tarjetaPlanta").classList.remove("d-none");
+    });
+</script>
+
+</body>
+</html>
+```
+
+<img class="con_borde" src="img/RA6/ej6-6.jpg" alt="ej6-6">
+
+
+**Formulario nueva / modificación**
+
+Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POST /api/plantas) como para editar (PUT /api/plantas/{id}), comprobando si viene un ?id=... en la URL:
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title id="tituloPagina">Nueva Planta</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5" style="max-width: 600px;">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-info text-white">
+            <h3 class="mb-0" id="tituloForm">Nueva Planta</h3>
+        </div>
+        <div class="card-body p-4">
+            <form id="formPlanta">
+                <div class="mb-3">
+                    <label for="nombre_comun" class="form-label fw-bold">Nombre común:</label>
+                    <input type="text" id="nombre_comun" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="nombre_cientifico" class="form-label fw-bold">Nombre científico:</label>
+                    <input type="text" id="nombre_cientifico" class="form-control" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="stock" class="form-label fw-bold">Stock:</label>
+                    <input type="number" id="stock" class="form-control" min="0" value="0" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="precio" class="form-label fw-bold">Precio (€):</label>
+                    <input type="number" id="precio" class="form-control" step="0.01" min="0" value="0" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="foto" class="form-label fw-bold">Nombre Foto (ej: aloe.jpg):</label>
+                    <input type="text" id="foto" class="form-control">
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="/plantas.html" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-info">Guardar Planta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const id = new URLSearchParams(window.location.search).get("id");
+
+    // Si llega un ?id=..., estamos en modo Edición: cargamos los datos actuales
+    document.addEventListener("DOMContentLoaded", async () => {
+        if (!id) return;
+
+        document.getElementById("tituloPagina").textContent = "Editar Planta";
+        document.getElementById("tituloForm").textContent = "Editar Planta";
+
+        const respuesta = await fetch(`/api/plantas/${id}`);
+        if (!respuesta.ok) {
+            window.location.href = "/plantas.html";
+            return;
+        }
+
+        const planta = await respuesta.json();
+        document.getElementById("nombre_comun").value = planta.nombre_comun;
+        document.getElementById("nombre_cientifico").value = planta.nombre_cientifico;
+        document.getElementById("stock").value = planta.stock;
+        document.getElementById("precio").value = planta.precio;
+        document.getElementById("foto").value = planta.foto ?? "";
+    });
+
+    // Al enviar el formulario, mandamos POST (crear) o PUT (editar) en formato JSON
+    document.getElementById("formPlanta").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const fotoTexto = document.getElementById("foto").value.trim();
+        const planta = {
+            nombre_comun: document.getElementById("nombre_comun").value.trim(),
+            nombre_cientifico: document.getElementById("nombre_cientifico").value.trim(),
+            stock: Number(document.getElementById("stock").value),
+            precio: Number(document.getElementById("precio").value),
+            foto: fotoTexto === "" ? null : fotoTexto
+        };
+
+        const url = id ? `/api/plantas/${id}` : "/api/plantas";
+        const metodo = id ? "PUT" : "POST";
+
+        const respuesta = await fetch(url, {
+            method: metodo,
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(planta)
+        });
+
+        if (respuesta.ok) {
+            window.location.href = "/plantas.html";
+        } else {
+            alert(`Error al guardar la planta (HTTP ${respuesta.status})`);
+        }
+    });
+</script>
+
+</body>
+</html>
+```
+
+<img class="con_borde" src="img/RA6/ej6-7.jpg" alt="ej6-7">
+
+<img class="con_borde" src="img/RA6/ej6-8.jpg" alt="ej6-8">
+
+
+**Explicación de los cambios respecto a Thymeleaf:**
+
+- Misma estructura de vistas, distinta tecnología: Tenemos las mismas 4 páginas que en los ejemplos 2 y 3, pero ahora son archivos estáticos en `static/` en lugar de plantillas en `templates/`. 
+- Lectura de parámetros con `URLSearchParams`: Como no hay un controlador web que devuelva vistas con `@PathVariable`, pasamos el identificador en la URL (`detallePlanta.html?id=1, formPlanta.html?id=1)` y JavaScript lo extrae con new `URLSearchParams(window.location.search).get("id")`. 
+- Comunicación JSON con `fetch()`: Cada página pide o envía los datos en formato `JSON` a `/api/plantas`. Al enviar el formulario con POST o PUT, añadimos la cabecera `"Content-Type": "application/json"` y convertimos el objeto con `JSON.stringify(planta)` para que Spring Boot lo reciba mediante @RequestBody.
+
+
+
+
 !!! success "Prueba y analiza el ejemplo"
 
     1. Asegúrate de que tu contenedor Docker `mongo-srv` está arrancado y contiene la base de datos `florabotanica`.
     2. Ejecuta la aplicación Spring Boot y prueba los 5 endpoints (GET, GET /{id}, POST, PUT, DELETE) utilizando `Swagger UI` en tu navegador.
     3. Verifica desde mongosh (db.plantas.find()) que las plantas creadas, modificadas o borradas mediante la API REST han persistido en MongoDB con su _id generado automáticamente.
+    4. Comprueba también que las altas/bajas/ediciones hechas desde http://localhost:8080 se reflejan tanto en Swagger como en mongosh.
 
 
 
@@ -3219,7 +3585,7 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
 
     ??? quote "Solución"
 
-        ✅ **A)** Tal como vimos al diferenciar `updateOne` con `$set` frente a `replaceOne`, usar `Update().set(...)` con `updateFirst` modifica solo los campos especificados en el primer documento que cumpla la condición `Query`, evitando la pérdida accidental de atributos extra o metadatos del documento.
+        ✅ **A)** En MongoDB, reemplazar un documento completo sobrescribe todo su contenido con los atributos del objeto enviado (lo que eliminaría cualquier campo adicional que existiera en la colección y no estuviera declarado en `Planta`). En cambio, usar `Update().set(...)` con `updateFirst` aplica el operador `$set` y modifica únicamente los campos indicados en el primer documento que cumpla la condición `Query`, conservando intactos el `_id` original y cualquier otro atributo extra o metadato.
 
         ❌ **B)** Las operaciones de actualización no alteran la naturaleza flexible (*schemaless*) de las colecciones en MongoDB.
 
