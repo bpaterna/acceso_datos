@@ -1534,8 +1534,8 @@ Para este ejemplo hemos ampliado la tabla `plantas` con un nuevo campo para alma
 
 | id_planta  | nombre_comun | nombre_cientifico       | stock | precio | foto |
 |:-----------|:-------------|:------------------------|:-------|:-------| :-------|
-| 1          | Aloe Vera    | Aloe barbadensis miller | 20    | 10.5   | aloe.jpg   |
-| 2          | Lavanda      | Lavandula angustifolia  | 40    | 4.75   | lavanda.jpg   |
+| 1          | Aloe Vera    | Aloe barbadensis miller | 30    | 2.5   | aloe.jpg   |
+| 2          | Pino      | Pinus sylvestris  | 50    | 20.5   | pino.jpg   |
 
 
 
@@ -2760,10 +2760,10 @@ Para este ejemplo utilizaremos la colección `plantas` de forma equivalente a lo
 {
   "_id": ObjectId("650c1f2b4c8a2e1d84f9a012"),
   "id_planta": 1,
-  "nombre_comun": "Aloe Vera",
-  "nombre_cientifico": "Aloe barbadensis miller",
-  "stock": 20,
-  "precio": 10.5,
+  "nombre_comun": "Aloe",
+  "nombre_cientifico": "Aloe vera",
+  "stock": 30,
+  "precio": 2.5,
   "foto": "aloe.jpg"
 }
 ```
