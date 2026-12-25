@@ -762,7 +762,7 @@ Descomprimimos el archivo obtenido en el paso anterior y lo abrimos con IntelliJ
 
 <span class="mi_sombreado">**EJ2 - PASO 2: Añadir modelo, repositorio, servicio y controlador**</span>
 
-<span class="mi_h3">Añadir el modelo</span>
+<span class="mi_h3">Modelo</span>
 
 El **modelo** representa los datos de la aplicación. Creamos el archivo `Planta.kt` dentro de la carpeta `src/main/kotlin/com/example/plantas/model/` con el código siguiente:
 
@@ -792,7 +792,7 @@ data class Planta(
 
 
 
-<span class="mi_h3">Añadir el repositorio</span>
+<span class="mi_h3">Repositorio</span>
 
 El **repositorio** gestiona la lista mutable en memoria. Creamos el archivo `PlantaRepository.kt` dentro de la carpeta `src/main/kotlin/com/example/plantas/repository/` con el código siguiente:
 
@@ -848,7 +848,7 @@ class PlantaRepository {
 | `borrarPorId(id_planta)` | Elimina de la lista (en memoria) la planta que coincida con el ID proporcionado       |
 
 
-<span class="mi_h3">Añadir el servicio</span>
+<span class="mi_h3">Servicio</span>
 
 El **servicio** hace de intermediario entre el controlador y repositorio. Creamos el archivo `PlantaService.kt` dentro de la carpeta `src/main/kotlin/com/example/plantas/service/` con el código siguiente:
 
@@ -889,7 +889,7 @@ class PlantaService(private val repository: PlantaRepository) {
 
 
 
-<span class="mi_h3">Añadir el controlador</span>
+<span class="mi_h3">Controlador</span>
 
 El **controlador** recibe las peticiones, llama al servicio y devuelve las vistas. Creamos el archivo `PlantaController.kt` dentro de la carpeta `src/main/kotlin/com/example/plantas/controller/` con el código siguiente:
 
@@ -1568,7 +1568,7 @@ spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
 
 <span class="mi_sombreado">**EJ3 - PASO 3: Añadir modelo, repositorio, servicio y controlador**</span>
 
-<span class="mi_h3">Añadir el modelo</span>
+<span class="mi_h3">Modelo</span>
 
 El **modelo** representa los datos de la aplicación. Creamos el archivo `Planta.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasSQL/model/` con el código siguiente:
 
@@ -1585,7 +1585,7 @@ data class Planta(
 )
 ```
 
-<span class="mi_h3">Añadir el repositorio</span>
+<span class="mi_h3">Repositorio</span>
 
 Nuestro repositorio ha de interactuar directamente con MySQL. Para ello utilizamos **`JdbcClient`**, que mapea automáticamente las columnas devueltas por SQL con los atributos del `data class`.
 
@@ -1667,7 +1667,7 @@ class PlantaRepository(private val jdbcClient: JdbcClient) {
 
 
 
-<span class="mi_h3">Añadir el servicio</span>
+<span class="mi_h3">Servicio</span>
 
 El servicio usa el `PlantaRepository` para crear (INSERT) o actualizar (UPDATE) dependiendo de si el ID viene con valor o es nulo. Creamos el archivo `PlantaService.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasSQL/service/` con el código siguiente:
 
@@ -1699,7 +1699,7 @@ class PlantaService(private val repository: PlantaRepository) {
 ```
 
 
-<span class="mi_h3">Añadir el controlador</span>
+<span class="mi_h3">Controlador</span>
 
 El contenido del archivo `src/main/kotlin/com/example/plantasSQL/controller/PlantaController.kt` es el siguiente:
 
@@ -2181,6 +2181,7 @@ data class PlantaEnJardin(
 
 <span class="mi_sombreado">**EJ4 - PASO 2: Añadir el repositorio, el servicio y el controlador**</span>
 
+<span class="mi_h3">Repositorio</span>
 
 Añadimos `PlantaEnJardinRepository.kt` con la consulta para listar jardines y el resultado de las plantas que hay en un jardín identificado por su `id`:
 
@@ -2223,6 +2224,8 @@ class PlantaEnJardinRepository(private val jdbcClient: JdbcClient) {
 }
 ```
 
+<span class="mi_h3">Servicio</span>
+
 Añadimos `PlantaEnJardinService.kt` con los métodos de negocio: 
 
 ```kotlin
@@ -2243,6 +2246,7 @@ class PlantaEnJardinService(private val repository: PlantaEnJardinRepository) {
 }
 ```
 
+<span class="mi_h3">Controlador</span>
 
 Añadimos el archivo `PlantaEnJardinController.kt` con la ruta que cargará la vista. Usamos una petición **`GET`** con parámetro opcional `idJardin`:
 
@@ -2722,12 +2726,7 @@ En este apartado utilizaremos **Spring Data MongoDB** junto con la herramienta *
 
 <span class="mi_h3">De vistas HTML a una API REST (JSON)</span>
 
-En los apartados anteriores hemos visto cómo el desacoplamiento por capas nos permite cambiar el origen de los datos (`@Repository`) sin tocar los controladores ni las vistas HTML. Ahora vamos a comprobar la otra cara de esa misma arquitectura: **podemos cambiar la capa de presentación sin modificar ni una línea de la lógica de negocio ni del acceso a datos**.
-
-En lugar de generar páginas HTML en el servidor con **Thymeleaf** (`@Controller`), en este apartado construiremos una **API REST** que devuelva los datos directamente en formato **JSON**. Este enfoque encaja de forma natural por dos motivos:
-
-1. **Afinidad con MongoDB:** MongoDB almacena documentos BSON (prácticamente equivalentes a JSON), por lo que exponer esos datos en JSON evita transformaciones innecesarias.
-2. **Backend desacoplado del cliente:** Al devolver JSON en lugar de HTML, el mismo servidor puede alimentar a la vez a una web moderna (React, Angular, Vue), a una aplicación móvil o a otro servicio externo.
+En los apartados anteriores hemos visto cómo el desacoplamiento por capas nos permite cambiar el origen de los datos (`@Repository`) sin tocar los controladores ni las vistas HTML. Ahora vamos a comprobar la otra cara de esa misma arquitectura: **podemos cambiar la capa de presentación sin modificar ni una línea de la lógica de negocio ni del acceso a datos**. En lugar de generar páginas HTML en el servidor con **Thymeleaf** (`@Controller`), en este apartado construiremos una **API REST** que devuelva los datos directamente en formato **JSON**. Al devolver JSON en lugar de HTML, el mismo servidor puede alimentar a la vez a una web, a una aplicación móvil o a otro servicio externo.
 
 Como vimos en la introducción, la dependencia **Spring Web** ya incluye la biblioteca **Jackson**, que se encarga de convertir automáticamente nuestros objetos `data class` de Kotlin a JSON (serialización) y de convertir el JSON que envía el cliente a objetos Kotlin (deserialización).
 
@@ -2805,6 +2804,8 @@ spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSour
 
 <span class="mi_sombreado">**EJ6 - PASO 3: Añadir modelo, repositorio y servicio**</span>
 
+<span class="mi_h3">Modelo</span>
+
 El **modelo** representa los documentos de la colección. Creamos el archivo `Planta.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasMongo/model/` con el código siguiente:
 
 ```kotlin
@@ -2830,7 +2831,7 @@ data class Planta(
 - **¿Qué pasa con el campo `_id`?** En MongoDB todo documento tiene un `_id` (`ObjectId`), pero en nuestro modelo usamos `id_planta` como identificador de negocio para mantener el mismo funcionamiento que en los ejemplos anteriores. Si no declaramos ningún campo llamado `id` ni anotado con `@Id`, MongoDB genera el `_id` automáticamente al insertar y Spring lo ignora al mapear la clase `Planta`.
 
 
-
+<span class="mi_h3">Repositorio</span>
 
 El **repositorio** interactúa directamente con MongoDB mediante `MongoTemplate`. Creamos el archivo `PlantaRepository.kt` dentro de `src/main/kotlin/com/example/plantasMongo/repository/`:
 
@@ -2900,7 +2901,7 @@ class PlantaRepository(private val mongoTemplate: MongoTemplate) {
 - **`Update().set(...)` y `updateFirst()`**: Aplica el operador `$set` de MongoDB sobre el primer documento que coincida con el filtro, modificando únicamente los campos indicados sin sobrescribir el documento completo (preservando `_id` u otros campos adicionales que pudiera tener el documento).
 
 
-
+<span class="mi_h3">Servicio</span>
 
 El **servicio** mantiene la misma arquitectura intermedia que en Spring JDBC, adaptando sus métodos a las operaciones REST. Creamos `PlantaService.kt` dentro de `src/main/kotlin/com/example/plantasMongo/service/`:
 
@@ -3026,6 +3027,8 @@ class PlantaRestController(private val plantaService: PlantaService) {
 
 
 > **Nota:** Fíjate en lo ligero y desacoplado que queda el servidor: no necesitamos carpeta templates/ ni el motor Thymeleaf. En el Paso 5 probaremos la API directamente con Swagger UI, y en el Paso 6 veremos cómo consumirla desde un sencillo index.html estático con JavaScript.
+
+
 
 <span class="mi_sombreado">**EJ6 - PASO 5: Probar la API REST**</span>
 
@@ -3162,7 +3165,7 @@ Para comprobar cómo un cliente web consume nuestra API REST sin utilizar Thymel
 > **Opcional (fotos):** Si quieres que en la vista de detalle se muestre la fotografía de cada planta, copia la carpeta `fotos/` dentro de `src/main/resources/static/` igual que en los ejemplos anteriores.
 
 
-**Página de inicio**
+<span class="mi_h3">Página de inicio</span>
 
 Creamos `src/main/resources/static/index.html` con la portada de bienvenida:
 
@@ -3203,8 +3206,7 @@ Creamos `src/main/resources/static/index.html` con la portada de bienvenida:
 <img class="con_borde" src="img/RA6/ej6-4.jpg" alt="ej6-4">
 
 
-
-**Lista de plantas**
+<span class="mi_h3">Lista de plantas</span>
 
 Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET /api/plantas para rellenar la tabla y permite eliminar plantas llamando a DELETE /api/plantas/{id}:
 
@@ -3310,7 +3312,9 @@ Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET /api/
 
 <img class="con_borde" src="img/RA6/ej6-5.jpg" alt="ej6-5">
 
-**Detalle de una planta**
+
+
+<span class="mi_h3">Detalle de una planta</span>
 
 Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=...` de la URL y consulta GET /api/plantas/{id} (si la API devuelve 404, muestra el aviso de error directamente en la página):
 
@@ -3392,7 +3396,7 @@ Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=.
 <img class="con_borde" src="img/RA6/ej6-6.jpg" alt="ej6-6">
 
 
-**Formulario nueva / modificación**
+<span class="mi_h3">Formulario nueva / modificación</span>
 
 Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POST /api/plantas) como para editar (PUT /api/plantas/{id}), comprobando si viene un ?id=... en la URL:
 
@@ -3508,6 +3512,14 @@ Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POS
 <img class="con_borde" src="img/RA6/ej6-7.jpg" alt="ej6-7">
 
 <img class="con_borde" src="img/RA6/ej6-8.jpg" alt="ej6-8">
+
+
+<span class="mi_h3">Error</span>
+
+En caso de querer acceder a una planta que no existe el navegador mostrará el siguiente mensaje:
+
+<img class="con_borde" src="img/RA6/ej6-8.jpg" alt="ej6-8">
+
 
 
 **Explicación de los cambios respecto a Thymeleaf:**
