@@ -3160,7 +3160,7 @@ En Swagger UI la mecánica para probar los endpoints es siempre la misma: desple
 
 <span class="mi_sombreado">**EJ6 - PASO 6: Interfaz web estática consumiendo la API REST**</span>
 
-Para comprobar cómo un cliente web consume nuestra API REST sin utilizar Thymeleaf, vamos a crear cuatro páginas HTML estáticas dentro de `src/main/resources/static/`. Spring Boot las servirá directamente en la raíz del servidor (`/plantas.html`, `/formPlanta.html`, etc.) y cada una usará **`fetch()`** para comunicarse mediante JSON con `PlantaRestController`.
+Para comprobar cómo un cliente web consume nuestra API REST sin utilizar Thymeleaf, vamos a crear cuatro páginas HTML estáticas dentro de `src/main/resources/static/`. Spring Boot las servirá directamente en la raíz del servidor y cada una usará **`fetch()`** para comunicarse mediante JSON con `PlantaRestController`.
 
 > **Opcional (fotos):** Si quieres que en la vista de detalle se muestre la fotografía de cada planta, copia la carpeta `fotos/` dentro de `src/main/resources/static/` igual que en los ejemplos anteriores.
 
@@ -3208,7 +3208,7 @@ Creamos `src/main/resources/static/index.html` con la portada de bienvenida:
 
 <span class="mi_h3">Lista de plantas</span>
 
-Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET /api/plantas para rellenar la tabla y permite eliminar plantas llamando a DELETE /api/plantas/{id}:
+Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET `/api/plantas` para rellenar la tabla y permite eliminar plantas llamando a DELETE `/api/plantas/{id}`:
 
 ```html
 <!DOCTYPE html>
@@ -3316,7 +3316,7 @@ Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET /api/
 
 <span class="mi_h3">Detalle de una planta</span>
 
-Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=...` de la URL y consulta GET /api/plantas/{id} (si la API devuelve 404, muestra el aviso de error directamente en la página):
+Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=...` de la URL y consulta GET `/api/plantas/{id}`:
 
 ```html
 <!DOCTYPE html>
@@ -3396,9 +3396,17 @@ Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=.
 <img class="con_borde" src="img/RA6/ej6-6.jpg" alt="ej6-6">
 
 
+Si la API devuelve `404`, muestra el aviso de error directamente en la página:
+
+<img class="con_borde" src="img/RA6/ej6-8.jpg" alt="ej6-8">
+
+
+
+
+
 <span class="mi_h3">Formulario nueva / modificación</span>
 
-Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POST /api/plantas) como para editar (PUT /api/plantas/{id}), comprobando si viene un ?id=... en la URL:
+Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POST `/api/plantas`) como para editar (PUT `/api/plantas/{id}`), comprobando si viene un `?id=...` en la URL:
 
 ```html
 <!DOCTYPE html>
@@ -3513,12 +3521,6 @@ Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POS
 
 <img class="con_borde" src="img/RA6/ej6-8.jpg" alt="ej6-8">
 
-
-<span class="mi_h3">Error</span>
-
-En caso de querer acceder a una planta que no existe el navegador mostrará el siguiente mensaje:
-
-<img class="con_borde" src="img/RA6/ej6-8.jpg" alt="ej6-8">
 
 
 
