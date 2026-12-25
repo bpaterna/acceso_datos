@@ -589,7 +589,7 @@ fun main(args: Array<String>) {
 > **Importante:** Escribir código HTML dentro de un @RestController sirve aquí para entender cómo funciona la cabecera Content-Type, pero en aplicaciones reales no se hace así. Para devolver HTML usaremos @Controller + Thymeleaf (apartado 3), y reservaremos @RestController para devolver datos puros en JSON (apartado 5).
 
 
-Ahora es aspecto de nuestra aplicación es el que se muestra en las siguientes imágenes:
+Ahora el aspecto de nuestra aplicación es el que se muestra en las siguientes imágenes:
 
 <img class="con_borde" src="img/RA6/bootstrap1.jpg" alt="bootstrap1">
 
@@ -959,10 +959,10 @@ class PlantaController(private val plantaService: PlantaService) {
 `@GetMapping` Atiende peticiones HTTP **GET** (lectura de datos) para mostrar páginas HTML.
 
 | Función                                      | Descripción                                                                                                                            |
-|:---------------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------|
-| `@GetMapping("/plantas")`                    | Llama al servicio para obtener la lista de todas las plantas y las muestra en `plantas.html`.                                          |
+|:---------------------------------------------|:------------------------------------------------------------------------------------------------------------------|
+| `@GetMapping("/plantas")`                    | Llama al servicio para obtener la lista de todas las plantas y las muestra en `plantas.html`.                    |
 | `@GetMapping("/plantas/{id_planta}")`        | Solicita al servicio una planta específica por su ID para mostrarla en `detallePlanta.html`. Si no existe, muestra `errorPlanta.html`. |
-| `@GetMapping("/plantas/editar/{id_planta}")` | Recupera la planta a través del servicio y la carga en el formulario de edición `formPlanta.html`.                                     |
+| `@GetMapping("/plantas/editar/{id_planta}")` | Recupera la planta a través del servicio y la carga en el formulario de edición `formPlanta.html`.                      |
 
 `@PostMapping` Atiende peticiones HTTP **POST** (normalmente el envío de un formulario) para procesar datos.
 
@@ -3036,26 +3036,26 @@ Si abrimos el navegador y accedemos a `http://localhost:8080/api/plantas`, el na
 
 ```json
 [
-{
-"id_planta": 1,
-"nombre_comun": "Aloe Vera",
-"nombre_cientifico": "Aloe barbadensis miller",
-"stock": 20,
-"precio": 10.5,
-"foto": "aloe.jpg"
-},
-{
-"id_planta": 2,
-"nombre_comun": "Lavanda",
-"nombre_cientifico": "Lavandula angustifolia",
-"stock": 40,
-"precio": 4.75,
-"foto": "lavanda.jpg"
-}
+  {
+    "id_planta": 1,
+    "nombre_comun": "Aloe",
+    "nombre_cientifico": "Aloe vera",
+    "stock": 30,
+    "precio": 2.5,
+    "foto": "aloe.jpg"
+  },
+  {
+    "id_planta": 2,
+    "nombre_comun": "Pino",
+    "nombre_cientifico": "Pinus sylvestris",
+    "stock": 50,
+    "precio": 20.5,
+    "foto": "pino.jpg"
+  }
 ]
 ```
 
-Si accedemos a `http://localhost:8080/api/plantas/1` obtendremos el objeto JSON de esa planta (200 OK), mientras que si accedemos a un ID inexistente como `http://localhost:8080/api/plantas/999` el servidor responderá con el código de estado 404 Not Found.
+Si accedemos a [http://localhost:8080/api/plantas/1](http://localhost:8080/api/plantas/1) obtendremos el objeto JSON de esa planta (200 OK), mientras que si accedemos a un ID inexistente como [http://localhost:8080/api/plantas/999](http://localhost:8080/api/plantas/999) el servidor responderá con el código de estado 404 Not Found.
 
 
 <span class="mi_h3">Probar POST, PUT y DELETE</span>
@@ -3077,7 +3077,7 @@ Como la barra de direcciones del navegador solo realiza peticiones GET, utilizar
 
 **Arrancar la aplicación y abrir Swagger UI en el navegador**
 
-Con la aplicación iniciada, abre en el navegador http://localhost:8080/swagger-ui.html (automáticamente te redirigirá a /swagger-ui/index.html). Aparecerá una página con el bloque planta-rest-controller y dentro los 5 endpoints diferenciados por colores (GET en azul, POST en verde, PUT en naranja y DELETE en rojo).
+Con la aplicación iniciada, abre en el navegador [http://localhost:8080/swagger-ui/index.html](http://http://localhost:8080/swagger-ui/index.html). Aparecerá una página con el bloque planta-rest-controller y dentro los 5 endpoints diferenciados por colores (GET en azul, POST en verde, PUT en naranja y DELETE en rojo).
 
 <img class="con_borde" src="img/RA6/ej6-2.jpg" alt="ej6-2">
 
