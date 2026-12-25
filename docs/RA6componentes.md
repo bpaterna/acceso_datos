@@ -3398,7 +3398,7 @@ Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=.
 
 Si la API devuelve `404`, muestra el aviso de error directamente en la página:
 
-<img class="con_borde" src="img/RA6/ej6-8.jpg" alt="ej6-8">
+<img class="con_borde" src="img/RA6/ej6-9.jpg" alt="ej6-9">
 
 
 
