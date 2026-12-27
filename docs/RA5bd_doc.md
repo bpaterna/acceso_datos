@@ -257,7 +257,7 @@ Todo esto se realiza en la misma terminal, y cada uno de nosotros obtendrá un n
 
 <span class="mis_ejemplos">Ejemplo 1: Crear una BD, insertar plantas y mostrarlas</span>
 
-Para el siguiente ejemplo se parte de un servidor mongoDB ya montado sobre un contenedor llamado `mongo-srv`. El ejemplo crea una base de datos llamada `florabotanica`. Crea una colección llamada `plantas` e inserta tres documentos. Por último muestra todas las bases de datos y las colecciones creadas.
+Para el siguiente ejemplo se parte de un servidor MongoDB ya montado sobre un contenedor llamado `mongo-srv`. El ejemplo crea una base de datos llamada `florabotanica`. Crea una colección llamada `plantas` e inserta tres documentos. Por último muestra todas las bases de datos y las colecciones creadas.
 
 ```js
 // Abrir el terminal dentro del contenedor
@@ -473,7 +473,7 @@ El ejemplo funciona de la siguiente manera:
 
 - `insertMany` devuelve `acknowledged: true` con `insertedIds`.
 - `find().pretty()` muestra documentos en JSON formateado.
-- `find({ stock: { $gt: 100 }})` listará pinos, olivos, etc.
+- `find({ stock: { $gt: 100 }})` listará las plantas que cumplan la condición.
 - `updateOne` devuelve un objeto con `matchedCount` y `modifiedCount`.
 - `deleteOne` devuelve `deletedCount: 1` si eliminó un documento.
 - `insertOne` devuelve `acknowledged: true` con `insertedId`.
@@ -621,7 +621,7 @@ El método **`aggregate()`** permite realizar **consultas complejas** y **proces
 El siguiente ejemplo realiza lo siguiente:
 
 1. Usa `aggregate()` para calcular el stock medio de las plantas.
-2. Agrupa por categoria de planta con `$group` y ordena los resultados.
+2. Agrupa por categoría de planta con `$group` y ordena los resultados.
 3. Limita la salida a los tres resultados con más stock usando `$limit`.
 
 
@@ -1920,7 +1920,7 @@ fun mostrarFactura() {
     lineas.forEach { linea ->
         val nombre = linea["nombre_planta"] as String
         val cantidad = linea["cantidad"] as Int
-        val precio = linea["precio"] as Int
+        val precio = (linea["precio"] as Number).toDouble()
         val subtotal = (linea["subtotal"] as Number).toDouble()
         totalFactura += subtotal
         // ...

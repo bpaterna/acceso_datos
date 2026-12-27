@@ -212,50 +212,6 @@ Abrimos nuestro navegador web y accedemos a la dirección [http://localhost:8080
     Realiza los pasos 1 y 2 y verifica que el comportamiento de tu aplicación es el mismo que en el ejemplo.
 
 
-!!! example "Autoevaluación"
-
-    **Pregunta 1: Tras arrancar nuestra aplicación en IntelliJ, abrimos el navegador y accedemos a `http://localhost:8080/`. El navegador nos muestra la pantalla de error "Whitelabel Error Page" con un código de estado "404 Not Found". ¿Qué significa exactamente este comportamiento?**
-
-    A) La aplicación ha fallado al compilarse o iniciarse debido a un error de sintaxis en el código de nuestra clase principal, por lo que el servidor web embebido se ha detenido de inmediato.
-    
-    B) El servidor web embebido Tomcat se ha iniciado con éxito, pero la dirección lógica `localhost` no está apuntando correctamente a nuestro propio ordenador.
-    
-    C) El servidor web embebido Tomcat está funcionando correctamente, pero el framework no encuentra en este momento ninguna regla o recurso estático que se encargue de responder a las peticiones en la dirección raíz (`/`).
-    
-    D) El navegador web ha bloqueado la conexión porque Spring Boot requiere obligatoriamente que se configure un puerto seguro cifrado (HTTPS) para poder servir páginas, incluso durante el desarrollo local.
-
-    ??? quote "Solución"
-    
-        ❌ A) Si la aplicación hubiera fallado al compilar o iniciar, el servidor no estaría activo. En ese caso, el navegador mostraría un error de conexión genérico del sistema operativo ("Conexión rechazada" o "No se puede acceder a este sitio web"), en lugar de una pantalla estructurada de Spring Boot (Whitelabel Error Page).
-        
-        ❌ B) La dirección `localhost` (que se resuelve a la IP de bucle local `127.0.0.1`) es un estándar que siempre apunta al propio dispositivo físico del usuario. El hecho de que se devuelva una página de error de Spring demuestra que la conexión con el servidor local sí se ha establecido.
-        
-        ✅ C) El error 404 (Not Found) es una respuesta HTTP estructurada generada por el propio framework. Esto confirma que el servidor Tomcat se ha levantado con éxito, pero nos avisa de que aún no hemos mapeado ningún recurso (ni una vista HTML en la carpeta de recursos ni una ruta dinámica en un controlador) para responder a la ruta raíz `/` de nuestra aplicación.
-        
-        ❌ D) Durante la etapa de desarrollo local, Spring Boot se ejecuta perfectamente bajo el protocolo HTTP no cifrado y el puerto estándar 8080. No es necesario configurar certificados SSL (HTTPS) para levantar o depurar la aplicación en local de forma inicial.
-
-
-    **Pregunta 2: Queremos modificar el puerto de red por defecto (8080) en el que se ejecuta nuestra aplicación de Spring Boot para utilizar el puerto 8888. ¿Cómo debemos realizar esta configuración?**
-
-    A) Debemos buscar el archivo `pom.xml` y añadir una dependencia de Maven llamada `<port>8888</port>` dentro del bloque de dependencias principales.
-    
-    B) Debemos abrir el archivo `application.properties` (en `src/main/resources/`) y añadir la línea `server.port=8888`.
-    
-    C) Debemos modificar la función `main` en `Plantas1Application.kt` y pasarle el valor numérico `8888` como argumento al método `runApplication`.
-    
-    D) No es posible cambiar el puerto durante el desarrollo local; el puerto 8080 está configurado de forma inalterable en el servidor embebido Tomcat que incluye Spring Boot.
-
-    ??? quote "Solución"
-    
-        ❌ A) El archivo `pom.xml` se utiliza de forma exclusiva para gestionar las dependencias de librerías del proyecto y coordinar su construcción con Maven, no para configurar propiedades dinámicas del servidor en tiempo de ejecución.
-        
-        ✅ B) El archivo `application.properties` es el archivo central de configuración de una aplicación Spring Boot. Al añadir la clave `server.port=8888`, el framework intercepta esta propiedad durante el inicio y ordena al servidor Tomcat embebido que escuche peticiones en el nuevo puerto asignado en lugar de usar el predeterminado (8080).
-        
-        ❌ C) La función `runApplication<Plantas1Application>(*args)` inicializa el contexto de la aplicación de Spring y le transmite los argumentos recibidos por consola, pero no expone de manera directa parámetros para la configuración de puertos en su llamada.
-        
-        ❌ D) El puerto del servidor web embebido es altamente configurable. Podemos modificar el puerto por motivos de seguridad o por pura necesidad técnica si otro programa (como una base de datos local o un contenedor Docker) ya está ocupando el puerto 8080 en nuestra máquina de desarrollo.
-
-
 
 Hemos comentado anteriormente que Spring Boot permite funcionar a partir de rutas dinámicas y de archivos estáticos. En los pasos siguientes añadiremos esas funcionalidades a nuestra aplicación
 
@@ -329,51 +285,6 @@ Nuestra ruta dinámica `/planta` funciona correctamente porque la hemos mapeado 
 
 
 
-!!! example "Autoevaluación"
-
-    **Pregunta 3: En el código del Paso 3 de la aplicación, el método `infoPlanta` declara el parámetro `@RequestParam(value = "nombre", defaultValue = "Helecho") nombre: String`. Si abrimos el navegador y accedemos a `http://localhost:8080/planta` (omitiendo por completo el parámetro de consulta en la URL), ¿cuál será el comportamiento de la aplicación?**
- 
-    A) El servidor lanzará una excepción de tipo `MissingServletRequestParameterException` y se mostrará un error de estado "400 Bad Request" en el navegador al no haber enviado un parámetro obligatorio.
-    
-    B) El programa se ejecutará correctamente y mostrará por pantalla el mensaje utilizando el valor por defecto: *"¡Hola! Estás consultando información sobre la planta: Helecho."*
-
-    C) El parámetro se resolverá como un valor `null` en Kotlin, lo que provocará un error de ejecución de inmediato al intentar concatenar un objeto nulo en un tipo de dato no anulable (`String`).
-    
-    D) El servidor web Tomcat bloqueará la solicitud de forma automática por motivos de seguridad, ya que no se permiten peticiones HTTP GET que carezcan de parámetros en su URL.
-
-    ??? quote "Solución"
-     
-        ❌ A) Por defecto, todos los parámetros anotados con `@RequestParam` son obligatorios. Sin embargo, al configurar la propiedad `defaultValue`, esta obligatoriedad se desactiva implícitamente, ya que el framework siempre dispone de un valor que asignar en caso de ausencia. No se producirá ningún error de tipo 400.
-     
-        ✅ B) El atributo `defaultValue` le indica a Spring Boot que, si el cliente no proporciona el parámetro `nombre` en la URL de su petición, debe asignar de forma automática el valor de texto `"Helecho"` a la variable. La aplicación se ejecuta con éxito y muestra el valor predeterminado.
-
-        ❌ C) En Kotlin, la variable `nombre` se ha declarado de tipo `String` (tipo no anulable). Spring Boot garantiza la seguridad frente a nulos asignándole el valor configurado en el `defaultValue` en caso de que la URL no lo traiga. Si quisiéramos que fuera verdaderamente opcional y nulo, deberíamos declararlo como `String?` y prescindir del valor por defecto.
-        
-        ❌ D) El protocolo HTTP y el servidor Tomcat admiten perfectamente cualquier combinación de parámetros en peticiones GET (incluyendo peticiones limpias sin ningún parámetro). No existe ninguna restricción técnica ni de seguridad en el protocolo por este motivo.
-
-
-
-    **Pregunta 4: En el código de nuestra clase principal `Plantas1Application` hemos utilizado la anotación `@RestController`. ¿Cuál es la diferencia principal entre utilizar `@RestController` y la anotación `@Controller` tradicional?**
-
-    A) Con `@RestController`, los métodos de la clase devuelven directamente los datos en el cuerpo de la respuesta HTTP (como texto plano o JSON), mientras que con `@Controller` se espera devolver el nombre lógico de una vista HTML (como una plantilla de Thymeleaf).
-    
-    B) La anotación `@RestController` es de uso exclusivo para lenguajes de programación modernos como Kotlin, mientras que `@Controller` solo se puede emplear cuando programamos la aplicación en Java tradicional.
-    
-    C) `@RestController` permite que el servidor de aplicaciones Tomcat escuche peticiones en múltiples puertos de forma simultánea, mientras que `@Controller` limita la ejecución del servidor a un único puerto de red.
-    
-    D) No existe ninguna diferencia técnica real entre ambas; `@RestController` es simplemente una anotación antigua que ha quedado obsoleta con la llegada de las últimas versiones de Spring Boot.
-
-    ??? quote "Solución"
-    
-        ✅ A) La anotación de conveniencia `@RestController` combina internamente `@Controller` y `@ResponseBody`. Esto significa que cualquier cadena de texto u objeto devuelto por sus funciones se escribirá directamente en el flujo de la respuesta HTTP (lo cual es idóneo para APIs REST). Por el contrario, un `@Controller` tradicional interpreta el texto devuelto como la ruta de un archivo de plantilla que debe renderizarse (como un archivo `.html`).
-        
-        ❌ B) Ambas anotaciones forman parte del núcleo del módulo Spring Web y son totalmente compatibles tanto en Java como en Kotlin. El comportamiento del framework es independiente del lenguaje de la JVM utilizado para escribir el código fuente.
-        
-        ❌ C) La configuración de los puertos de red es responsabilidad del servidor web embebido (Tomcat) y se define en el archivo `application.properties`. Ninguna anotación de controlador tiene la capacidad de influir sobre el socket del servidor a ese nivel.
-        
-        ❌ D) Ambas anotaciones están completamente vigentes y se utilizan a diario en entornos profesionales. La separación de conceptos es fundamental: se utiliza `@RestController` para endpoints que envían datos brutos (normalmente JSON) y `@Controller` clásico para servir interfaces de usuario completas con plantillas dinámicas.
-
-
 
 
 <span class="mi_sombreado">**EJ1 - PASO 5: Añadir una página de inicio HTML**</span>
@@ -422,51 +333,6 @@ Al rellenar el cuadro de texto y pulsar "Consultar", el formulario redirigirá a
 !!! success "Prueba y analiza el ejemplo"
     Realiza el paso 5 y verifica que el comportamiento de tu aplicación es el mismo que en el ejemplo.
 
-
-
-!!! example "Autoevaluación"
-
-    **Pregunta 5: Para crear la página de inicio, hemos guardado el archivo `index.html` en la ruta `src/main/resources/static/`. Si en esa misma carpeta guardamos un archivo de imagen llamado `logo.png`, ¿cuál será la dirección correcta para acceder a él desde el navegador?**
-
-    A) Tendremos que crear obligatoriamente un controlador en Kotlin con la ruta `@GetMapping("/static/logo.png")` para que lea el archivo del disco y lo envíe.
-    
-    B) Deberemos acceder obligatoriamente mediante la ruta `http://localhost:8080/static/logo.png`, ya que el nombre de la carpeta contenedora debe aparecer en la URL.
-    
-    C) El archivo no se podrá mostrar porque la carpeta `static/` está programada para servir de forma exclusiva archivos que tengan la extensión `.html`.
-    
-    D) Podremos acceder a él de forma directa introduciendo en la barra del navegador la dirección `http://localhost:8080/logo.png`.
-
-    ??? quote "Solución"
-    
-        ❌ A) Una de las grandes ventajas de la carpeta `static/` es que no requiere escribir código de controlador para servir archivos. Spring Boot se encarga de mapear y exponer el contenido de este directorio de manera automática en la raíz de la aplicación.
-        
-        ❌ B) Aunque en la estructura física del proyecto el archivo resida dentro de la carpeta `static`, de cara al exterior este directorio de recursos no se escribe en la URL de navegación, ya que Spring Boot mapea de forma transparente todo su contenido sobre el recurso raíz (`/`).
-        
-        ❌ C) La carpeta de recursos estáticos de Spring Boot admite cualquier tipo de recurso que el navegador sea capaz de interpretar o descargar (ficheros `.css`, scripts `.js`, imágenes de todo tipo, PDFs, fuentes tipográficas, etc.), no existiendo ninguna limitación a los documentos HTML.
-        
-        ✅ D) Todo archivo que se ubique dentro de la ruta física `src/main/resources/static/` se expone públicamente directo en la raíz del servidor. Por tanto, el archivo de imagen `logo.png` se servirá de inmediato al escribir su nombre justo detrás del host y del puerto configurado.
-
-
-
-    **Pregunta 6: En el formulario HTML de nuestro archivo `index.html`, ¿qué elemento o atributo es el responsable directo de que Spring Boot sepa que el texto escrito por el usuario debe asignarse al parámetro `nombre` de nuestra función `infoPlanta`?**
-
-    A) El atributo `id="plantField"` de la etiqueta `<input>`, que debe llamarse igual que la variable de Kotlin para que el framework realice la vinculación.
-    
-    B) El atributo `action="/planta"` de la etiqueta `<form>`, ya que es el encargado de enlazar de forma automática todos los campos del formulario con la base de datos.
-    
-    C) El atributo `name="nombre"` de la etiqueta `<input>`, cuyo valor debe coincidir exactamente con el nombre esperado por la anotación `@RequestParam` de nuestro controlador.
-    
-    D) El atributo `id="plantForm"` de la etiqueta `<form>`, que asocia de forma interna la estructura del formulario con nuestra clase controladora de Spring Boot.
-
-    ??? quote "Solución"
-    
-        ❌ A) El atributo `id` se utiliza en desarrollo web exclusivamente para identificar de forma unívoca a un elemento concreto dentro de la estructura de la página (para aplicarle estilos CSS o manipularlo con Javascript), pero el navegador nunca lo envía al servidor al procesar el formulario.
-        
-        ❌ B) El atributo `action` de un formulario solo indica al navegador a qué dirección de red (URL) debe enviar los datos cuando el usuario pulse el botón de envío, pero no influye en cómo se etiquetan las variables individuales que viajan en la petición.
-        
-        ✅ C) Cuando un formulario se envía, el navegador web construye la petición HTTP emparejando la información en formato de "clave y valor" utilizando únicamente el atributo `name` de cada campo de entrada. Por este motivo, es imprescindible que el valor de `name` en el HTML coincida con el nombre que espera recibir nuestro método mediante `@RequestParam`.
-        
-        ❌ D) El identificador de la etiqueta `<form>` sirve para dar estilo u organizar la estructura de la página, pero el framework Spring Boot es completamente ajeno a este valor y no lo utiliza en ningún momento para vincular los parámetros de consulta.
 
 
 <span class="mi_sombreado">**EJ1 - PASO 6: Mejorar el aspecto**</span>
@@ -604,6 +470,136 @@ Ahora el aspecto de nuestra aplicación es el que se muestra en las siguientes i
 
 
 !!! example "Autoevaluación"
+
+    **Pregunta 1: Tras arrancar nuestra aplicación en IntelliJ, abrimos el navegador y accedemos a `http://localhost:8080/`. El navegador nos muestra la pantalla de error "Whitelabel Error Page" con un código de estado "404 Not Found". ¿Qué significa exactamente este comportamiento?**
+
+    A) La aplicación ha fallado al compilarse o iniciarse debido a un error de sintaxis en el código de nuestra clase principal, por lo que el servidor web embebido se ha detenido de inmediato.
+    
+    B) El servidor web embebido Tomcat se ha iniciado con éxito, pero la dirección lógica `localhost` no está apuntando correctamente a nuestro propio ordenador.
+    
+    C) El servidor web embebido Tomcat está funcionando correctamente, pero el framework no encuentra en este momento ninguna regla o recurso estático que se encargue de responder a las peticiones en la dirección raíz (`/`).
+    
+    D) El navegador web ha bloqueado la conexión porque Spring Boot requiere obligatoriamente que se configure un puerto seguro cifrado (HTTPS) para poder servir páginas, incluso durante el desarrollo local.
+
+    ??? quote "Solución"
+    
+        ❌ A) Si la aplicación hubiera fallado al compilar o iniciar, el servidor no estaría activo. En ese caso, el navegador mostraría un error de conexión genérico del sistema operativo ("Conexión rechazada" o "No se puede acceder a este sitio web"), en lugar de una pantalla estructurada de Spring Boot (Whitelabel Error Page).
+        
+        ❌ B) La dirección `localhost` (que se resuelve a la IP de bucle local `127.0.0.1`) es un estándar que siempre apunta al propio dispositivo físico del usuario. El hecho de que se devuelva una página de error de Spring demuestra que la conexión con el servidor local sí se ha establecido.
+        
+        ✅ C) El error 404 (Not Found) es una respuesta HTTP estructurada generada por el propio framework. Esto confirma que el servidor Tomcat se ha levantado con éxito, pero nos avisa de que aún no hemos mapeado ningún recurso (ni una vista HTML en la carpeta de recursos ni una ruta dinámica en un controlador) para responder a la ruta raíz `/` de nuestra aplicación.
+        
+        ❌ D) Durante la etapa de desarrollo local, Spring Boot se ejecuta perfectamente bajo el protocolo HTTP no cifrado y el puerto estándar 8080. No es necesario configurar certificados SSL (HTTPS) para levantar o depurar la aplicación en local de forma inicial.
+
+
+    **Pregunta 2: Queremos modificar el puerto de red por defecto (8080) en el que se ejecuta nuestra aplicación de Spring Boot para utilizar el puerto 8888. ¿Cómo debemos realizar esta configuración?**
+
+    A) Debemos buscar el archivo `pom.xml` y añadir una dependencia de Maven llamada `<port>8888</port>` dentro del bloque de dependencias principales.
+    
+    B) Debemos abrir el archivo `application.properties` (en `src/main/resources/`) y añadir la línea `server.port=8888`.
+    
+    C) Debemos modificar la función `main` en `Plantas1Application.kt` y pasarle el valor numérico `8888` como argumento al método `runApplication`.
+    
+    D) No es posible cambiar el puerto durante el desarrollo local; el puerto 8080 está configurado de forma inalterable en el servidor embebido Tomcat que incluye Spring Boot.
+
+    ??? quote "Solución"
+    
+        ❌ A) El archivo `pom.xml` se utiliza de forma exclusiva para gestionar las dependencias de librerías del proyecto y coordinar su construcción con Maven, no para configurar propiedades dinámicas del servidor en tiempo de ejecución.
+        
+        ✅ B) El archivo `application.properties` es el archivo central de configuración de una aplicación Spring Boot. Al añadir la clave `server.port=8888`, el framework intercepta esta propiedad durante el inicio y ordena al servidor Tomcat embebido que escuche peticiones en el nuevo puerto asignado en lugar de usar el predeterminado (8080).
+        
+        ❌ C) La función `runApplication<Plantas1Application>(*args)` inicializa el contexto de la aplicación de Spring y le transmite los argumentos recibidos por consola, pero no expone de manera directa parámetros para la configuración de puertos en su llamada.
+        
+        ❌ D) El puerto del servidor web embebido es altamente configurable. Podemos modificar el puerto por motivos de seguridad o por pura necesidad técnica si otro programa (como una base de datos local o un contenedor Docker) ya está ocupando el puerto 8080 en nuestra máquina de desarrollo.
+
+
+
+    **Pregunta 3: En el código del Paso 3 de la aplicación, el método `infoPlanta` declara el parámetro `@RequestParam(value = "nombre", defaultValue = "Helecho") nombre: String`. Si abrimos el navegador y accedemos a `http://localhost:8080/planta` (omitiendo por completo el parámetro de consulta en la URL), ¿cuál será el comportamiento de la aplicación?**
+ 
+    A) El servidor lanzará una excepción de tipo `MissingServletRequestParameterException` y se mostrará un error de estado "400 Bad Request" en el navegador al no haber enviado un parámetro obligatorio.
+    
+    B) El programa se ejecutará correctamente y mostrará por pantalla el mensaje utilizando el valor por defecto: *"¡Hola! Estás consultando información sobre la planta: Helecho."*
+
+    C) El parámetro se resolverá como un valor `null` en Kotlin, lo que provocará un error de ejecución de inmediato al intentar concatenar un objeto nulo en un tipo de dato no anulable (`String`).
+    
+    D) El servidor web Tomcat bloqueará la solicitud de forma automática por motivos de seguridad, ya que no se permiten peticiones HTTP GET que carezcan de parámetros en su URL.
+
+    ??? quote "Solución"
+     
+        ❌ A) Por defecto, todos los parámetros anotados con `@RequestParam` son obligatorios. Sin embargo, al configurar la propiedad `defaultValue`, esta obligatoriedad se desactiva implícitamente, ya que el framework siempre dispone de un valor que asignar en caso de ausencia. No se producirá ningún error de tipo 400.
+     
+        ✅ B) El atributo `defaultValue` le indica a Spring Boot que, si el cliente no proporciona el parámetro `nombre` en la URL de su petición, debe asignar de forma automática el valor de texto `"Helecho"` a la variable. La aplicación se ejecuta con éxito y muestra el valor predeterminado.
+
+        ❌ C) En Kotlin, la variable `nombre` se ha declarado de tipo `String` (tipo no anulable). Spring Boot garantiza la seguridad frente a nulos asignándole el valor configurado en el `defaultValue` en caso de que la URL no lo traiga. Si quisiéramos que fuera verdaderamente opcional y nulo, deberíamos declararlo como `String?` y prescindir del valor por defecto.
+        
+        ❌ D) El protocolo HTTP y el servidor Tomcat admiten perfectamente cualquier combinación de parámetros en peticiones GET (incluyendo peticiones limpias sin ningún parámetro). No existe ninguna restricción técnica ni de seguridad en el protocolo por este motivo.
+
+
+
+    **Pregunta 4: En el código de nuestra clase principal `Plantas1Application` hemos utilizado la anotación `@RestController`. ¿Cuál es la diferencia principal entre utilizar `@RestController` y la anotación `@Controller` tradicional?**
+
+    A) Con `@RestController`, los métodos de la clase devuelven directamente los datos en el cuerpo de la respuesta HTTP (como texto plano o JSON), mientras que con `@Controller` se espera devolver el nombre lógico de una vista HTML (como una plantilla de Thymeleaf).
+    
+    B) La anotación `@RestController` es de uso exclusivo para lenguajes de programación modernos como Kotlin, mientras que `@Controller` solo se puede emplear cuando programamos la aplicación en Java tradicional.
+    
+    C) `@RestController` permite que el servidor de aplicaciones Tomcat escuche peticiones en múltiples puertos de forma simultánea, mientras que `@Controller` limita la ejecución del servidor a un único puerto de red.
+    
+    D) No existe ninguna diferencia técnica real entre ambas; `@RestController` es simplemente una anotación antigua que ha quedado obsoleta con la llegada de las últimas versiones de Spring Boot.
+
+    ??? quote "Solución"
+    
+        ✅ A) La anotación de conveniencia `@RestController` combina internamente `@Controller` y `@ResponseBody`. Esto significa que cualquier cadena de texto u objeto devuelto por sus funciones se escribirá directamente en el flujo de la respuesta HTTP (lo cual es idóneo para APIs REST). Por el contrario, un `@Controller` tradicional interpreta el texto devuelto como la ruta de un archivo de plantilla que debe renderizarse (como un archivo `.html`).
+        
+        ❌ B) Ambas anotaciones forman parte del núcleo del módulo Spring Web y son totalmente compatibles tanto en Java como en Kotlin. El comportamiento del framework es independiente del lenguaje de la JVM utilizado para escribir el código fuente.
+        
+        ❌ C) La configuración de los puertos de red es responsabilidad del servidor web embebido (Tomcat) y se define en el archivo `application.properties`. Ninguna anotación de controlador tiene la capacidad de influir sobre el socket del servidor a ese nivel.
+        
+        ❌ D) Ambas anotaciones están completamente vigentes y se utilizan a diario en entornos profesionales. La separación de conceptos es fundamental: se utiliza `@RestController` para endpoints que envían datos brutos (normalmente JSON) y `@Controller` clásico para servir interfaces de usuario completas con plantillas dinámicas.
+
+
+    **Pregunta 5: Para crear la página de inicio, hemos guardado el archivo `index.html` en la ruta `src/main/resources/static/`. Si en esa misma carpeta guardamos un archivo de imagen llamado `logo.png`, ¿cuál será la dirección correcta para acceder a él desde el navegador?**
+
+    A) Tendremos que crear obligatoriamente un controlador en Kotlin con la ruta `@GetMapping("/static/logo.png")` para que lea el archivo del disco y lo envíe.
+    
+    B) Deberemos acceder obligatoriamente mediante la ruta `http://localhost:8080/static/logo.png`, ya que el nombre de la carpeta contenedora debe aparecer en la URL.
+    
+    C) El archivo no se podrá mostrar porque la carpeta `static/` está programada para servir de forma exclusiva archivos que tengan la extensión `.html`.
+    
+    D) Podremos acceder a él de forma directa introduciendo en la barra del navegador la dirección `http://localhost:8080/logo.png`.
+
+    ??? quote "Solución"
+    
+        ❌ A) Una de las grandes ventajas de la carpeta `static/` es que no requiere escribir código de controlador para servir archivos. Spring Boot se encarga de mapear y exponer el contenido de este directorio de manera automática en la raíz de la aplicación.
+        
+        ❌ B) Aunque en la estructura física del proyecto el archivo resida dentro de la carpeta `static`, de cara al exterior este directorio de recursos no se escribe en la URL de navegación, ya que Spring Boot mapea de forma transparente todo su contenido sobre el recurso raíz (`/`).
+        
+        ❌ C) La carpeta de recursos estáticos de Spring Boot admite cualquier tipo de recurso que el navegador sea capaz de interpretar o descargar (ficheros `.css`, scripts `.js`, imágenes de todo tipo, PDFs, fuentes tipográficas, etc.), no existiendo ninguna limitación a los documentos HTML.
+        
+        ✅ D) Todo archivo que se ubique dentro de la ruta física `src/main/resources/static/` se expone públicamente directo en la raíz del servidor. Por tanto, el archivo de imagen `logo.png` se servirá de inmediato al escribir su nombre justo detrás del host y del puerto configurado.
+
+
+
+    **Pregunta 6: En el formulario HTML de nuestro archivo `index.html`, ¿qué elemento o atributo es el responsable directo de que Spring Boot sepa que el texto escrito por el usuario debe asignarse al parámetro `nombre` de nuestra función `infoPlanta`?**
+
+    A) El atributo `id="plantField"` de la etiqueta `<input>`, que debe llamarse igual que la variable de Kotlin para que el framework realice la vinculación.
+    
+    B) El atributo `action="/planta"` de la etiqueta `<form>`, ya que es el encargado de enlazar de forma automática todos los campos del formulario con la base de datos.
+    
+    C) El atributo `name="nombre"` de la etiqueta `<input>`, cuyo valor debe coincidir exactamente con el nombre esperado por la anotación `@RequestParam` de nuestro controlador.
+    
+    D) El atributo `id="plantForm"` de la etiqueta `<form>`, que asocia de forma interna la estructura del formulario con nuestra clase controladora de Spring Boot.
+
+    ??? quote "Solución"
+    
+        ❌ A) El atributo `id` se utiliza en desarrollo web exclusivamente para identificar de forma unívoca a un elemento concreto dentro de la estructura de la página (para aplicarle estilos CSS o manipularlo con Javascript), pero el navegador nunca lo envía al servidor al procesar el formulario.
+        
+        ❌ B) El atributo `action` de un formulario solo indica al navegador a qué dirección de red (URL) debe enviar los datos cuando el usuario pulse el botón de envío, pero no influye en cómo se etiquetan las variables individuales que viajan en la petición.
+        
+        ✅ C) Cuando un formulario se envía, el navegador web construye la petición HTTP emparejando la información en formato de "clave y valor" utilizando únicamente el atributo `name` de cada campo de entrada. Por este motivo, es imprescindible que el valor de `name` en el HTML coincida con el nombre que espera recibir nuestro método mediante `@RequestParam`.
+        
+        ❌ D) El identificador de la etiqueta `<form>` sirve para dar estilo u organizar la estructura de la página, pero el framework Spring Boot es completamente ajeno a este valor y no lo utiliza en ningún momento para vincular los parámetros de consulta.
+
+
 
     **Pregunta 7: En el archivo `Plantas1Application.kt` modificamos nuestro controlador dinámico para que devuelva un bloque de texto HTML. Para lograrlo, configuramos su anotación como `@GetMapping("/planta", produces = [MediaType.TEXT_HTML_VALUE])`. ¿Qué ocurriría si omitiéramos el parámetro `produces` y dejáramos la anotación simplemente como `@GetMapping("/planta")`?**
 
@@ -1335,7 +1331,6 @@ A continuación se muestran las pantallas de la aplicación:
 
 
 
-
     **Pregunta 10: La clase `PlantaService` declara en su constructor la variable `private val repository: PlantaRepository`. ¿Cómo recibe el servicio la instancia de este repositorio para poder hacer uso de sus métodos?**
 
     A) Kotlin genera de forma implícita un bloque de inicialización `init` donde hace una llamada directa al constructor `PlantaRepository()` para crear la instancia que necesita el servicio.
@@ -1377,7 +1372,6 @@ A continuación se muestran las pantallas de la aplicación:
         ❌ C) Spring MVC permite responder a una petición POST cargando un HTML directamente sin necesidad de redirigir. No se produce ningún error de protocolo, pero se introduce una mala experiencia de usuario y fallos potenciales en el estado de los datos.
         
         ✅ D) El patrón PRG es una buena práctica del desarrollo web clásico. Si tras un envío de formulario (POST) el servidor responde cargando el HTML del listado de forma directa, la URL activa del navegador del usuario seguirá siendo la del formulario de envío. Si el usuario pulsa F5 para recargar la página, el navegador repetirá la petición POST, provocando que los datos se guarden dos veces (creando una planta duplicada). Al responder con una redirección a una petición GET (`redirect:/plantas`), la barra de direcciones cambia y el refresco de pantalla es totalmente seguro.
-
 
 
 
@@ -1426,7 +1420,6 @@ A continuación se muestran las pantallas de la aplicación:
 
 
 
-
     **Pregunta 14: En el formulario de la plantilla `formPlanta.html`, incluimos el campo oculto `<input type="hidden" th:field="*{id_planta}">`. ¿Qué comportamiento se produciría al intentar guardar los cambios de una planta existente si eliminásemos este campo del formulario?**
 
     A) Los datos de la planta se guardarían correctamente en el listado pero el sistema los archivaría en un fichero temporal en disco de forma automática.
@@ -1449,8 +1442,6 @@ A continuación se muestran las pantallas de la aplicación:
 
 
 
-
-
     **Pregunta 15: En la plantilla HTML `plantas.html`, utilizamos la línea `<tr th:each="planta : ${plantas}">`. ¿Qué representa exactamente la variable de contexto `${plantas}` (con el símbolo `$`) y de dónde procede su información?**
 
     A) Es una variable local declarada directamente en la propia plantilla HTML mediante una función de Javascript que inicia el bucle sobre la tabla de la página.
@@ -1470,7 +1461,6 @@ A continuación se muestran las pantallas de la aplicación:
         ✅ C) La interfaz `Model` de Spring actúa como una caja de transporte de información. Cuando el método de nuestro controlador ejecuta `model.addAttribute("plantas", plantaService.listarPlantas())`, guarda la lista de objetos bajo la clave de texto `"plantas"`. Thymeleaf recupera esa variable mediante su lenguaje de expresiones para poder pintar las filas de la tabla dinámicamente.
         
         ❌ D) Thymeleaf no tiene conexión directa con la capa de datos (Repository). No puede leer variables de Kotlin que no hayan sido transferidas de forma voluntaria a la capa de presentación mediante el objeto `Model` del controlador.
-
 
 
 
@@ -2790,7 +2780,7 @@ Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://st
 
 <span class="mi_sombreado">**EJ6 - PASO 2: Añadir configuración de conexión a nuestra BD**</span>
 
-Añadimos las siguientes líneas al archivo `application.properties` (en `src/main/resources/`) sustituyendo los datos si usaste otro usuario, contraseña o nombre de base de datos en el contenedor de MongoDB:
+Añadimos las siguientes líneas al archivo `application.properties` (en `src/main/resources/`) sustituye los datos si usaste otro usuario, contraseña o nombre de base de datos en el contenedor de MongoDB:
 
 ```properties
 # ============================================
@@ -3542,6 +3532,593 @@ Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POS
 
 
 
+<span class="mis_ejemplos">Ejemplo 7: Facturas con agregación e informe PDF</span>
+
+En este ejemplo cruzaremos información de varias colecciones utilizando **pipelines de agregación** (`$match`, `$lookup`, `$unwind`, `$project`) para exponer los datos en nuestra **API REST** y generar la factura en **PDF**.
+
+Recuerda que, además de la colección `plantas`, en nuestra base de datos `florabotanica` tenemos la colección `facturas`, cuyos documentos tienen la siguiente estructura:
+
+| Campo | Tipo |
+| :--- | :--- |
+| `fecha` | String (formato `YYYY-MM-DD`) |
+| `id_factura` | Integer |
+| `id_planta` | Integer |
+| `precio` | Integer / Double |
+| `cantidad` | Integer |
+
+Vamos a ampliar el proyecto `plantasMongo` con:
+1. Dos endpoints JSON con los resúmenes y el detalle completo de cada factura (líneas cruzadas con `plantas`, subtotal, IVA y total).
+2. Un endpoint que genere y descargue la **factura en formato PDF** usando **OpenPDF**.
+3. Una pantalla estática `facturas.html` que consuma estos endpoints mediante `fetch()`.
+
+
+<span class="mi_sombreado">**EJ7 - PASO 1: Añadir la dependencia de OpenPDF**</span>
+
+Añadimos la librería **OpenPDF** dentro del bloque `<dependencies>` de nuestro `pom.xml` (y pulsamos el icono de **recargar Maven** en IntelliJ):
+
+```xml
+<dependency>
+    <groupId>com.github.librepdf</groupId>
+    <artifactId>openpdf</artifactId>
+    <version>1.3.40</version>
+</dependency>
+```
+
+
+<span class="mi_sombreado">**EJ7 - PASO 2: Añadir los modelos necesarios**</span>
+
+Dentro de `src/main/kotlin/com/example/plantasMongo/model/` creamos los tres archivos siguientes:
+
+**FacturaResumen.kt (representa cada factura única con su fecha):**
+    
+```kotlin
+package com.example.plantasMongo.model
+
+data class FacturaResumen(
+    val id_factura: Int,
+    val fecha: String
+)
+```
+
+**LineaFactura.kt (representa cada línea tras cruzar con plantas mediante $lookup y calcular el subtotal con $multiply):**
+
+```kotlin
+package com.example.plantasMongo.model
+
+data class LineaFactura(
+    val nombrePlanta: String,
+    val cantidad: Int,
+    val precio: Double,
+    val subtotal: Double
+)
+```
+
+**FacturaDetalle.kt (DTO para devolver en un único objeto JSON la cabecera de la factura, sus líneas y los totales calculados):**
+
+```kotlin
+package com.example.plantasMongo.model
+
+data class FacturaDetalle(
+    val id_factura: Int,
+    val fecha: String,
+    val lineas: List<LineaFactura>,
+    val totalFactura: Double,
+    val totalIVA: Double,
+    val totalConIVA: Double
+)
+```
+
+<span class="mi_sombreado">**EJ7 - PASO 3: Añadir el repositorio, los servicios y el controlador REST**</span>
+
+<span class="mi_h3">Repositorio</span>
+
+Creamos FacturaRepository.kt dentro de src/main/kotlin/com/example/plantasMongo/repository/ utilizando la clase Aggregation de Spring Data MongoDB:
+
+```kotlin
+package com.example.plantasMongo.repository
+
+import com.example.plantasMongo.model.FacturaResumen
+import com.example.plantasMongo.model.LineaFactura
+import org.springframework.data.domain.Sort
+import org.springframework.data.mongodb.core.MongoTemplate
+import org.springframework.data.mongodb.core.aggregation.Aggregation
+import org.springframework.data.mongodb.core.aggregation.ArithmeticOperators
+import org.springframework.data.mongodb.core.query.Criteria
+import org.springframework.data.mongodb.core.query.Query
+import org.springframework.stereotype.Repository
+
+@Repository
+class FacturaRepository(private val mongoTemplate: MongoTemplate) {
+
+    // 1. Obtener listado único de facturas ($group + $project + $sort)
+    fun leerFacturas(): List<FacturaResumen> {
+        val aggregation = Aggregation.newAggregation(
+            Aggregation.group("id_factura").first("fecha").`as`("fecha"),
+            Aggregation.project("fecha")
+                .and("_id").`as`("id_factura")
+                .andExclude("_id"),
+            Aggregation.sort(Sort.Direction.ASC, "id_factura")
+        )
+        return mongoTemplate
+            .aggregate(aggregation, "facturas", FacturaResumen::class.java)
+            .mappedResults
+    }
+
+    // 2. Consulta equivalente al JOIN mediante $match, $lookup, $unwind y $project
+    fun lineasPorFactura(idFactura: Int): List<LineaFactura> {
+        val aggregation = Aggregation.newAggregation(
+            Aggregation.match(Criteria.where("id_factura").`is`(idFactura)),
+            Aggregation.lookup("plantas", "id_planta", "id_planta", "planta"),
+            Aggregation.unwind("planta"),
+            Aggregation.project("cantidad", "precio")
+                .and("planta.nombre_comun").`as`("nombrePlanta")
+                .and(ArithmeticOperators.Multiply.valueOf("precio").multiplyBy("cantidad")).`as`("subtotal")
+        )
+        return mongoTemplate
+            .aggregate(aggregation, "facturas", LineaFactura::class.java)
+            .mappedResults
+    }
+
+    // 3. Obtener la fecha de una factura concreta
+    fun fechaFactura(idFactura: Int): String {
+        val query = Query(Criteria.where("id_factura").`is`(idFactura))
+        return mongoTemplate.findOne(query, FacturaResumen::class.java, "facturas")?.fecha ?: ""
+    }
+}
+```
+
+
+Explicación del código:
+
+- `Aggregation.newAggregation(...)`: Construye la tubería (pipeline) de etapas de MongoDB de forma tipada y legible en Kotlin. 
+- `Aggregation.group("id_factura")`: Agrupa las líneas repetidas de una misma factura para obtener una sola entrada por id_factura con su fecha. 
+- `Aggregation.lookup(...) y Aggregation.unwind(...)`: Cruza facturas con plantas por id_planta y desenrolla el array resultante en un subdocumento planta para poder acceder a planta.nombre_comun. 
+- `ArithmeticOperators.Multiply`: Equivale al operador $multiply de MongoDB para calcular el subtotal directamente en el servidor. Además, MongoTemplate convierte automáticamente resultados enteros o decimales al tipo Double de LineaFactura.
+
+ 
+
+
+<span class="mi_h3">Servicios</span>
+
+**Servicio de facturas**
+
+Creamos FacturaService.kt en src/main/kotlin/com/example/plantasMongo/service/. Aquí calculamos los totales e IVA (lógica de negocio) y devolvemos null si la factura no tiene líneas:
+
+```kotlin
+package com.example.plantasMongo.service
+
+import com.example.plantasMongo.model.FacturaDetalle
+import com.example.plantasMongo.model.FacturaResumen
+import com.example.plantasMongo.repository.FacturaRepository
+import org.springframework.stereotype.Service
+
+@Service
+class FacturaService(private val repository: FacturaRepository) {
+
+    fun listarFacturas(): List<FacturaResumen> = repository.leerFacturas()
+
+    fun obtenerDetalleFactura(idFactura: Int): FacturaDetalle? {
+        val lineas = repository.lineasPorFactura(idFactura)
+        if (lineas.isEmpty()) return null
+
+        val fecha = repository.fechaFactura(idFactura)
+        val totalFactura = lineas.sumOf { it.subtotal }
+        val totalIVA = totalFactura * 0.21
+        val totalConIVA = totalFactura + totalIVA
+
+        return FacturaDetalle(
+            id_factura = idFactura,
+            fecha = fecha,
+            lineas = lineas,
+            totalFactura = totalFactura,
+            totalIVA = totalIVA,
+            totalConIVA = totalConIVA
+        )
+    }
+}
+```
+
+**Servicio generador de PDF**
+Creamos FacturaPdfService.kt en src/main/kotlin/com/example/plantasMongo/service/ reutilizando la estructura de OpenPDF del Ejemplo 5 (si quieres que aparezca el logotipo en la cabecera del PDF, asegúrate de tener logo.jpg dentro de src/main/resources/static/fotos/).
+
+```kotlin
+package com.example.plantasMongo.service
+
+import com.example.plantasMongo.model.LineaFactura
+import com.lowagie.text.*
+import com.lowagie.text.pdf.PdfPCell
+import com.lowagie.text.pdf.PdfPTable
+import com.lowagie.text.pdf.PdfWriter
+import org.springframework.core.io.ClassPathResource
+import org.springframework.stereotype.Service
+import java.awt.Color
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+
+@Service
+class FacturaPdfService {
+
+    fun generarPdfFactura(idFactura: Int, fecha: String, lineas: List<LineaFactura>): ByteArrayInputStream {
+        val document = Document(PageSize.A4)
+        val out = ByteArrayOutputStream()
+
+        try {
+            PdfWriter.getInstance(document, out)
+            document.open()
+
+            // 1. FUENTES Y COLORES
+            val fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18f, Color(27, 94, 32))
+            val fuenteSubtitulo = FontFactory.getFont(FontFactory.HELVETICA, 11f, Color.DARK_GRAY)
+            val fuenteCabecera = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10f, Color.WHITE)
+            val fuenteCelda = FontFactory.getFont(FontFactory.HELVETICA, 9f, Color.BLACK)
+
+            // 2. ENCABEZADO CON IMAGEN + TÍTULO
+            val tablaCabecera = PdfPTable(2)
+            tablaCabecera.widthPercentage = 100f
+            tablaCabecera.setWidths(floatArrayOf(1.2f, 4f))
+            tablaCabecera.setSpacingAfter(15f)
+
+            val celdaImagen = PdfPCell()
+            celdaImagen.border = Rectangle.NO_BORDER
+            celdaImagen.verticalAlignment = Element.ALIGN_MIDDLE
+            try {
+                val recursoImagen = ClassPathResource("static/fotos/logo.jpg")
+                val logo = Image.getInstance(recursoImagen.inputStream.readAllBytes())
+                logo.scaleToFit(70f, 70f)
+                celdaImagen.addElement(logo)
+            } catch (_: Exception) {
+                // Si no encuentra el logo, deja la celda vacía
+            }
+            tablaCabecera.addCell(celdaImagen)
+
+            val celdaTitulo = PdfPCell()
+            celdaTitulo.border = Rectangle.NO_BORDER
+            celdaTitulo.verticalAlignment = Element.ALIGN_MIDDLE
+            celdaTitulo.addElement(Paragraph("FACTURA DE VENTA", fuenteTitulo))
+            val subtitulo = Paragraph("Factura Nº: $idFactura  Fecha: $fecha", fuenteSubtitulo)
+            subtitulo.spacingBefore = 4f
+            celdaTitulo.addElement(subtitulo)
+            tablaCabecera.addCell(celdaTitulo)
+            document.add(tablaCabecera)
+
+            // 3. TABLA CON 4 COLUMNAS
+            val tabla = PdfPTable(4)
+            tabla.widthPercentage = 100f
+            tabla.setWidths(floatArrayOf(3f, 1.2f, 1.5f, 1.5f))
+
+            val columnas = listOf(
+                "Planta" to Element.ALIGN_LEFT,
+                "Cantidad" to Element.ALIGN_RIGHT,
+                "Precio" to Element.ALIGN_RIGHT,
+                "Subtotal" to Element.ALIGN_RIGHT
+            )
+            val colorVerdeCabecera = Color(46, 125, 50)
+            for ((nombreColumna, alineacion) in columnas) {
+                val celda = PdfPCell(Phrase(nombreColumna, fuenteCabecera))
+                celda.backgroundColor = colorVerdeCabecera
+                celda.horizontalAlignment = alineacion
+                celda.verticalAlignment = Element.ALIGN_MIDDLE
+                celda.setPadding(6f)
+                tabla.addCell(celda)
+            }
+
+            // 4. INSERTAR LAS LÍNEAS
+            var totalFactura = 0.0
+            for (item in lineas) {
+                tabla.addCell(PdfPCell(Phrase(item.nombrePlanta, fuenteCelda)))
+
+                val celdaCant = PdfPCell(Phrase(item.cantidad.toString(), fuenteCelda))
+                celdaCant.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaCant.setPadding(5f)
+                tabla.addCell(celdaCant)
+
+                val celdaPrecio = PdfPCell(Phrase(String.format("%.2f €", item.precio), fuenteCelda))
+                celdaPrecio.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaPrecio.setPadding(5f)
+                tabla.addCell(celdaPrecio)
+
+                val celdaSubtotal = PdfPCell(Phrase(String.format("%.2f €", item.subtotal), fuenteCelda))
+                celdaSubtotal.horizontalAlignment = Element.ALIGN_RIGHT
+                celdaSubtotal.setPadding(5f)
+                tabla.addCell(celdaSubtotal)
+
+                totalFactura += item.subtotal
+            }
+            document.add(tabla)
+
+            // 5. TOTALES AL PIE
+            val iva = totalFactura * 0.21
+            val totalConIva = totalFactura + iva
+
+            val pTotal = Paragraph("\nSubtotal: ${String.format("%.2f €", totalFactura)}", fuenteSubtitulo)
+            pTotal.alignment = Element.ALIGN_RIGHT
+            document.add(pTotal)
+
+            val pIva = Paragraph("IVA (21%): ${String.format("%.2f €", iva)}", fuenteSubtitulo)
+            pIva.alignment = Element.ALIGN_RIGHT
+            document.add(pIva)
+
+            val pFinal = Paragraph(
+                "TOTAL CON IVA: ${String.format("%.2f €", totalConIva)}",
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f, Color(27, 94, 32))
+            )
+            pFinal.alignment = Element.ALIGN_RIGHT
+            document.add(pFinal)
+
+            document.close()
+        } catch (e: Exception) {
+            e.printStackTrace()
+        }
+
+        return ByteArrayInputStream(out.toByteArray())
+    }
+}
+```
+
+
+<span class="mi_h3">Controlador</span>
+
+Creamos `FacturaRestController.kt` en `src/main/kotlin/com/example/plantasMongo/controller/` agrupando tanto la consulta JSON como la descarga del informe PDF:
+
+```kotlin
+package com.example.plantasMongo.controller
+
+import com.example.plantasMongo.model.FacturaDetalle
+import com.example.plantasMongo.model.FacturaResumen
+import com.example.plantasMongo.service.FacturaPdfService
+import com.example.plantasMongo.service.FacturaService
+import org.springframework.core.io.InputStreamResource
+import org.springframework.http.HttpHeaders
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RestController
+
+@RestController
+@RequestMapping("/api/facturas")
+class FacturaRestController(
+    private val facturaService: FacturaService,
+    private val pdfService: FacturaPdfService
+) {
+
+    // 1. LISTADO DE FACTURAS (GET /api/facturas)
+    @GetMapping
+    fun listarFacturas(): List<FacturaResumen> {
+        return facturaService.listarFacturas()
+    }
+
+    // 2. DETALLE COMPLETO DE UNA FACTURA EN JSON (GET /api/facturas/{id})
+    @GetMapping("/{id}")
+    fun verFactura(@PathVariable id: Int): ResponseEntity<FacturaDetalle> {
+        val detalle = facturaService.obtenerDetalleFactura(id)
+            ?: return ResponseEntity.notFound().build()
+        return ResponseEntity.ok(detalle)
+    }
+
+    // 3. INFORME PDF DE LA FACTURA (GET /api/facturas/{id}/informe-pdf)
+    @GetMapping("/{id}/informe-pdf", produces = [MediaType.APPLICATION_PDF_VALUE])
+    fun descargarPdfFactura(@PathVariable id: Int): ResponseEntity<InputStreamResource> {
+        val detalle = facturaService.obtenerDetalleFactura(id)
+            ?: return ResponseEntity.notFound().build()
+
+        val pdfStream = pdfService.generarPdfFactura(
+            detalle.id_factura,
+            detalle.fecha,
+            detalle.lineas
+        )
+
+        val headers = HttpHeaders()
+        headers.add("Content-Disposition", "attachment; filename=factura_$id.pdf")
+
+        return ResponseEntity
+            .ok()
+            .headers(headers)
+            .contentType(MediaType.APPLICATION_PDF)
+            .body(InputStreamResource(pdfStream))
+    }
+}
+```
+
+<span class="mi_sombreado">**EJ7 - PASO 4: Probar los endpoints en Swagger UI**</span>
+
+Arrancamos la aplicación y accedemos a http://localhost:8080/swagger-ui/index.html. Ahora aparecerá un segundo bloque llamado factura-rest-controller con los 3 endpoints:
+
+- GET `/api/facturas`: Devuelve el array JSON con los números y fechas de todas las facturas disponibles.
+- GET `/api/facturas/{id}`: Si se introduce un ID inexistente (como 999), responderá 404 Not Found. Si se introduce un ID existente (por ejemplo 2), devuelve un JSON anidado con las líneas cruzadas desde plantas y los totales calculados (200 OK):
+
+        ```json
+        {
+          "id_factura": 2,
+          "fecha": "2025-11-28",
+          "lineas": [
+            { "nombrePlanta": "Pino", "cantidad": 1, "precio": 35.0, "subtotal": 35.0 },
+            { "nombrePlanta": "Lavanda", "cantidad": 2, "precio": 9.0, "subtotal": 18.0 }
+          ],
+          "totalFactura": 53.0,
+          "totalIVA": 11.13,
+          "totalConIVA": 64.13
+        }
+        ```
+
+- GET `/api/facturas/{id}/informe-pdf`: Al pulsar Try it out > Execute con un ID válido, Swagger UI mostrará directamente un enlace Download file en el apartado Response body para descargar el archivo factura_X.pdf.
+
+
+
+<span class="mi_sombreado">**EJ7 - PASO 5: Añadir la vista estática**</span>
+
+
+Por último, ampliamos nuestra interfaz web estática creando el archivo `facturas.html` dentro de `src/main/resources/static/`. Esta página rellena el desplegable mediante `fetch("/api/facturas")`, consulta la factura seleccionada con `fetch("/api/facturas/" + id)` y enlaza el botón de descarga al endpoint del PDF:
+
+
+```html
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Consulta de Facturas (MongoDB)</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <!-- Encabezado -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="text-success fw-bold">Facturas</h1>
+        <a href="/plantas.html" class="btn btn-outline-secondary">Volver al Catálogo</a>
+    </div>
+
+    <!-- Tarjeta con el selector de Factura -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body p-4">
+            <form id="formFactura" class="row g-3 align-items-end">
+                <div class="col-md-8">
+                    <label for="facturaSelect" class="form-label fw-bold">Selecciona una Factura:</label>
+                    <select id="facturaSelect" class="form-select" required>
+                        <option value="" disabled selected>-- Elige una factura --</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <button type="submit" class="btn btn-success w-100">Consultar Factura</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla con el resultado de la agregación -->
+    <div id="resultadoFactura" class="d-none">
+        <div class="table-responsive">
+            <table class="table table-striped table-hover shadow-sm bg-white rounded align-middle">
+                <thead class="table-success">
+                    <tr>
+                        <th>Planta</th>
+                        <th class="text-end">Cantidad</th>
+                        <th class="text-end">Precio</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody id="cuerpoLineas"></tbody>
+                <tfoot class="table-light">
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">TOTAL:</td>
+                        <td id="totalFactura" class="text-end fw-bold">0.00 €</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" class="text-end fw-bold">IVA (21%):</td>
+                        <td id="totalIVA" class="text-end">0.00 €</td>
+                    </tr>
+                    <tr class="table-success">
+                        <td colspan="3" class="text-end fw-bold">TOTAL CON IVA:</td>
+                        <td id="totalConIVA" class="text-end fw-bold">0.00 €</td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <!-- Botón para descargar el PDF desde el endpoint REST -->
+        <div class="d-flex justify-content-end mb-4">
+            <a id="btnPdf" href="#" class="btn btn-danger shadow-sm">
+                Generar Informe PDF
+            </a>
+        </div>
+    </div>
+
+    <!-- Mensaje si no hay líneas -->
+    <div id="sinLineas" class="alert alert-warning text-center shadow-sm d-none">
+        No se encontraron líneas para esta factura en la base de datos.
+    </div>
+</div>
+
+<script>
+    // 1. Al cargar la página, rellenamos el <select> con GET /api/facturas
+    document.addEventListener("DOMContentLoaded", async () => {
+        const respuesta = await fetch("/api/facturas");
+        const facturas = await respuesta.json();
+
+        const select = document.getElementById("facturaSelect");
+        facturas.forEach(f => {
+            const option = document.createElement("option");
+            option.value = f.id_factura;
+            option.textContent = `Factura #${f.id_factura} (${f.fecha})`;
+            select.appendChild(option);
+        });
+    });
+
+    // 2. Al pulsar "Consultar Factura", pedimos el detalle JSON a GET /api/facturas/{id}
+    document.getElementById("formFactura").addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const idFactura = document.getElementById("facturaSelect").value;
+        if (!idFactura) return;
+
+        const resultadoDiv = document.getElementById("resultadoFactura");
+        const sinLineasDiv = document.getElementById("sinLineas");
+
+        const respuesta = await fetch(`/api/facturas/${idFactura}`);
+        if (!respuesta.ok) {
+            resultadoDiv.classList.add("d-none");
+            sinLineasDiv.classList.remove("d-none");
+            return;
+        }
+
+        const factura = await respuesta.json();
+        sinLineasDiv.classList.add("d-none");
+
+        const cuerpo = document.getElementById("cuerpoLineas");
+        cuerpo.innerHTML = "";
+
+        factura.lineas.forEach(l => {
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="col-planta"></td>
+                <td class="text-end col-cantidad"></td>
+                <td class="text-end col-precio"></td>
+                <td class="text-end fw-bold col-subtotal"></td>
+            `;
+            tr.querySelector(".col-planta").textContent = l.nombrePlanta;
+            tr.querySelector(".col-cantidad").textContent = l.cantidad;
+            tr.querySelector(".col-precio").textContent = `${Number(l.precio).toFixed(2)} €`;
+            tr.querySelector(".col-subtotal").textContent = `${Number(l.subtotal).toFixed(2)} €`;
+            cuerpo.appendChild(tr);
+        });
+
+        document.getElementById("totalFactura").textContent = `${Number(factura.totalFactura).toFixed(2)} €`;
+        document.getElementById("totalIVA").textContent = `${Number(factura.totalIVA).toFixed(2)} €`;
+        document.getElementById("totalConIVA").textContent = `${Number(factura.totalConIVA).toFixed(2)} €`;
+        document.getElementById("btnPdf").href = `/api/facturas/${factura.id_factura}/informe-pdf`;
+
+        resultadoDiv.classList.remove("d-none");
+    });
+</script>
+
+</body>
+</html>
+```
+
+<span class="mi_sombreado">**EJ7 - PASO 6: Añadir el botón para acceder al informe**</span>
+
+Por último, en `src/main/resources/static/plantas.html`, añadimos el botón `Ver Facturas` en la cabecera junto al de `Agregar nueva planta`:
+
+```html
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="text-success fw-bold">Catálogo de plantas MongoDB</h1>
+    <div>
+        <a href="/facturas.html" class="btn btn-outline-success me-2">Ver Facturas</a>
+        <a href="/formPlanta.html" class="btn btn-success">Agregar nueva planta</a>
+    </div>
+</div>
+```
+
+
+
+!!! success "Prueba y analiza el ejemplo"
+
+    1. Asegúrate de haber importado los datos de la colección facturas en tu BD `florabotanica` (y de que los `id_planta` que referencian coincidan con documentos existentes en `plantas`).
+    2. Prueba los 3 endpoints de facturas desde Swagger UI (http://localhost:8080/swagger-ui/index.html) verificando el JSON con las líneas cruzadas mediante `$lookup` y la descarga de `factura_X.pdf`.
+    3. Abre http://localhost:8080/plantas.html, pulsa `Ver Facturas`, elige una factura en el desplegable y comprueba que se muestran las líneas, el cálculo del IVA y que el botón `Generar Informe PDF` descarga la factura lista para imprimir.
+
+
 !!! example "Autoevaluación"
 
     **Pregunta 21: En el archivo `application.properties` del Ejemplo 6 configuramos la propiedad `spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin`. ¿Cuál es la función de esta línea y por qué es necesario incluir `?authSource=admin`?**
@@ -3654,6 +4231,7 @@ Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POS
 !!! warning "Reto 3: API REST CRUD con Spring Boot y Spring Data MongoDB"
 
     Sigue las instrucciones de la profesora. 
+
 
 
 ---
