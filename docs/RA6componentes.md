@@ -183,19 +183,19 @@ A continuación se describen los pasos para crear una aplicación utilizando Spr
 Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://start.spring.io/), indicamos el nombre de la aplicación y añadimos la dependencia **Spring Web** (el resto de opciones las podemos dejar como se ve en la imagen). Por último hacemos clic en el botón `GENERATE`. Esto hará que se cree el proyecto y se descargue en un archivo .zip.
 
 
-<img class="con_borde" src="img/RA6/springboot1.jpg" alt="springboot1">
+<img class="con_borde" src="img/RA6/ej1-1.jpg" alt="ej1-1">
 
 
 <span class="mi_sombreado">**EJ1 - PASO 2: Abrir el proyecto y ejecutarlo**</span>
 
 Descomprimimos el archivo obtenido en el paso anterior y lo abrimos con IntelliJ. Vemos que, además de los archivos **application.properties** y **pom.xml** se ha creado automáticamente la clase **Plantas1Application** (con la anotación **@SpringBootApplication**) y la función de extensión **runApplication** que sirve para lanzar la aplicación.
 
-<img class="con_borde" src="img/RA6/springboot2.jpg" alt="springboot2">
+<img class="con_borde" src="img/RA6/ej1-2.jpg" alt="ej1-2">
 
 
 Antes de escribir una sola línea de código en nuestro controlador, vamos a ejecutar la aplicación tal y como viene por defecto. Abrimos el archivo `Plantas1Application.kt` y hacemos clic en el botón de reproducción (Run) de IntelliJ. Veremos por consola la salida de los mensajes de registro de Spring.
 
-<img class="con_borde" src="img/RA6/springboot3.jpg" alt="springboot3">
+<img class="con_borde" src="img/RA6/ej1-3.jpg" alt="ej1-3">
 
 > Si el puerto 8080 está ocupado aparecerá un mensaje diciendo que no se puede iniciar el servidor Tomcat. Puedes cambiar el puerto, por ejemplo al 8888, añadiendo la siguiente línea en el archivo `application.properties` (que se encuentra en la carpeta resources del proyecto):
     ```
@@ -206,7 +206,7 @@ Antes de escribir una sola línea de código en nuestro controlador, vamos a eje
 Abrimos nuestro navegador web y accedemos a la dirección [http://localhost:8080](http://localhost:8080) pero vemos una pantalla de error genérica de Spring llamada "Whitelabel Error Page (404 Not Found)". Este error 404 significa que no hemos programado absolutamente nada para que nuestra aplicación responda en esa ruta raíz (/). El servidor está levantado, pero está "vacío" de contenido.
 
 
-<img class="con_borde" src="img/RA6/springboot4.jpg" alt="springboot4">
+<img class="con_borde" src="img/RA6/ej1-4.jpg" alt="ej1-4">
 
 !!! success "Prueba y analiza el ejemplo"
     Realiza los pasos 1 y 2 y verifica que el comportamiento de tu aplicación es el mismo que en el ejemplo.
@@ -269,12 +269,12 @@ Ejecutamos la aplicación para levantar el servidor y comprobamos el comportamie
 
 - Sin parámetros: [http://localhost:8080/planta](http://localhost:8080/planta)
 
-<img class="con_borde" src="img/RA6/springboot5.jpg" alt="springboot5">
+<img class="con_borde" src="img/RA6/ej1-5.jpg" alt="ej1-5">
 
 
 - Con parámetro personalizado: [http://localhost:8080/planta?nombre=Rosa](http://localhost:8080/planta?nombre=Rosa)
 
-<img class="con_borde" src="img/RA6/springboot6.jpg" alt="springboot6">
+<img class="con_borde" src="img/RA6/ej1-6.jpg" alt="ej1-6">
 
 
 Nuestra ruta dinámica `/planta` funciona correctamente porque la hemos mapeado de forma explícita mediante `@GetMapping("/planta")`. Pero la ruta raíz [http://localhost:8080](http://localhost:8080) sigue devolviendo la misma pantalla de error. Esto es lógico: hemos programado la ruta `/planta`, pero seguimos sin tener nada programado para la raíz `/`.
@@ -325,7 +325,7 @@ Crea el archivo `index.html` dentro de la carpeta `src/main/resources/static/` c
 
 Ahora, al acceder a [http://localhost:8080/](http://localhost:8080/), el navegador servirá la página de inicio siguiente: 
 
-<img class="con_borde" src="img/RA6/springboot7.jpg" alt="springboot7">
+<img class="con_borde" src="img/RA6/ej1-7.jpg" alt="ej1-7">
 
 Al rellenar el cuadro de texto y pulsar "Consultar", el formulario redirigirá automáticamente a `/planta?nombre=valor_introducido`. Devolviendo el mismo resultado que en el paso 4.
 
@@ -459,9 +459,9 @@ fun main(args: Array<String>) {
 
 Ahora el aspecto de nuestra aplicación es el que se muestra en las siguientes imágenes:
 
-<img class="con_borde" src="img/RA6/bootstrap1.jpg" alt="bootstrap1">
+<img class="con_borde" src="img/RA6/ej1-8.jpg" alt="ej1-8">
 
-<img class="con_borde" src="img/RA6/bootstrap2.jpg" alt="bootstrap2">
+<img class="con_borde" src="img/RA6/ej1-9.jpg" alt="ej1-9">
 
 
 !!! success "Prueba y analiza el ejemplo"
@@ -749,11 +749,11 @@ Para tener estas funciones activas, además de añadir la dependencia, hay que c
 
 De esta forma, cuando realicemos un cambio en un archivo de código de nuestra aplicación, bastará con guardarlo y recargar el navegador (sin reiniciar la app) para ver los cambios inmediatamente.
 
-<img class="con_borde" src="img/RA6/springboot8.jpg" alt="springboot8">
+<img class="con_borde" src="img/RA6/ej2-1.jpg" alt="ej2-1">
 
 Descomprimimos el archivo obtenido en el paso anterior y lo abrimos con IntelliJ. Dejamos el archivo `PlantasApplication.kt` (clase principal) tal como está y añadimos los archivos de nuestra aplicación para que la estructura del proyecto quede como en la siguiente imagen:
 
-<img class="con_borde" src="img/RA6/springboot9.jpg" alt="springboot9">
+<img class="con_borde" src="img/RA6/ej2-2.jpg" alt="ej2-2">
 
 
 <span class="mi_sombreado">**EJ2 - PASO 2: Añadir modelo, repositorio, servicio y controlador**</span>
@@ -1272,32 +1272,33 @@ A continuación se muestran las pantallas de la aplicación:
 
 - Pantalla de bienvenida 
 
-<img class="con_borde" src="img/RA6/ej2-1.jpg" alt="ej2-1">
-
-
-- Listado de plantas
-
-<img class="con_borde" src="img/RA6/ej2-2.jpg" alt="ej2-2">
-
-
-- Formulario para añadir una planta nueva
-
 <img class="con_borde" src="img/RA6/ej2-3.jpg" alt="ej2-3">
 
 
-- Detalles de una planta existente
+- Listado de plantas
+- Listado de plantas
 
 <img class="con_borde" src="img/RA6/ej2-4.jpg" alt="ej2-4">
 
 
-- Formulario para modificar la información de una planta existente
+- Formulario para añadir una planta nueva
 
 <img class="con_borde" src="img/RA6/ej2-5.jpg" alt="ej2-5">
 
 
-- Mensaje de confirmación de borrado de una planta
+- Detalles de una planta existente
 
 <img class="con_borde" src="img/RA6/ej2-6.jpg" alt="ej2-6">
+
+
+- Formulario para modificar la información de una planta existente
+
+<img class="con_borde" src="img/RA6/ej2-7.jpg" alt="ej2-7">
+
+
+- Mensaje de confirmación de borrado de una planta
+
+<img class="con_borde" src="img/RA6/ej2-8.jpg" alt="ej2-8">
 
 
 
@@ -1574,7 +1575,7 @@ Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://st
 - JDBC API
 - MySQL Driver
 
-<img class="con_borde" src="img/RA6/SQL-1.jpg" alt="springboot SQL">
+<img class="con_borde" src="img/RA6/ej3-1.jpg" alt="ej3-1">
 
 
 <span class="mi_sombreado">**EJ3 - PASO 2: Añadir configuración de conexión a nuestra BD**</span>
@@ -3400,7 +3401,7 @@ Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=.
             <hr>
             <div class="d-flex justify-content-around mt-4">
                 <a href="/plantas.html" class="btn btn-outline-secondary">Volver al listado</a>
-                <a id="btnEditar" href="#" class="btn btn-outline-secondary">Editar</a>
+                <a id="btnEditar" href="#" class="btn btn-info">Editar</a>
             </div>
         </div>
     </div>
@@ -3506,7 +3507,7 @@ Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POS
 
                 <div class="d-flex justify-content-between">
                     <a href="/plantas.html" class="btn btn-secondary">Cancelar</a>
-                    <button type="submit" class="btn btn-info">Guardar Planta</button>
+                    <button type="submit" class="btn btn-info">Guardar</button>
                 </div>
             </form>
         </div>
