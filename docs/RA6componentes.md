@@ -4194,7 +4194,7 @@ Por último, ampliamos nuestra interfaz web estática creando el archivo `factur
 Por último, en `src/main/resources/static/index.html`, añadimos el botón `Consultar Facturas` debajo del botón `CRUD Plantas`:
 
 ```html
-            <div class="d-grid gap-3 col-8 mx-auto">
+<div class="d-grid gap-3 col-8 mx-auto">
     <a href="/plantas.html" class="btn btn-info btn-lg shadow-sm py-3">CRUD Plantas</a>
     <a href="/facturas.html" class="btn btn-info btn-lg shadow-sm py-3">Consultar facturas</a>
 </div>
