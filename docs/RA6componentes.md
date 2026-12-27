@@ -2824,11 +2824,11 @@ Estas son las capturas de pantalla:
 
 ## 5. Spring Data MongoDB y API REST
 
-Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV y con bases de datos relacionales como MySQL o SQLite mediante **Spring JDBC**. Sin embargo, muchas aplicaciones actuales almacenan la información en **bases de datos documentales NoSQL** como **MongoDB**.
+Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV y con bases de datos relacionales como `MySQL` o `SQLite` mediante **Spring JDBC**. Sin embargo, muchas aplicaciones actuales almacenan la información en **bases de datos documentales NoSQL** como `MongoDB`.
 
 En este apartado utilizaremos **Spring Data MongoDB** para realizar operaciones CRUD (`find`, `findOne`, `insert`, `updateFirst`, `remove`) y **pipelines de agregación** (`aggregate`) sobre nuestra base de datos documental. 
 
-También utilizaremos la herramienta **`MongoTemplate`** para automatizar las tareas que realizabamos manualmente con el **driver oficial** de MongoDB (abrir y cerrar la conexión manualmente con `MongoClients.create()`, comprobarla con `ping`, construir filtros y etapas con `Filters` o `Document("\$lookup", ...)`, y convertir cada `Document` manualmente a variables de Kotlin teniendo cuidado con casteos como `as Number` para evitar errores entre enteros y decimales). 
+También utilizaremos la herramienta **`MongoTemplate`** para automatizar las tareas que realizabamos manualmente con el **driver oficial** de `MongoDB` (abrir y cerrar la conexión manualmente con `MongoClients.create()`, comprobarla con `ping`, construir filtros y etapas con `Filters` o `Document("\$lookup", ...)`, y convertir cada `Document` manualmente a variables de Kotlin teniendo cuidado con casteos como `as Number` para evitar errores entre enteros y decimales). 
 
 Con **`MongoTemplate`**, esa lógica sigue ocurriendo por debajo, pero Spring Boot gestiona la infraestructura por nosotros:
 
@@ -2865,7 +2865,7 @@ val planta = mongoTemplate.findOne(query, Planta::class.java)
 
 <span class="mi_h3">De vistas HTML a una API REST (JSON)</span>
 
-En los apartados anteriores hemos visto cómo el desacoplamiento por capas nos permite cambiar el origen de los datos (`@Repository`) sin tocar los controladores ni las vistas HTML. Ahora vamos a comprobar la otra cara de esa misma arquitectura: **podemos cambiar la capa de presentación sin modificar ni una línea de la lógica de negocio ni del acceso a datos**. En lugar de generar páginas HTML en el servidor con **Thymeleaf** (`@Controller`), en este apartado construiremos una **API REST** que devuelva los datos directamente en formato **JSON**. Al devolver JSON en lugar de HTML, el mismo servidor puede alimentar a la vez a una web, a una aplicación móvil o a otro servicio externo.
+En los apartados anteriores hemos visto cómo el desacoplamiento por capas nos permite cambiar el origen de los datos (`@Repository`) sin tocar los controladores ni las vistas HTML. Ahora vamos a comprobar la otra cara de esa misma arquitectura: **podemos cambiar la capa de presentación sin modificar ni una línea de la lógica de negocio ni del acceso a datos**. En lugar de generar páginas `HTML` en el servidor con **Thymeleaf** (`@Controller`), en este apartado construiremos una **API REST** que devuelva los datos directamente en formato **JSON**. Al devolver `JSON` en lugar de `HTML`, el mismo servidor puede alimentar a la vez a una web, a una aplicación móvil o a otro servicio externo.
 
 Como vimos en la introducción, la dependencia **Spring Web** ya incluye la biblioteca **Jackson**, que se encarga de convertir automáticamente nuestros objetos `data class` de Kotlin a JSON (serialización) y de convertir el JSON que envía el cliente a objetos Kotlin (deserialización).
 
@@ -2892,9 +2892,9 @@ En la siguiente tabla se resumen las principales diferencias respecto al enfoque
 
 <span class="mis_ejemplos">Ejemplo 6: API REST CRUD con Spring Boot y Spring Data MongoDB</span>
 
-A continuación se describen los pasos para crear una API REST que accede a la base de datos `florabotanica` en nuestro servidor MongoDB dockerizado llamado `mongo-srv`.
+A continuación se describen los pasos para crear una `API REST` que accede a la base de datos `florabotanica` en nuestro servidor MongoDB dockerizado llamado `mongo-srv`.
 
-Para este ejemplo utilizaremos la colección `plantas` de forma equivalente a los ejemplos anteriores. Un documento de ejemplo en MongoDB tendrá la siguiente estructura:
+Para este ejemplo utilizaremos la colección `plantas` de forma equivalente a los ejemplos anteriores. Un documento de ejemplo en `MongoDB` tendrá la siguiente estructura:
 
 ```json
 {
@@ -2912,7 +2912,7 @@ Para este ejemplo utilizaremos la colección `plantas` de forma equivalente a lo
 
 <span class="mi_sombreado">**EJ6 - PASO 1: Crear el proyecto**</span>
 
-Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://start.spring.io/), indicamos el nombre de la aplicación **`plantasMongo`**, las mismas opciones que en ejemplos anteriores y las dependencias siguientes:
+Accedemos a `Spring Initializr` desde la url [https://start.spring.io/](https://start.spring.io/), indicamos el nombre de la aplicación **`plantasMongo`**, las mismas opciones que en ejemplos anteriores y las dependencias siguientes:
 
 
 * **Spring Web**
@@ -2922,8 +2922,7 @@ Accedemos a Spring Initializr desde la url [https://start.spring.io/](https://st
 <img class="con_borde" src="img/RA6/ej6-1.jpg" alt="ej6-1">
 
 
-
-> **Nota:** En este proyecto no añadimos Thymeleaf, ya que no vamos a renderizar páginas HTML en el servidor sino devolver datos en formato JSON. La dependencia Spring Web ya incluye Jackson para realizar la conversión entre objetos Kotlin y JSON automáticamente.
+> **Nota:** En este proyecto no añadimos `Thymeleaf`, ya que no vamos a renderizar páginas HTML en el servidor sino devolver datos en formato JSON. La dependencia Spring Web ya incluye Jackson para realizar la conversión entre objetos Kotlin y JSON automáticamente.
 
 
 
@@ -3083,9 +3082,9 @@ class PlantaService(private val repository: PlantaRepository) {
 
 **Explicación del código:**
 
-- A diferencia de los ejemplos con formularios HTML (donde un único método guardar decidía si insertar o actualizar mirando si id_planta == 0), en una API REST tenemos operaciones separadas para POST (crear) y PUT (actualizar).
+- A diferencia de los ejemplos con formularios HTML (donde un único método guardar decidía si insertar o actualizar mirando si id_planta == 0), en una `API REST` tenemos operaciones separadas para POST (crear) y PUT (actualizar).
 
-- En `actualizar(id, planta)` comprobamos primero si el documento existe (buscarPorID(id)) y usamos planta.copy(id_planta = id). Así garantizamos que, aunque el cliente envíe un JSON sin el campo id_planta, se actualice exactamente el recurso indicado en la ruta `/api/plantas/{id}` y podamos devolver el objeto actualizado o null si no existe.
+- En `actualizar(id, planta)` comprobamos primero si el documento existe `(buscarPorID(id))` y usamos `planta.copy(id_planta = id)`. Así garantizamos que, aunque el cliente envíe un JSON sin el campo id_planta, se actualice exactamente el recurso indicado en la ruta `/api/plantas/{id}` y podamos devolver el objeto actualizado o null si no existe.
 
 - En `borrar(id)` devolvemos true si deletedCount > 0 o false si no había ninguna planta con ese ID.
 
@@ -3163,9 +3162,9 @@ class PlantaRestController(private val plantaService: PlantaService) {
 
 - **`@RestController`:** Indica a Spring que todos los métodos de esta clase escriben su valor de retorno directamente en el cuerpo de la respuesta HTTP (en formato JSON gracias a Jackson), sin buscar ninguna vista HTML.
 
-- **`@RequestMapping("/api/plantas")`:** Define la ruta base para todos los métodos del controlador. Así, @GetMapping("/{id}") responde a /api/plantas/{id} y @GetMapping sin argumentos responde directamente a /api/plantas.
+- **`@RequestMapping("/api/plantas")`:** Define la ruta base para todos los métodos del controlador. Así, `@GetMapping("/{id}")` responde a `/api/plantas/{id}` y `@GetMapping` sin argumentos responde directamente a `/api/plantas`.
 
-- **`@RequestBody`:** Extrae el documento JSON enviado en el cuerpo de la petición (POST o PUT) y lo convierte automáticamente en una instancia de Planta.
+- **`@RequestBody`:** Extrae el documento JSON enviado en el cuerpo de la petición (POST o PUT) y lo convierte automáticamente en una instancia de `Planta`.
 
 - **`ResponseEntity`:** Permite devolver tanto los datos JSON como el código de estado HTTP adecuado:
 
@@ -3185,7 +3184,7 @@ Arrancamos la aplicación en IntelliJ y comprobamos que el servidor Tomcat se in
 
 <span class="mi_h3">Consultas GET desde el navegador</span>
 
-Si abrimos el navegador y accedemos a `http://localhost:8080/api/plantas`, el navegador mostrará directamente el array JSON con todas las plantas de MongoDB:
+Si abrimos el navegador y accedemos a [http://localhost:8080/api/plantas](http://localhost:8080/api/plantas) , el navegador mostrará directamente el array JSON con todas las plantas de MongoDB:
 
 ```json
 [
@@ -3681,7 +3680,7 @@ Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POS
     1. Asegúrate de que tu contenedor Docker `mongo-srv` está arrancado y contiene la base de datos `florabotanica`.
     2. Ejecuta la aplicación Spring Boot y prueba los 5 endpoints (GET, GET /{id}, POST, PUT, DELETE) utilizando `Swagger UI` en tu navegador.
     3. Verifica desde mongosh (db.plantas.find()) que las plantas creadas, modificadas o borradas mediante la API REST han persistido en MongoDB con su _id generado automáticamente.
-    4. Comprueba también que las altas/bajas/ediciones hechas desde http://localhost:8080 se reflejan tanto en Swagger como en mongosh.
+    4. Comprueba también que las altas/bajas/ediciones hechas desde [http://localhost:8080](http://localhost:8080) se reflejan tanto en Swagger como en mongosh.
 
 
 
@@ -3734,7 +3733,7 @@ data class FacturaResumen(
 )
 ```
 
-**LineaFactura.kt (representa cada línea tras cruzar con plantas mediante $lookup y calcular el subtotal con $multiply):**
+**LineaFactura.kt (representa cada línea de una factura):**
 
 ```kotlin
 package com.example.plantasMongo.model
@@ -3747,7 +3746,7 @@ data class LineaFactura(
 )
 ```
 
-**FacturaDetalle.kt (DTO para devolver en un único objeto JSON la cabecera de la factura, sus líneas y los totales calculados):**
+**FacturaDetalle.kt (para devolver en un único objeto JSON la cabecera de la factura, sus líneas y los totales calculados):**
 
 ```kotlin
 package com.example.plantasMongo.model
@@ -3766,7 +3765,7 @@ data class FacturaDetalle(
 
 <span class="mi_h3">Repositorio</span>
 
-Creamos FacturaRepository.kt dentro de src/main/kotlin/com/example/plantasMongo/repository/ utilizando la clase Aggregation de Spring Data MongoDB:
+Creamos `FacturaRepository.kt` dentro de `src/main/kotlin/com/example/plantasMongo/repository/` utilizando la clase `Aggregation` de `Spring Data MongoDB`:
 
 ```kotlin
 package com.example.plantasMongo.repository
@@ -3826,8 +3825,8 @@ Explicación del código:
 
 - `Aggregation.newAggregation(...)`: Construye la tubería (pipeline) de etapas de MongoDB de forma tipada y legible en Kotlin. 
 - `Aggregation.group("id_factura")`: Agrupa las líneas repetidas de una misma factura para obtener una sola entrada por id_factura con su fecha. 
-- `Aggregation.lookup(...) y Aggregation.unwind(...)`: Cruza facturas con plantas por id_planta y desenrolla el array resultante en un subdocumento planta para poder acceder a planta.nombre_comun. 
-- `ArithmeticOperators.Multiply`: Equivale al operador $multiply de MongoDB para calcular el subtotal directamente en el servidor. Además, MongoTemplate convierte automáticamente resultados enteros o decimales al tipo Double de LineaFactura.
+- `Aggregation.lookup(...) y Aggregation.unwind(...)`: Cruza facturas con plantas por id_planta y desenrolla el array resultante en un subdocumento planta para poder acceder a `planta.nombre_comun`. 
+- `ArithmeticOperators.Multiply`: Equivale al operador `$multiply` de MongoDB para calcular el subtotal directamente en el servidor. Además, `MongoTemplate` convierte automáticamente resultados enteros o decimales al tipo Double de LineaFactura.
 
  
 
@@ -3836,7 +3835,7 @@ Explicación del código:
 
 **Servicio de facturas**
 
-Creamos FacturaService.kt en src/main/kotlin/com/example/plantasMongo/service/. Aquí calculamos los totales e IVA (lógica de negocio) y devolvemos null si la factura no tiene líneas:
+Creamos `FacturaService.kt` en `src/main/kotlin/com/example/plantasMongo/service/`. Aquí calculamos los totales e IVA (lógica de negocio) y devolvemos null si la factura no tiene líneas:
 
 ```kotlin
 package com.example.plantasMongo.service
@@ -3876,7 +3875,7 @@ class FacturaService(private val repository: FacturaRepository) {
 
 **Servicio generador de PDF**
 
-Creamos FacturaPdfService.kt en src/main/kotlin/com/example/plantasMongo/service/ reutilizando la estructura de OpenPDF del Ejemplo 5 (si quieres que aparezca el logotipo en la cabecera del PDF, asegúrate de tener logo.jpg dentro de src/main/resources/static/fotos/).
+Creamos `FacturaPdfService.kt` en `src/main/kotlin/com/example/plantasMongo/service/` reutilizando la estructura de OpenPDF del Ejemplo 5 (si quieres que aparezca el logotipo en la cabecera del PDF, asegúrate de tener logo.jpg dentro de `src/main/resources/static/fotos/`).
 
 ```kotlin
 package com.example.plantasMongo.service
@@ -4085,7 +4084,7 @@ class FacturaRestController(
 
 <span class="mi_sombreado">**EJ7 - PASO 4: Probar los endpoints en Swagger UI**</span>
 
-Arrancamos la aplicación, accedemos a [http://localhost:8080/swagger-ui/index.html](http://http://localhost:8080/swagger-ui/index.html) y vemos un segundo bloque llamado factura-rest-controller con los 3 endpoints:
+Arrancamos la aplicación, accedemos a [http://localhost:8080/swagger-ui/index.html](http://http://localhost:8080/swagger-ui/index.html) y vemos un segundo bloque llamado `factura-rest-controller` con los 3 endpoints:
 
 <img class="con_borde" src="img/RA6/ej7-1.jpg" alt="ej7-1">
 
@@ -4324,7 +4323,7 @@ Estas son las capturas de pantalla:
 
     1. Asegúrate de haber importado los datos de la colección facturas en tu BD `florabotanica` (y de que los `id_planta` que referencian coincidan con documentos existentes en `plantas`).
     2. Prueba los 3 endpoints de facturas desde [http://localhost:8080/swagger-ui/index.html](http://http://localhost:8080/swagger-ui/index.html) verificando el JSON con las líneas cruzadas mediante `$lookup` y la descarga de `factura_X.pdf`.
-    3. Abre http://localhost:8080/plantas.html, pulsa `Consultar facturas`, haz clic en el botón `Detalles` de una factura en la tabla y comprueba que se muestran las líneas, el cálculo del IVA y que el botón `Generar Informe PDF` descarga la factura lista para imprimir.
+    3. Abre [http://localhost:8080/plantas.html](http://localhost:8080/plantas.html), pulsa `Consultar facturas`, haz clic en el botón `Detalles` de una factura en la tabla y comprueba que se muestran las líneas, el cálculo del IVA y que el botón `Generar Informe PDF` descarga la factura lista para imprimir.
 
 
 !!! example "Autoevaluación"
