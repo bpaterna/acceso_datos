@@ -1274,32 +1274,25 @@ A continuación se muestran las pantallas de la aplicación:
 
 <img class="con_borde" src="img/RA6/ej2-3.jpg" alt="ej2-3">
 
-
-- Listado de plantas
 - Listado de plantas
 
 <img class="con_borde" src="img/RA6/ej2-4.jpg" alt="ej2-4">
-
 
 - Formulario para añadir una planta nueva
 
 <img class="con_borde" src="img/RA6/ej2-5.jpg" alt="ej2-5">
 
-
 - Detalles de una planta existente
 
 <img class="con_borde" src="img/RA6/ej2-6.jpg" alt="ej2-6">
-
 
 - Formulario para modificar la información de una planta existente
 
 <img class="con_borde" src="img/RA6/ej2-7.jpg" alt="ej2-7">
 
-
 - Mensaje de confirmación de borrado de una planta
 
 <img class="con_borde" src="img/RA6/ej2-8.jpg" alt="ej2-8">
-
 
 
 
@@ -1439,7 +1432,7 @@ A continuación se muestran las pantallas de la aplicación:
         
         ❌ C) Los navegadores web procesan los formularios de forma estándar sin auditar de manera inteligente el tipado o consistencia lógica de las clases de Kotlin del servidor.
         
-        ✅ D) El ID de la planta es la clave para diferenciar una operación de creación de una de actualización. Al editar una planta, necesitamos que viaje su ID original de forma transparente. Como es un campo de tipo `hidden`, el usuario no lo ve en la pantalla, pero viaja incrustado en los datos de la petición POST. Al omitir este campo, el objeto llega al controlador con su identificador por defecto (cero), lo que provoca que el método `save` del repositorio asuma que es una planta nueva, asignándole un nuevo ID secuencial y duplicándola en el listado en lugar de modificar la existente.
+        ✅ D) El ID de la planta es la clave para diferenciar una operación de creación de una de actualización. Al editar una planta, necesitamos que viaje su ID original de forma transparente. Como es un campo de tipo `hidden`, el usuario no lo ve en la pantalla, pero viaja incrustado en los datos de la petición POST. Al omitir este campo, el objeto llega al controlador con su identificador por defecto (cero), lo que provoca que el método `guardarPlanta` del repositorio asuma que es una planta nueva, asignándole un nuevo ID secuencial y duplicándola en el listado en lugar de modificar la existente.
 
 
 
@@ -1516,7 +1509,7 @@ Hasta ahora hemos trabajado con datos en memoria y con ficheros CSV. En las apli
 
 En este apartado seguiremos trabajando con la **arquitectura en capas** que ya aprendimos: el Controlador y las Vistas siguen funcionando exactamente igual, solo cambia cómo el repositorio gestiona los datos.
 
-Utilizaremos **Spring JDBC** para realizar consultas **SQL** (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) sobre nuestra base de datos junto con la herramienta **`JdbcClient`** para automatiazar las tareas que con **JDBC clásico** realizabamos manualmente (abrir la conexión con `DriverManager.getConnection(...)`, preparar la consulta con `?` posicionales (`PreparedStatement`), recorrer el `ResultSet` extrayendo cada columna una a una por tipo y nombre, y cerrar los recursos al terminar)
+Utilizaremos **Spring JDBC** para realizar consultas **SQL** (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) sobre nuestra base de datos junto con la herramienta **`JdbcClient`** para automatizar las tareas que con **JDBC clásico** realizabamos manualmente (abrir la conexión con `DriverManager.getConnection(...)`, preparar la consulta con `?` posicionales (`PreparedStatement`), recorrer el `ResultSet` extrayendo cada columna una a una por tipo y nombre, y cerrar los recursos al terminar)
 
 Con **`JdbcClient` (Spring JDBC)** la lógica por debajo sigue siendo exactamente la misma (SQL real sobre MySQL), pero Spring Boot automatiza la parte repetitiva:
 
@@ -1694,7 +1687,7 @@ class PlantaRepository(private val jdbcClient: JdbcClient) {
 
 <span class="mi_h3">Servicio</span>
 
-El servicio usa el `PlantaRepository` para crear (INSERT) o actualizar (UPDATE) dependiendo de si el ID viene con valor o es nulo. Creamos el archivo `PlantaService.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasSQL/service/` con el código siguiente:
+El servicio usa el `PlantaRepository` para crear (INSERT) o actualizar (UPDATE) dependiendo de si el ID es 0 o ya tiene un valor asignado. Creamos el archivo `PlantaService.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasSQL/service/` con el código siguiente:
 
 
 ```kotlin
@@ -2056,91 +2049,6 @@ Además, si queremos que nuestra aplicación responda a [http://localhost:8080](
 
 !!! success "Prueba y analiza el ejemplo"
     Prueba el código del ejemplo y verifica que el comportamiento es correcto.
-
-
-
-!!! example "Autoevaluación"
-
-    **Pregunta 17: En el archivo `application.properties` del Ejemplo 3 configuramos las propiedades `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password` y `spring.datasource.driver-class-name`. ¿Cuál es el propósito fundamental de estas líneas en una aplicación Spring Boot con Spring JDBC?**
-    
-    A) Indican a Spring Boot que debe crear y reestructurar de forma automática la base de datos `BD` y todas sus tablas relacionales en MySQL cada vez que se reinicia el servidor.
-
-    B) Proporcionan los parámetros necesarios para que Spring Boot autoconfigure el objeto `DataSource` (gestor del pool de conexiones), permitiendo inicializar e inyectar automáticamente la herramienta `JdbcClient` en el repositorio.
-
-    C) Establecen una conexión estática y bloqueante que solo admite operaciones de lectura (`SELECT`), siendo necesario configurar un archivo adicional para habilitar permisos de escritura (`INSERT`/`UPDATE`).
-
-    D) Configuran el servidor web embebido Tomcat para que intercepte directamente las peticiones HTTP y las traduzca de forma nativa a sentencias SQL sin pasar por el código Kotlin.
-
-    ??? quote "Solución"
-
-        ❌ A) A diferencia de JPA/Hibernate (que dispone de opciones como `ddl-auto`), Spring JDBC no genera ni modifica automáticamente las tablas del esquema relacional a partir de las clases de Kotlin. Las tablas deben estar previamente creadas en MySQL.
-        
-        ✅ B) El archivo `application.properties` centraliza la configuración de acceso. A partir del prefijo `spring.datasource.*`, Spring Boot inicializa un bean de tipo `DataSource` (habitualmente gestionado por HikariCP). Con este origen de datos disponible, el contenedor de dependencias instancia y facilita de forma transparente el componente `JdbcClient` donde se solicite por constructor.
-        
-        ❌ C) Las conexiones gestionadas a través del `DataSource` no están limitadas a lectura; admiten cualquier sentencia SQL válida soportada por el motor y los privilegios del usuario de la base de datos (SELECT, INSERT, UPDATE, DELETE).
-        
-        ❌ D) El servidor Tomcat se encarga exclusivamente de despachar peticiones web en la capa de transporte HTTP; no tiene conocimiento ni interactúa directamente con la capa de base de datos ni con los drivers JDBC.
-
-    **Pregunta 18: En `PlantaRepository.kt`, dentro de las sentencias SQL empleamos parámetros nombrados como `:id` o `:nombre_comun` asociados con `.param("nombre", valor)` en lugar de concatenar las variables directamente en la cadena SQL con `+`. ¿Cuál es la razón principal de esta práctica?**
-    
-    A) Porque Kotlin no admite la concatenación de variables mediante el operador `+` dentro de cadenas multilínea delimitadas por comillas triples (`"""`).
-
-    B) Porque de este modo se delega la compilación y validación de la sintaxis SQL en el motor de plantillas Thymeleaf antes de enviarla a MySQL.
-
-    C) Porque previene ataques de Inyección SQL (SQL Injection), asegurando que el driver trate los valores recibidos de forma estricta como datos y nunca como código SQL ejecutable.
-
-    D) Porque es el único mecanismo que permite a MySQL saber qué columna debe comportarse como clave primaria autoincremental (`AUTO_INCREMENT`).
-
-    ??? quote "Solución"
-
-        ❌ A) En Kotlin se pueden concatenar variables o usar plantillas de cadenas (`$variable`) libremente dentro de cadenas triples, pero hacerlo en consultas SQL supone un riesgo crítico de seguridad.
-        
-        ❌ B) Thymeleaf opera únicamente en la capa de presentación (vistas HTML) en el servidor; es completamente ajeno a las consultas y a la comunicación JDBC con la base de datos.
-        
-        ✅ C) La concatenación directa de parámetros procedentes de entradas de usuario permite que un atacante altere la lógica de la sentencia SQL (Inyección SQL). Al utilizar parámetros nombrados con `.param()`, `JdbcClient` construye internamente sentencias parametrizadas (*Prepared Statements*), escapando los caracteres especiales y tratando el contenido exclusivamente como un valor literal.
-        
-        ❌ D) La condición de clave primaria y la propiedad autoincremental se definen en el esquema de la tabla dentro del propio SGBD (MySQL), siendo totalmente independiente de si las consultas de inserción utilizan parámetros nombrados o literales.
-
-    **Pregunta 19: En el método `leerPlantas()` de nuestro repositorio ejecutamos la instrucción `jdbcClient.sql(sql).query(Planta::class.java).list()`. ¿Cómo realiza `JdbcClient` la conversión entre las filas devueltas por MySQL y los objetos de la clase `Planta`?**
-    
-    A) Mapea automáticamente cada columna devuelta en la sentencia `SELECT` con el atributo de la clase `Planta` que comparta el mismo nombre (o su convención equivalente), instanciando los objetos correspondientes en memoria.
-
-    B) Requiere de forma obligatoria que la clase `Planta` esté anotada con `@Entity` y `@Table` de JPA para poder mapear los datos mediante el motor de Hibernate.
-      
-    C) Convierte el conjunto de resultados a un archivo temporal JSON en el disco duro del servidor y luego lo deserializa mediante la biblioteca Jackson.  
-
-    D) Asocia los campos basándose de forma estricta en el orden posicional de las columnas (columna 1 con atributo 1, columna 2 con atributo 2...), independientemente de los nombres que tengan en la consulta.
-
-    ??? quote "Solución"
-
-        ✅ A) Al pasarle la clase de destino a `.query(Planta::class.java)`, `JdbcClient` utiliza internamente un mecanismo de mapeo (como `DataClassRowMapper` en Kotlin) que asocia los nombres de las columnas del `ResultSet` de SQL con los nombres de las propiedades declaradas en el constructor del `data class`.
-        
-        ❌ B) Las anotaciones `@Entity` y `@Table` pertenecen a la especificación JPA/Hibernate (`spring-boot-starter-data-jpa`). En Spring JDBC trabajamos con clases de datos planas (POJOs o `data class` de Kotlin) sin necesidad de anotaciones de persistencia complejas.
-        
-        ❌ C) `JdbcClient` lee directamente los tipos de datos nativos de JDBC desde memoria a través del socket de conexión con MySQL; Jackson se utiliza en Spring Web para serializar respuestas hacia el cliente HTTP, no en el mapeo JDBC interno.
-        
-        ❌ D) El mapeo no se realiza por posición ordinal, sino por coincidencia de nombres entre columnas y propiedades. Esto garantiza que la consulta sea robusta aunque el orden de los campos cambie en el `SELECT`.
-
-
-    **Pregunta 20: En `PlantaRepository.kt`, tanto al crear como al actualizar o borrar registros invocamos al final el método `.update()`. ¿Cuál es la función de este método y qué información devuelve?**
-    
-    A) Realiza una consulta `SELECT` de confirmación tras modificar el registro y devuelve el objeto `Planta` completo con los datos actualizados.
-
-    B) Devuelve un valor booleano (`true` o `false`) que indica si la conexión física con el contenedor de MySQL continúa abierta y disponible.
-
-    C) Vuelca los datos en la memoria RAM del servidor y devuelve directamente el nuevo identificador numérico generado de forma autoincremental.
-
-    D) Ejecuta la instrucción DML (INSERT, UPDATE o DELETE) contra la base de datos y devuelve un valor entero (`Int`) que indica el número de filas afectadas por la operación.
-
-    ??? quote "Solución"
-
-        ❌ A) Para recuperar datos tras una modificación se requeriría una llamada explícita a `.query(...)`. El método `.update()` se limita a ejecutar la sentencia de modificación de datos.
-        
-        ❌ B) No devuelve un valor booleano sobre el estado de la conexión. Si surge algún fallo de red o error de sintaxis SQL, Spring JDBC lanzará una excepción de la jerarquía `DataAccessException`.
-        
-        ❌ C) La obtención de claves generadas automáticamente exige una configuración adicional mediante un capturador de claves (`KeyHolder`); la llamada estándar a `.update()` no retorna el nuevo ID, sino el número de registros insertados o modificados.
-        
-        ✅ D) En JDBC y en `JdbcClient`, el método `.update()` se reserva para sentencias de manipulación de datos (DML: INSERT, UPDATE y DELETE). Su retorno es un entero (`Int`) correspondiente al conteo de filas que fueron insertadas, modificadas o eliminadas por la base de datos (por ejemplo, `1` si se actualizó una planta, o `0` si el ID buscado no existía).
 
 
 
@@ -2658,11 +2566,11 @@ class PdfService {
                 "Precio" to Element.ALIGN_RIGHT,
                 "Coste Total" to Element.ALIGN_RIGHT
             )
-            val colorVerdeCabecera = Color(46, 125, 50)
+            val colorCabecera = Color(46, 125, 50)
 
             for ((nombreColumna, alineacion) in columnas) {
                 val celda = PdfPCell(Phrase(nombreColumna, fuenteCabecera))
-                celda.backgroundColor = colorVerdeCabecera
+                celda.backgroundColor = colorCabecera
                 celda.horizontalAlignment = alineacion
                 celda.verticalAlignment = Element.ALIGN_MIDDLE
                 celda.setPadding(6f)
@@ -2735,6 +2643,178 @@ Estas son las capturas de pantalla:
 
 
 
+
+!!! example "Autoevaluación"
+
+    **Pregunta 17: En el archivo `application.properties` del Ejemplo 3 configuramos las propiedades `spring.datasource.url`, `spring.datasource.username`, `spring.datasource.password` y `spring.datasource.driver-class-name`. ¿Cuál es el propósito fundamental de estas líneas en una aplicación Spring Boot con Spring JDBC?**
+    
+    A) Indican a Spring Boot que debe crear y reestructurar de forma automática la base de datos `BD` y todas sus tablas relacionales en MySQL cada vez que se reinicia el servidor.
+
+    B) Proporcionan los parámetros necesarios para que Spring Boot autoconfigure el objeto `DataSource` (gestor del pool de conexiones), permitiendo inicializar e inyectar automáticamente la herramienta `JdbcClient` en el repositorio.
+
+    C) Establecen una conexión estática y bloqueante que solo admite operaciones de lectura (`SELECT`), siendo necesario configurar un archivo adicional para habilitar permisos de escritura (`INSERT`/`UPDATE`).
+
+    D) Configuran el servidor web embebido Tomcat para que intercepte directamente las peticiones HTTP y las traduzca de forma nativa a sentencias SQL sin pasar por el código Kotlin.
+
+    ??? quote "Solución"
+
+        ❌ A) A diferencia de JPA/Hibernate (que dispone de opciones como `ddl-auto`), Spring JDBC no genera ni modifica automáticamente las tablas del esquema relacional a partir de las clases de Kotlin. Las tablas deben estar previamente creadas en MySQL.
+        
+        ✅ B) El archivo `application.properties` centraliza la configuración de acceso. A partir del prefijo `spring.datasource.*`, Spring Boot inicializa un bean de tipo `DataSource` (habitualmente gestionado por HikariCP). Con este origen de datos disponible, el contenedor de dependencias instancia y facilita de forma transparente el componente `JdbcClient` donde se solicite por constructor.
+        
+        ❌ C) Las conexiones gestionadas a través del `DataSource` no están limitadas a lectura; admiten cualquier sentencia SQL válida soportada por el motor y los privilegios del usuario de la base de datos (SELECT, INSERT, UPDATE, DELETE).
+        
+        ❌ D) El servidor Tomcat se encarga exclusivamente de despachar peticiones web en la capa de transporte HTTP; no tiene conocimiento ni interactúa directamente con la capa de base de datos ni con los drivers JDBC.
+
+
+    **Pregunta 18: En `PlantaRepository.kt`, dentro de las sentencias SQL empleamos parámetros nombrados como `:id` o `:nombre_comun` asociados con `.param("nombre", valor)` en lugar de concatenar las variables directamente en la cadena SQL con `+`. ¿Cuál es la razón principal de esta práctica?**
+    
+    A) Porque Kotlin no admite la concatenación de variables mediante el operador `+` dentro de cadenas multilínea delimitadas por comillas triples (`"""`).
+
+    B) Porque de este modo se delega la compilación y validación de la sintaxis SQL en el motor de plantillas Thymeleaf antes de enviarla a MySQL.
+
+    C) Porque previene ataques de Inyección SQL (SQL Injection), asegurando que el driver trate los valores recibidos de forma estricta como datos y nunca como código SQL ejecutable.
+
+    D) Porque es el único mecanismo que permite a MySQL saber qué columna debe comportarse como clave primaria autoincremental (`AUTO_INCREMENT`).
+
+    ??? quote "Solución"
+
+        ❌ A) En Kotlin se pueden concatenar variables o usar plantillas de cadenas (`$variable`) libremente dentro de cadenas triples, pero hacerlo en consultas SQL supone un riesgo crítico de seguridad.
+        
+        ❌ B) Thymeleaf opera únicamente en la capa de presentación (vistas HTML) en el servidor; es completamente ajeno a las consultas y a la comunicación JDBC con la base de datos.
+        
+        ✅ C) La concatenación directa de parámetros procedentes de entradas de usuario permite que un atacante altere la lógica de la sentencia SQL (Inyección SQL). Al utilizar parámetros nombrados con `.param()`, `JdbcClient` construye internamente sentencias parametrizadas (*Prepared Statements*), escapando los caracteres especiales y tratando el contenido exclusivamente como un valor literal.
+        
+        ❌ D) La condición de clave primaria y la propiedad autoincremental se definen en el esquema de la tabla dentro del propio SGBD (MySQL), siendo totalmente independiente de si las consultas de inserción utilizan parámetros nombrados o literales.
+
+
+    **Pregunta 19: En el método `leerPlantas()` de nuestro repositorio ejecutamos la instrucción `jdbcClient.sql(sql).query(Planta::class.java).list()`. ¿Cómo realiza `JdbcClient` la conversión entre las filas devueltas por MySQL y los objetos de la clase `Planta`?**
+    
+    A) Mapea automáticamente cada columna devuelta en la sentencia `SELECT` con el atributo de la clase `Planta` que comparta el mismo nombre (o su convención equivalente), instanciando los objetos correspondientes en memoria.
+
+    B) Requiere de forma obligatoria que la clase `Planta` esté anotada con `@Entity` y `@Table` de JPA para poder mapear los datos mediante el motor de Hibernate.
+      
+    C) Convierte el conjunto de resultados a un archivo temporal JSON en el disco duro del servidor y luego lo deserializa mediante la biblioteca Jackson.  
+
+    D) Asocia los campos basándose de forma estricta en el orden posicional de las columnas (columna 1 con atributo 1, columna 2 con atributo 2...), independientemente de los nombres que tengan en la consulta.
+
+    ??? quote "Solución"
+
+        ✅ A) Al pasarle la clase de destino a `.query(Planta::class.java)`, `JdbcClient` utiliza internamente un mecanismo de mapeo (como `DataClassRowMapper` en Kotlin) que asocia los nombres de las columnas del `ResultSet` de SQL con los nombres de las propiedades declaradas en el constructor del `data class`.
+        
+        ❌ B) Las anotaciones `@Entity` y `@Table` pertenecen a la especificación JPA/Hibernate (`spring-boot-starter-data-jpa`). En Spring JDBC trabajamos con clases de datos planas (POJOs o `data class` de Kotlin) sin necesidad de anotaciones de persistencia complejas.
+        
+        ❌ C) `JdbcClient` lee directamente los tipos de datos nativos de JDBC desde memoria a través del socket de conexión con MySQL; Jackson se utiliza en Spring Web para serializar respuestas hacia el cliente HTTP, no en el mapeo JDBC interno.
+        
+        ❌ D) El mapeo no se realiza por posición ordinal, sino por coincidencia de nombres entre columnas y propiedades. Esto garantiza que la consulta sea robusta aunque el orden de los campos cambie en el `SELECT`.
+
+
+    **Pregunta 20: En `PlantaRepository.kt`, tanto al crear como al actualizar o borrar registros invocamos al final el método `.update()`. ¿Cuál es la función de este método y qué información devuelve?**
+    
+    A) Realiza una consulta `SELECT` de confirmación tras modificar el registro y devuelve el objeto `Planta` completo con los datos actualizados.
+
+    B) Devuelve un valor booleano (`true` o `false`) que indica si la conexión física con el contenedor de MySQL continúa abierta y disponible.
+
+    C) Vuelca los datos en la memoria RAM del servidor y devuelve directamente el nuevo identificador numérico generado de forma autoincremental.
+
+    D) Ejecuta la instrucción DML (INSERT, UPDATE o DELETE) contra la base de datos y devuelve un valor entero (`Int`) que indica el número de filas afectadas por la operación.
+
+    ??? quote "Solución"
+
+        ❌ A) Para recuperar datos tras una modificación se requeriría una llamada explícita a `.query(...)`. El método `.update()` se limita a ejecutar la sentencia de modificación de datos.
+        
+        ❌ B) No devuelve un valor booleano sobre el estado de la conexión. Si surge algún fallo de red o error de sintaxis SQL, Spring JDBC lanzará una excepción de la jerarquía `DataAccessException`.
+        
+        ❌ C) La obtención de claves generadas automáticamente exige una configuración adicional mediante un capturador de claves (`KeyHolder`); la llamada estándar a `.update()` no retorna el nuevo ID, sino el número de registros insertados o modificados.
+        
+        ✅ D) En JDBC y en `JdbcClient`, el método `.update()` se reserva para sentencias de manipulación de datos (DML: INSERT, UPDATE y DELETE). Su retorno es un entero (`Int`) correspondiente al conteo de filas que fueron insertadas, modificadas o eliminadas por la base de datos (por ejemplo, `1` si se actualizó una planta, o `0` si el ID buscado no existía).
+
+
+    **Pregunta 21: En `PlantaEnJardinRepository.kt` (Ejemplo 4), la consulta con `INNER JOIN` utiliza alias con `AS` (`p.nombre_comun AS nombrePlanta, j.nombre AS nombreJardin`). ¿Por qué es necesario definir estos alias en el `SELECT`?**
+
+    A) Porque MySQL prohíbe ejecutar un `INNER JOIN` entre tres tablas si las columnas proyectadas no llevan un alias con la cláusula `AS`.
+
+    B) Porque Thymeleaf solo es capaz de leer propiedades que sigan nomenclatura *camelCase* y rechaza cualquier nombre que contenga guiones bajos (`_`).
+
+    C) Porque `JdbcClient` mapea automáticamente cada columna devuelta por SQL con el atributo del `data class` `PlantaEnJardin` que tenga el mismo nombre (y evita ambigüedades cuando varias tablas tienen campos llamados igual, como `nombre`).
+
+    D) Porque añadir alias en el `SELECT` convierte automáticamente la consulta en una tabla temporal persistente dentro de la base de datos `florabotanica`.
+
+    ??? quote "Solución"
+
+        ❌ **A)** En SQL los alias con `AS` son totalmente opcionales para ejecutar un `INNER JOIN` entre varias tablas (basta con cualificar los campos usando el alias o nombre de tabla, como `p.nombre_comun`).
+
+        ❌ **B)** Thymeleaf soporta perfectamente nombres con guion bajo; de hecho, en el Ejemplo 3 accedimos sin problemas a `planta.nombre_comun` y `planta.id_planta`.
+
+        ✅ **C)** Al ejecutar `.query(PlantaEnJardin::class.java)`, `JdbcClient` busca coincidencia exacta entre los nombres de columna del `ResultSet` y las propiedades del constructor de `PlantaEnJardin` (`nombrePlanta`, `nombreJardin`, `cantidad`). Si no usáramos `AS`, las columnas se llamarían `nombre_comun` y `nombre`, por lo que el mapeo automático fallaría o no sabría qué asignar.
+
+        ❌ **D)** Un alias en el `SELECT` únicamente renombra la cabecera de columna en el resultado temporal devuelto en memoria; no crea ni modifica tablas en el disco de MySQL.
+
+
+    **Pregunta 22: En `PlantaEnJardinController.kt` (Ejemplo 4), declaramos el parámetro `@RequestParam(name = "idJardin", required = false) idJardin: Int?`. ¿Cuál es la razón técnica de configurar `required = false` y hacerlo anulable (`Int?`)?**
+
+    A) Porque la primera vez que el usuario accede a `/plantas-por-jardin` aún no ha elegido ningún jardín en el desplegable; así Spring Boot asigna `null` a `idJardin` en lugar de devolver un error `400 Bad Request`, permitiendo cargar la pantalla solo con el `<select>` de jardines.
+
+    B) Porque en Kotlin todos los parámetros anotados con `@RequestParam` deben ser obligatoriamente anulables (`Int?`), incluso cuando tienen un valor por defecto.
+
+    C) Porque `required = false` le indica a `JdbcClient` que elimine automáticamente la cláusula `WHERE` de la consulta SQL cuando no llega ningún valor.
+
+    D) Porque permite ocultar el parámetro `idJardin` dentro del cuerpo de la petición `GET` para que nunca sea visible en la barra de direcciones del navegador.
+
+    ??? quote "Solución"
+
+        ✅ **A)** Por defecto, `@RequestParam` exige que el parámetro exista en la URL. Al entrar inicialmente a `/plantas-por-jardin` (sin `?idJardin=...`), `required = false` junto con `Int?` evita un fallo HTTP `400 Bad Request`, deja `idJardin` en `null` y hace que el bloque `if (idJardin != null)` no ejecute todavía el `JOIN`.
+
+        ❌ **B)** Como vimos en el Ejemplo 1 (`infoPlanta`), un parámetro `@RequestParam` puede ser no anulable (`String`) si se configura `defaultValue` o si se marca como obligatorio (`required = true`).
+
+        ❌ **C)** La anotación `@RequestParam` pertenece a la capa web (controlador) y no altera ninguna sentencia SQL; es el propio `if (idJardin != null)` de nuestro controlador quien decide si se llama o no al servicio.
+
+        ❌ **D)** En un formulario con `method="get"`, los parámetros siempre viajan visibles en la URL como *query string* (`/plantas-por-jardin?idJardin=1`).
+
+
+    **Pregunta 23: En `PdfController.kt` (Ejemplo 5), configuramos la cabecera `headers.add("Content-Disposition", "attachment; filename=informe_jardin_$idJardin.pdf")` y `.contentType(MediaType.APPLICATION_PDF)` dentro del `ResponseEntity<InputStreamResource>`. ¿Qué efecto producen estas dos líneas en el navegador?**
+
+    A) Obligan a Spring Boot a guardar una copia permanente del archivo `.pdf` dentro de `src/main/resources/static/` antes de servírselo al usuario.
+
+    B) Indican a Thymeleaf que renderice una vista HTML llamada `informe_jardin.html` y que el navegador la convierta a PDF mediante JavaScript.
+
+    C) Cifran el contenido binario del documento PDF en memoria para impedir que el usuario pueda abrirlo fuera de la red local del servidor Tomcat.
+
+    D) Indican al navegador que el cuerpo de la respuesta es un archivo PDF binario (`application/pdf`) y que debe descargarlo como adjunto (`attachment`) con el nombre indicado en `filename`.
+
+    ??? quote "Solución"
+
+        ❌ **A)** El archivo PDF se genera y se transmite directamente desde la memoria RAM en el flujo HTTP, sin escribir ningún fichero en el servidor ni en `static/`.
+
+        ❌ **B)** En `PdfController.kt` no interviene Thymeleaf ni JavaScript; el PDF lo genera el servidor en Kotlin mediante la librería OpenPDF.
+
+        ❌ **C)** Ni `Content-Disposition` ni `MediaType.APPLICATION_PDF` aplican cifrado alguno sobre los datos transmitidos; simplemente describen el tipo de contenido y cómo debe gestionarlo el cliente.
+
+        ✅ **D)** La cabecera `Content-Type: application/pdf` identifica el formato binario del cuerpo de la respuesta, mientras que `Content-Disposition: attachment; filename=...` le indica al navegador que inicie la descarga automática del archivo asignándole ese nombre.
+
+
+    **Pregunta 24: En `PdfService.kt` (Ejemplo 5), OpenPDF escribe el contenido del informe en un `ByteArrayOutputStream` (`out`), ejecuta `document.close()` y finalmente devuelve `ByteArrayInputStream(out.toByteArray())`. ¿Por qué es fundamental este flujo en memoria y llamar a `document.close()` antes del `return`?**
+
+    A) Porque `document.close()` vacía la caché de MySQL tras leer las plantas y `ByteArrayOutputStream` guarda automáticamente el PDF en el disco duro del cliente.
+
+    B) Porque permite construir el PDF íntegramente en memoria (sin crear archivos temporales en disco) y `document.close()` cierra y vuelca toda la estructura interna del PDF sobre `out`; si se omitiera, el array de bytes quedaría incompleto o corrupto.
+
+    C) Porque `ByteArrayInputStream` se encarga de descargar el logotipo `logo.jpg` desde internet si no se encuentra en la carpeta `static/fotos/`.
+
+    D) Porque `PdfWriter.getInstance(...)` exige obligatoriamente un flujo de lectura (`InputStream`) para poder añadir tablas y párrafos.
+
+    ??? quote "Solución"
+
+        ❌ **A)** `document.close()` pertenece a la librería OpenPDF y no tiene ninguna relación con MySQL ni con el almacenamiento en el disco duro del usuario.
+
+        ✅ **B)** Escribir sobre `ByteArrayOutputStream` evita gestionar ficheros temporales en el servidor y permite devolver los bytes directamente mediante `InputStreamResource`. Además, OpenPDF no finaliza ni vuelca los metadatos, tablas y páginas pendientes hasta que se invoca `document.close()`, por lo que hacerlo antes de `out.toByteArray()` es imprescindible para obtener un PDF válido.
+
+        ❌ **C)** La imagen del logotipo se lee en local mediante `ClassPathResource("static/fotos/logo.jpg")` dentro de un bloque `try/catch`; si no existe, la celda simplemente se deja vacía.
+
+        ❌ **D)** `PdfWriter.getInstance(document, out)` recibe un flujo de **salida** (`OutputStream`), no de entrada. El `ByteArrayInputStream` se construye al final únicamente para entregar esos bytes ya generados al `InputStreamResource` de Spring.
+
+
+
 !!! warning "Reto 2: CRUD con Spring MVC, Thymeleaf y Spring JDBC sobre SQLite"
 
     Sigue las instrucciones de la profesora. 
@@ -2748,7 +2828,7 @@ Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV y con bases d
 
 En este apartado utilizaremos **Spring Data MongoDB** para realizar operaciones CRUD (`find`, `findOne`, `insert`, `updateFirst`, `remove`) y **pipelines de agregación** (`aggregate`) sobre nuestra base de datos documental. 
 
-También utilizaremos la herramienta **`MongoTemplate`** para automatizar las tareas que realizabamos manualmente cuando gastabamos el **driver oficial** de MongoDB (abrir y cerrar la conexión manualmente con `MongoClients.create()`, comprobarla con `ping`, construir filtros y etapas con `Filters` o `Document("\$lookup", ...)`, y convertir cada `Document` manualmente a variables de Kotlin teniendo cuidado con casteos como `as Number` para evitar errores entre enteros y decimales). 
+También utilizaremos la herramienta **`MongoTemplate`** para automatizar las tareas que realizabamos manualmente con el **driver oficial** de MongoDB (abrir y cerrar la conexión manualmente con `MongoClients.create()`, comprobarla con `ping`, construir filtros y etapas con `Filters` o `Document("\$lookup", ...)`, y convertir cada `Document` manualmente a variables de Kotlin teniendo cuidado con casteos como `as Number` para evitar errores entre enteros y decimales). 
 
 Con **`MongoTemplate`**, esa lógica sigue ocurriendo por debajo, pero Spring Boot gestiona la infraestructura por nosotros:
 
@@ -2982,11 +3062,15 @@ class PlantaService(private val repository: PlantaRepository) {
 
     fun actualizar(id: Int, planta: Planta): Planta? {
         // Comprobamos primero si existe la planta con ese ID
-        repository.buscarPorID(id) ?: return null
-        // Forzamos que el objeto tenga el id_planta recibido en la URL
-        val plantaActualizada = planta.copy(id_planta = id)
-        repository.actualizar(plantaActualizada)
-        return plantaActualizada
+        val existente = repository.buscarPorID(id)
+        return if (existente == null) {
+            null
+        } else {
+            // Forzamos que el objeto tenga el id_planta recibido en la URL
+            val plantaActualizada = planta.copy(id_planta = id)
+            repository.actualizar(plantaActualizada)
+            plantaActualizada
+        }
     }
 
     fun borrar(id: Int): Boolean {
@@ -3034,8 +3118,11 @@ class PlantaRestController(private val plantaService: PlantaService) {
     @GetMapping("/{id}")
     fun verPlanta(@PathVariable id: Int): ResponseEntity<Planta> {
         val planta = plantaService.buscar(id)
-            ?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(planta)
+        return if (planta == null) {
+            ResponseEntity.notFound().build()
+        } else {
+            ResponseEntity.ok(planta)
+        }
     }
 
     // 3. CREAR NUEVA PLANTA (POST /api/plantas)
@@ -3052,8 +3139,11 @@ class PlantaRestController(private val plantaService: PlantaService) {
         @RequestBody planta: Planta
     ): ResponseEntity<Planta> {
         val actualizada = plantaService.actualizar(id, planta)
-            ?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(actualizada)
+        return if (actualizada == null) {
+            ResponseEntity.notFound().build()
+        } else {
+            ResponseEntity.ok(actualizada)
+        }
     }
 
     // 5. BORRAR PLANTA (DELETE /api/plantas/{id})
@@ -3249,8 +3339,7 @@ Creamos `src/main/resources/static/index.html` con la portada de bienvenida:
                 los datos en formato JSON.
             </p>
             <div class="d-grid gap-3 col-8 mx-auto">
-                <a href="/plantas.html" class="btn btn-info btn-lg shadow-sm py-3">CRUD plantas</a>
-
+                <a href="/plantas.html" class="btn btn-info btn-lg shadow-sm py-3">CRUD Plantas</a>
             </div>
         </div>
     </div>
@@ -3611,6 +3700,7 @@ Recuerda que, además de la colección `plantas`, en nuestra base de datos `flor
 | `cantidad` | Integer |
 
 Vamos a ampliar el proyecto `plantasMongo` con:
+
 1. Dos endpoints JSON con los resúmenes y el detalle completo de cada factura (líneas cruzadas con `plantas`, subtotal, IVA y total).
 2. Un endpoint que genere y descargue la **factura en formato PDF** usando **OpenPDF**.
 3. Una pantalla estática `facturas.html` que consuma estos endpoints mediante `fetch()`.
@@ -3763,26 +3853,29 @@ class FacturaService(private val repository: FacturaRepository) {
 
     fun obtenerDetalleFactura(idFactura: Int): FacturaDetalle? {
         val lineas = repository.lineasPorFactura(idFactura)
-        if (lineas.isEmpty()) return null
+        return if (lineas.isEmpty()) {
+            null
+        } else {
+            val fecha = repository.fechaFactura(idFactura)
+            val totalFactura = lineas.sumOf { it.subtotal }
+            val totalIVA = totalFactura * 0.21
+            val totalConIVA = totalFactura + totalIVA
 
-        val fecha = repository.fechaFactura(idFactura)
-        val totalFactura = lineas.sumOf { it.subtotal }
-        val totalIVA = totalFactura * 0.21
-        val totalConIVA = totalFactura + totalIVA
-
-        return FacturaDetalle(
-            id_factura = idFactura,
-            fecha = fecha,
-            lineas = lineas,
-            totalFactura = totalFactura,
-            totalIVA = totalIVA,
-            totalConIVA = totalConIVA
-        )
+            FacturaDetalle(
+                id_factura = idFactura,
+                fecha = fecha,
+                lineas = lineas,
+                totalFactura = totalFactura,
+                totalIVA = totalIVA,
+                totalConIVA = totalConIVA
+            )
+        }
     }
 }
 ```
 
 **Servicio generador de PDF**
+
 Creamos FacturaPdfService.kt en src/main/kotlin/com/example/plantasMongo/service/ reutilizando la estructura de OpenPDF del Ejemplo 5 (si quieres que aparezca el logotipo en la cabecera del PDF, asegúrate de tener logo.jpg dentro de src/main/resources/static/fotos/).
 
 ```kotlin
@@ -3856,10 +3949,10 @@ class FacturaPdfService {
                 "Precio" to Element.ALIGN_RIGHT,
                 "Subtotal" to Element.ALIGN_RIGHT
             )
-            val colorVerdeCabecera = Color(13, 202, 240)
+            val colorCabecera = Color(13, 202, 240)
             for ((nombreColumna, alineacion) in columnas) {
                 val celda = PdfPCell(Phrase(nombreColumna, fuenteCabecera))
-                celda.backgroundColor = colorVerdeCabecera
+                celda.backgroundColor = colorCabecera
                 celda.horizontalAlignment = alineacion
                 celda.verticalAlignment = Element.ALIGN_MIDDLE
                 celda.setPadding(6f)
@@ -3957,56 +4050,61 @@ class FacturaRestController(
     @GetMapping("/{id}")
     fun verFactura(@PathVariable id: Int): ResponseEntity<FacturaDetalle> {
         val detalle = facturaService.obtenerDetalleFactura(id)
-            ?: return ResponseEntity.notFound().build()
-        return ResponseEntity.ok(detalle)
+        return if (detalle == null) {
+            ResponseEntity.notFound().build()
+        } else {
+            ResponseEntity.ok(detalle)
+        }
     }
 
     // 3. INFORME PDF DE LA FACTURA (GET /api/facturas/{id}/informe-pdf)
     @GetMapping("/{id}/informe-pdf", produces = [MediaType.APPLICATION_PDF_VALUE])
     fun descargarPdfFactura(@PathVariable id: Int): ResponseEntity<InputStreamResource> {
         val detalle = facturaService.obtenerDetalleFactura(id)
-            ?: return ResponseEntity.notFound().build()
+        return if (detalle == null) {
+            ResponseEntity.notFound().build()
+        } else {
+            val pdfStream = pdfService.generarPdfFactura(
+                detalle.id_factura,
+                detalle.fecha,
+                detalle.lineas
+            )
 
-        val pdfStream = pdfService.generarPdfFactura(
-            detalle.id_factura,
-            detalle.fecha,
-            detalle.lineas
-        )
+            val headers = HttpHeaders()
+            headers.add("Content-Disposition", "attachment; filename=factura_$id.pdf")
 
-        val headers = HttpHeaders()
-        headers.add("Content-Disposition", "attachment; filename=factura_$id.pdf")
-
-        return ResponseEntity
-            .ok()
-            .headers(headers)
-            .contentType(MediaType.APPLICATION_PDF)
-            .body(InputStreamResource(pdfStream))
+            ResponseEntity
+                .ok()
+                .headers(headers)
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(InputStreamResource(pdfStream))
+        }
     }
 }
 ```
 
 <span class="mi_sombreado">**EJ7 - PASO 4: Probar los endpoints en Swagger UI**</span>
 
-Arrancamos la aplicación y accedemos a http://localhost:8080/swagger-ui/index.html. Ahora aparecerá un segundo bloque llamado factura-rest-controller con los 3 endpoints:
+Arrancamos la aplicación, accedemos a [http://localhost:8080/swagger-ui/index.html](http://http://localhost:8080/swagger-ui/index.html) y vemos un segundo bloque llamado factura-rest-controller con los 3 endpoints:
 
 <img class="con_borde" src="img/RA6/ej7-1.jpg" alt="ej7-1">
 
 - GET `/api/facturas`: Devuelve el array JSON con los números y fechas de todas las facturas disponibles.
 - GET `/api/facturas/{id}`: Si se introduce un ID inexistente (como 999), responderá 404 Not Found. Si se introduce un ID existente (por ejemplo 2), devuelve un JSON anidado con las líneas cruzadas desde plantas y los totales calculados (200 OK):
 
-        ```json
-        {
-          "id_factura": 2,
-          "fecha": "2025-11-28",
-          "lineas": [
-            { "nombrePlanta": "Pino", "cantidad": 1, "precio": 35.0, "subtotal": 35.0 },
-            { "nombrePlanta": "Lavanda", "cantidad": 2, "precio": 9.0, "subtotal": 18.0 }
-          ],
-          "totalFactura": 53.0,
-          "totalIVA": 11.13,
-          "totalConIVA": 64.13
-        }
-        ```
+    ```json
+    {
+      "id_factura": 2,
+      "fecha": "2025-11-28",
+      "lineas": [
+        { "nombrePlanta": "Pino", "cantidad": 1, "precio": 35.0, "subtotal": 35.0 },
+        { "nombrePlanta": "Lavanda", "cantidad": 2, "precio": 9.0, "subtotal": 18.0 }
+      ],
+      "totalFactura": 53.0,
+      "totalIVA": 11.13,
+      "totalConIVA": 64.13
+    }
+    ```
 
 - GET `/api/facturas/{id}/informe-pdf`: Al pulsar Try it out > Execute con un ID válido, Swagger UI mostrará directamente un enlace Download file en el apartado Response body para descargar el archivo factura_X.pdf.
 
@@ -4225,13 +4323,13 @@ Estas son las capturas de pantalla:
 !!! success "Prueba y analiza el ejemplo"
 
     1. Asegúrate de haber importado los datos de la colección facturas en tu BD `florabotanica` (y de que los `id_planta` que referencian coincidan con documentos existentes en `plantas`).
-    2. Prueba los 3 endpoints de facturas desde Swagger UI (http://localhost:8080/swagger-ui/index.html) verificando el JSON con las líneas cruzadas mediante `$lookup` y la descarga de `factura_X.pdf`.
-    3. Abre http://localhost:8080/plantas.html, pulsa `Ver Facturas`, elige una factura en el desplegable y comprueba que se muestran las líneas, el cálculo del IVA y que el botón `Generar Informe PDF` descarga la factura lista para imprimir.
+    2. Prueba los 3 endpoints de facturas desde [http://localhost:8080/swagger-ui/index.html](http://http://localhost:8080/swagger-ui/index.html) verificando el JSON con las líneas cruzadas mediante `$lookup` y la descarga de `factura_X.pdf`.
+    3. Abre http://localhost:8080/plantas.html, pulsa `Consultar facturas`, haz clic en el botón `Detalles` de una factura en la tabla y comprueba que se muestran las líneas, el cálculo del IVA y que el botón `Generar Informe PDF` descarga la factura lista para imprimir.
 
 
 !!! example "Autoevaluación"
 
-    **Pregunta 21: En el archivo `application.properties` del Ejemplo 6 configuramos la propiedad `spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin`. ¿Cuál es la función de esta línea y por qué es necesario incluir `?authSource=admin`?**
+    **Pregunta 25: En el archivo `application.properties` del Ejemplo 6 configuramos la propiedad `spring.mongodb.uri=mongodb://admin:hola01@127.0.0.1:27017/florabotanica?authSource=admin`. ¿Cuál es la función de esta línea y por qué es necesario incluir `?authSource=admin`?**
 
     A) Crea automáticamente el contenedor Docker de MongoDB si no existe en el equipo y genera el usuario `admin` con contraseña `hola01`.
     
@@ -4253,7 +4351,7 @@ Estas son las capturas de pantalla:
 
 
 
-    **Pregunta 22: Al crear la clase `Planta.kt` con la anotación `@Document(collection = "plantas")`, decidimos incluir valores por defecto en las propiedades (por ejemplo, `var foto: String? = null` y `var precio: Double = 0.0`) y no declarar ningún atributo `_id`. ¿Qué consecuencias técnicas tiene este diseño al trabajar con `MongoTemplate`?**
+    **Pregunta 26: Al crear la clase `Planta.kt` con la anotación `@Document(collection = "plantas")`, decidimos incluir valores por defecto en las propiedades (por ejemplo, `var foto: String? = null` y `var precio: Double = 0.0`) y no declarar ningún atributo `_id`. ¿Qué consecuencias técnicas tiene este diseño al trabajar con `MongoTemplate`?**
 
     A) Provocará una excepción al leer documentos existentes, ya que MongoDB exige que toda clase anotada con `@Document` declare obligatoriamente un campo `var _id: ObjectId`.
     
@@ -4274,7 +4372,7 @@ Estas son las capturas de pantalla:
         ❌ **D)** `MongoTemplate` persiste directamente los documentos en la colección indicada por `@Document(collection = "plantas")` dentro del servidor MongoDB.
 
 
-    **Pregunta 23: En el método `actualizar(planta: Planta)` de `PlantaRepository.kt` utilizamos `Update().set(...)` junto con `mongoTemplate.updateFirst(query, update, Planta::class.java)`. ¿Qué ventaja ofrece frente a reemplazar el documento entero?**
+    **Pregunta 27: En el método `actualizar(planta: Planta)` de `PlantaRepository.kt` utilizamos `Update().set(...)` junto con `mongoTemplate.updateFirst(query, update, Planta::class.java)`. ¿Qué ventaja ofrece frente a reemplazar el documento entero?**
     
     A) Permite actualizar únicamente los campos indicados mediante el operador `$set`, conservando intactos el `_id` original y cualquier otro campo adicional que el documento pudiera tener en MongoDB.
     
@@ -4296,7 +4394,7 @@ Estas son las capturas de pantalla:
 
 
 
-    **Pregunta 24: En el método `buscarPorID(id: Int)` escribimos ``Criteria.where("id_planta").`is`(id)``. ¿Por qué debemos rodear `is` con comillas invertidas (`` `is` ``) en Kotlin y qué devuelve `findOne` si no encuentra ninguna planta?**
+    **Pregunta 28: En el método `buscarPorID(id: Int)` escribimos ``Criteria.where("id_planta").`is`(id)``. ¿Por qué debemos rodear `is` con comillas invertidas (`` `is` ``) en Kotlin y qué devuelve `findOne` si no encuentra ninguna planta?**
 
     A) Las comillas invertidas indican a MongoDB que realice una comparación insensible a mayúsculas; si no encuentra nada, devuelve un objeto `Planta` vacío.
 
@@ -4317,7 +4415,7 @@ Estas son las capturas de pantalla:
         ❌ **D)** El valor mantiene su tipo `Int` al construirse la consulta BSON; si se convirtiera a `String`, no coincidiría con el campo numérico `id_planta` almacenado en MongoDB.
 
 
-    **Pregunta 25: En `PlantaRestController.kt`, el método `crearPlanta(@RequestBody planta: Planta): ResponseEntity<Planta>` utiliza la anotación `@RequestBody` y devuelve un objeto `ResponseEntity`. ¿Cuál es la función exacta de ambos elementos en este endpoint `POST`?**
+    **Pregunta 29: En `PlantaRestController.kt`, el método `crearPlanta(@RequestBody planta: Planta): ResponseEntity<Planta>` utiliza la anotación `@RequestBody` y devuelve un objeto `ResponseEntity`. ¿Cuál es la función exacta de ambos elementos en este endpoint `POST`?**
     
     A) `@RequestBody` lee los campos enviados desde un formulario HTML tradicional de Thymeleaf y `ResponseEntity` redirige automáticamente al navegador hacia `/api/plantas` para evitar registros duplicados.
     
@@ -4336,6 +4434,84 @@ Estas son las capturas de pantalla:
         ❌ **C)** Para leer parámetros en la ruta o en la consulta de la URL se utilizan `@PathVariable` o `@RequestParam`, no `@RequestBody`. Además, `ResponseEntity` pertenece por completo a la capa web HTTP y no tiene relación con la lógica de autogeneración de `id_planta` que programamos en `PlantaRepository`.
     
         ❌ **D)** Swagger UI inspecciona las rutas y anotaciones de Spring MVC/REST para generar su interfaz, pero `@RequestBody` forma parte del núcleo de Spring Web y funciona exactamente igual con Postman, `curl` o cualquier cliente frontend. Asimismo, `ResponseEntity` no bloquea navegadores; simplemente estructura el código de estado, las cabeceras y el cuerpo de la respuesta HTTP.
+
+
+
+    **Pregunta 30: En `FacturaRepository.kt` (Ejemplo 7), el método `leerFacturas()` construye el siguiente pipeline de agregación:**
+
+    ```kotlin
+    val aggregation = Aggregation.newAggregation(
+        Aggregation.group("id_factura").first("fecha").`as`("fecha"),
+        Aggregation.project("fecha")
+            .and("_id").`as`("id_factura")
+            .andExclude("_id"),
+        Aggregation.sort(Sort.Direction.ASC, "id_factura")
+    )
+    ```
+
+    **¿Cuál es la razón técnica de incluir `.and("_id").` `` `as` `` `("id_factura").andExclude("_id")` en la etapa `project`?**
+
+    A) Porque `Aggregation.group` elimina automáticamente el campo `fecha`, y `.andExclude("_id")` sirve para invertir el orden de las facturas antes de devolverlas en Swagger UI.
+
+    B) Porque MongoDB prohíbe devolver documentos que contengan un campo `_id` numérico en las respuestas JSON de una API REST.
+
+    C) Porque `.and("_id").` `` `as` `` `("id_factura")` duplica físicamente cada documento en la colección `facturas` generando un nuevo identificador persistente en disco.
+
+    D) Porque tras agrupar por `id_factura`, MongoDB almacena esa clave de agrupación bajo el nombre `_id`; renombrarla a `id_factura` y excluir `_id` permite que `mappedResults` mapee el resultado directamente a la propiedad `id_factura` del `data class` `FacturaResumen`.
+
+    ??? quote "Solución"
+
+        ❌ **A)** La etapa `group` conserva la fecha gracias a `.first("fecha").` `` `as` `` `("fecha")`, y el orden ascendente lo define exclusivamente `Aggregation.sort(Sort.Direction.ASC, "id_factura")`, no `.andExclude("_id")`.
+
+        ❌ **B)** No existe ninguna prohibición de ese tipo; JSON y REST admiten cualquier nombre de clave válido. La necesidad del renombrado responde exclusivamente al mapeo con nuestra clase Kotlin.
+
+        ❌ **C)** Los pipelines de agregación son operaciones de lectura y transformación en memoria; en ningún caso modifican ni duplican documentos almacenados en la colección `facturas`.
+
+        ✅ **D)** En toda etapa `$group` de MongoDB, el campo por el que se agrupa pasa a llamarse `_id`. Al proyectar `_id` con el alias `id_factura` y excluir `_id`, los documentos resultantes tienen exactamente los campos `id_factura` y `fecha` que espera el constructor de `FacturaResumen` al invocar `.aggregate(aggregation, "facturas", FacturaResumen::class.java)`.
+
+
+    **Pregunta 31: En `FacturaRestController.kt` (Ejemplo 7), el endpoint de descarga de PDF está declarado como `@GetMapping("/{id}/informe-pdf", produces = [MediaType.APPLICATION_PDF_VALUE])` y comprueba si `detalle == null` antes de llamar a `pdfService.generarPdfFactura(...)`. ¿Qué se consigue con ambas medidas?**
+
+    A) Garantizar que OpenPDF compile en Kotlin, ya que la librería exige que todos los controladores REST especifiquen el atributo `produces` en sus rutas `GET`.
+
+    B) Evitar generar y descargar un PDF vacío si el cliente pide un ID inexistente (respondiendo con `404 Not Found`), e indicar explícitamente a Spring y a Swagger UI que este endpoint devuelve un flujo binario `application/pdf` en lugar de JSON.
+
+    C) Hacer que Spring Boot convierta automáticamente el objeto JSON `FacturaDetalle` en un archivo PDF sin necesidad de ejecutar el código de `FacturaPdfService`.
+
+    D) Impedir que el endpoint `GET /api/facturas/{id}` devuelva JSON y forzar a que toda la clase `FacturaRestController` genere únicamente documentos PDF.
+
+    ??? quote "Solución"
+
+        ❌ **A)** El compilador de Kotlin no depende de `produces` ni de OpenPDF. De hecho, en el Ejemplo 5 (`PdfController.kt`) funcionaba sin declarar `produces` en `@GetMapping`.
+
+        ✅ **B)** Si se solicita `/api/facturas/999`, comprobar `detalle == null` permite devolver un código HTTP estándar `404 Not Found` en lugar de entregar al usuario una factura en blanco. Además, `produces = [MediaType.APPLICATION_PDF_VALUE]` documenta el tipo de respuesta en OpenAPI/Swagger UI (habilitando el enlace *Download file* al ejecutar la prueba) y asegura la negociación de contenido HTTP.
+
+        ❌ **C)** Spring Boot no convierte objetos JSON a PDF por sí solo; es nuestro servicio `FacturaPdfService` con OpenPDF quien construye la tabla, las fuentes, el logotipo y los totales del documento.
+
+        ❌ **D)** El parámetro `produces` en `@GetMapping("/{id}/informe-pdf")` afecta únicamente a ese método concreto; `GET /api/facturas` y `GET /api/facturas/{id}` siguen devolviendo JSON con total normalidad.
+
+
+    **Pregunta 32: En la página estática `static/facturas.html` (Ejemplo 7), ¿qué peticiones HTTP realiza el navegador al abrirla y pulsar *Detalles* en la Factura #1, y por qué no se recarga toda la página?**
+
+    A) Al cargarse la página ejecuta `GET /api/facturas` para rellenar la tabla con los resúmenes JSON, y al pulsar *Detalles* lanza de forma asíncrona `GET /api/facturas/1` con `fetch()`, recibiendo `FacturaDetalle` en JSON para actualizar dinámicamente solo el bloque de líneas y totales mediante JavaScript.
+
+    B) Al abrir `facturas.html` se descargan todas las facturas con sus PDFs incrustados en un único archivo, de modo que pulsar *Detalles* no realiza ninguna petición adicional al servidor.
+
+    C) Al pulsar *Detalles*, Thymeleaf recompila y reenvía la plantilla `facturas.html` completa desde el servidor sustituyendo la página anterior.
+
+    D) Al pulsar *Detalles* se envía una petición `POST /api/facturas/1` con las líneas en el cuerpo JSON para que MongoDB calcule el IVA y lo guarde de forma permanente en la colección.
+
+    ??? quote "Solución"
+
+        ✅ **A)** `facturas.html` actúa como un cliente desacoplado: en el evento `DOMContentLoaded` llama a `fetch("/api/facturas")` para construir la tabla superior, y al hacer clic en *Detalles* ejecuta `fetch("/api/facturas/1")`, inyectando las líneas, el subtotal, el IVA y el enlace al PDF en el DOM sin recargar el documento HTML completo.
+
+        ❌ **B)** El endpoint `GET /api/facturas` únicamente devuelve `List<FacturaResumen>` (`id_factura` y `fecha`). Tanto el detalle JSON como el PDF se solicitan bajo demanda al pulsar sus respectivos botones.
+
+        ❌ **C)** En el apartado 5 no se utiliza Thymeleaf; `facturas.html` es un archivo estático alojado en `src/main/resources/static/` que actualiza la interfaz desde el navegador usando JavaScript.
+
+        ❌ **D)** La consulta de una factura es una operación de lectura (`GET`, no `POST`) y ni los totales ni el IVA se persisten en MongoDB: se calculan al vuelo en `FacturaService.obtenerDetalleFactura(...)`.
+
+
 
 
 !!! warning "Reto 3: API REST CRUD con Spring Boot y Spring Data MongoDB"
