@@ -3248,9 +3248,7 @@ Creamos `src/main/resources/static/index.html` con la portada de bienvenida:
                 los datos en formato JSON.
             </p>
             <div class="d-grid gap-3 col-8 mx-auto">
-                <a href="/plantas.html" class="btn btn-info btn-lg shadow-sm py-3">
-                    Entrar al catálogo MongoDB
-                </a>
+                <a href="/plantas.html" class="btn btn-info btn-lg shadow-sm py-3">CRUD plantas</a>
 
             </div>
         </div>
@@ -3279,9 +3277,9 @@ Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET `/api
 <body class="bg-light">
 
 <div class="container mt-5">
+
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h1 class="text-info fw-bold">Catálogo de plantas MongoDB</h1>
-        <a href="/formPlanta.html" class="btn btn-info">Agregar nueva planta</a>
     </div>
 
     <div id="contenedorTabla" class="table-responsive d-none">
@@ -3304,6 +3302,7 @@ Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET `/api
 
     <div class="text-start mt-4">
         <a href="/" class="btn btn-outline-secondary">Volver al inicio</a>
+        <a href="/formPlanta.html" class="btn btn-info">Agregar nueva planta</a>
     </div>
 </div>
 
@@ -3335,9 +3334,9 @@ Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET `/api
                     <td class="col-comun"></td>
                     <td class="col-cientifico"></td>
                     <td class="text-center">
-                        <a href="/detallePlanta.html?id=${p.id_planta}" class="btn btn-info btn-sm">Detalles</a>
-                        <a href="/formPlanta.html?id=${p.id_planta}" class="btn btn-warning btn-sm">Editar</a>
-                        <button class="btn btn-danger btn-sm btn-borrar">Borrar</button>
+                        <a href="/detallePlanta.html?id=${p.id_planta}" class="btn btn-outline-secondary btn-sm">Detalles</a>
+                        <a href="/formPlanta.html?id=${p.id_planta}" class="btn btn-outline-secondary btn-sm">Editar</a>
+                        <button class="btn btn-outline-secondary btn-sm btn-borrar">Borrar</button>
                     </td>
                 `;
                 tr.querySelector(".col-id").textContent = p.id_planta;
@@ -3811,7 +3810,7 @@ class FacturaPdfService {
             document.open()
 
             // 1. FUENTES Y COLORES
-            val fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18f, Color(27, 94, 32))
+            val fuenteTitulo = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 18f, Color(13, 202, 240))
             val fuenteSubtitulo = FontFactory.getFont(FontFactory.HELVETICA, 11f, Color.DARK_GRAY)
             val fuenteCabecera = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 10f, Color.WHITE)
             val fuenteCelda = FontFactory.getFont(FontFactory.HELVETICA, 9f, Color.BLACK)
@@ -3856,7 +3855,7 @@ class FacturaPdfService {
                 "Precio" to Element.ALIGN_RIGHT,
                 "Subtotal" to Element.ALIGN_RIGHT
             )
-            val colorVerdeCabecera = Color(46, 125, 50)
+            val colorVerdeCabecera = Color(13, 202, 240)
             for ((nombreColumna, alineacion) in columnas) {
                 val celda = PdfPCell(Phrase(nombreColumna, fuenteCabecera))
                 celda.backgroundColor = colorVerdeCabecera
@@ -3904,7 +3903,7 @@ class FacturaPdfService {
 
             val pFinal = Paragraph(
                 "TOTAL CON IVA: ${String.format("%.2f €", totalConIva)}",
-                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f, Color(27, 94, 32))
+                FontFactory.getFont(FontFactory.HELVETICA_BOLD, 12f, Color(13, 202, 240))
             )
             pFinal.alignment = Element.ALIGN_RIGHT
             document.add(pFinal)
@@ -4013,7 +4012,7 @@ Arrancamos la aplicación y accedemos a http://localhost:8080/swagger-ui/index.h
 <span class="mi_sombreado">**EJ7 - PASO 5: Añadir la vista estática**</span>
 
 
-Por último, ampliamos nuestra interfaz web estática creando el archivo `facturas.html` dentro de `src/main/resources/static/`. Esta página rellena el desplegable mediante `fetch("/api/facturas")`, consulta la factura seleccionada con `fetch("/api/facturas/" + id)` y enlaza el botón de descarga al endpoint del PDF:
+Por último, ampliamos nuestra interfaz web estática creando el archivo `facturas.html` dentro de `src/main/resources/static/`. Esta página rellena una tabla con todas las facturas mediante `fetch("/api/facturas")`, consulta la factura seleccionada con `fetch("/api/facturas/" + id)` y enlaza el botón de descarga al endpoint del PDF:
 
 
 ```html
@@ -4029,149 +4028,174 @@ Por último, ampliamos nuestra interfaz web estática creando el archivo `factur
 <div class="container mt-5">
     <!-- Encabezado -->
     <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="text-success fw-bold">Facturas</h1>
-        <a href="/plantas.html" class="btn btn-outline-secondary">Volver al Catálogo</a>
+        <h1 class="text-info fw-bold">Facturas</h1>
     </div>
 
-    <!-- Tarjeta con el selector de Factura -->
-    <div class="card shadow-sm border-0 mb-4">
-        <div class="card-body p-4">
-            <form id="formFactura" class="row g-3 align-items-end">
-                <div class="col-md-8">
-                    <label for="facturaSelect" class="form-label fw-bold">Selecciona una Factura:</label>
-                    <select id="facturaSelect" class="form-select" required>
-                        <option value="" disabled selected>-- Elige una factura --</option>
-                    </select>
-                </div>
-                <div class="col-md-4">
-                    <button type="submit" class="btn btn-success w-100">Consultar Factura</button>
-                </div>
-            </form>
-        </div>
+    <!-- Tabla con todas las facturas -->
+    <div id="contenedorFacturas" class="table-responsive mb-5 d-none">
+        <table class="table table-striped table-hover align-middle shadow-sm bg-white rounded">
+            <thead class="table-info">
+            <tr>
+                <th>Nº Factura</th>
+                <th>Fecha</th>
+                <th class="text-center">Acciones</th>
+            </tr>
+            </thead>
+            <tbody id="cuerpoFacturas"></tbody>
+        </table>
     </div>
 
-    <!-- Tabla con el resultado de la agregación -->
+    <!-- Aviso si no hay facturas -->
+    <div id="sinFacturas" class="alert alert-warning text-center shadow-sm mb-5 d-none">
+        No se han encontrado facturas registradas en el sistema.
+    </div>
+
+    <!-- Detalle de la factura seleccionada -->
     <div id="resultadoFactura" class="d-none">
+        <h4 id="tituloDetalle" class="text-info fw-bold mb-3"></h4>
+
         <div class="table-responsive">
             <table class="table table-striped table-hover shadow-sm bg-white rounded align-middle">
-                <thead class="table-success">
-                    <tr>
-                        <th>Planta</th>
-                        <th class="text-end">Cantidad</th>
-                        <th class="text-end">Precio</th>
-                        <th class="text-end">Subtotal</th>
-                    </tr>
+                <thead class="table-info">
+                <tr>
+                    <th>Planta</th>
+                    <th class="text-end">Cantidad</th>
+                    <th class="text-end">Precio</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
                 </thead>
                 <tbody id="cuerpoLineas"></tbody>
                 <tfoot class="table-light">
-                    <tr>
-                        <td colspan="3" class="text-end fw-bold">TOTAL:</td>
-                        <td id="totalFactura" class="text-end fw-bold">0.00 €</td>
-                    </tr>
-                    <tr>
-                        <td colspan="3" class="text-end fw-bold">IVA (21%):</td>
-                        <td id="totalIVA" class="text-end">0.00 €</td>
-                    </tr>
-                    <tr class="table-success">
-                        <td colspan="3" class="text-end fw-bold">TOTAL CON IVA:</td>
-                        <td id="totalConIVA" class="text-end fw-bold">0.00 €</td>
-                    </tr>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">TOTAL:</td>
+                    <td id="totalFactura" class="text-end fw-bold">0.00 €</td>
+                </tr>
+                <tr>
+                    <td colspan="3" class="text-end fw-bold">IVA (21%):</td>
+                    <td id="totalIVA" class="text-end">0.00 €</td>
+                </tr>
+                <tr class="table-info">
+                    <td colspan="3" class="text-end fw-bold">TOTAL CON IVA:</td>
+                    <td id="totalConIVA" class="text-end fw-bold">0.00 €</td>
+                </tr>
                 </tfoot>
             </table>
         </div>
 
         <!-- Botón para descargar el PDF desde el endpoint REST -->
         <div class="d-flex justify-content-end mb-4">
-            <a id="btnPdf" href="#" class="btn btn-danger shadow-sm">
+            <a id="btnPdf" href="#" class="btn btn-info shadow-sm">
                 Generar Informe PDF
             </a>
         </div>
     </div>
 
-    <!-- Mensaje si no hay líneas -->
+    <!-- Mensaje si la factura no tiene líneas -->
     <div id="sinLineas" class="alert alert-warning text-center shadow-sm d-none">
         No se encontraron líneas para esta factura en la base de datos.
+    </div>
+
+    <div class="text-start mt-4">
+        <a href="/" class="btn btn-outline-secondary">Volver al inicio</a>
     </div>
 </div>
 
 <script>
-    // 1. Al cargar la página, rellenamos el <select> con GET /api/facturas
-    document.addEventListener("DOMContentLoaded", async () => {
+    // 1. Al cargar la página, pedimos el listado de facturas a GET /api/facturas
+    document.addEventListener("DOMContentLoaded", cargarFacturas);
+
+    async function cargarFacturas() {
         const respuesta = await fetch("/api/facturas");
         const facturas = await respuesta.json();
 
-        const select = document.getElementById("facturaSelect");
-        facturas.forEach(f => {
-            const option = document.createElement("option");
-            option.value = f.id_factura;
-            option.textContent = `Factura #${f.id_factura} (${f.fecha})`;
-            select.appendChild(option);
-        });
-    });
+        const cuerpo = document.getElementById("cuerpoFacturas");
+        const contenedor = document.getElementById("contenedorFacturas");
+        const sinFacturas = document.getElementById("sinFacturas");
 
-    // 2. Al pulsar "Consultar Factura", pedimos el detalle JSON a GET /api/facturas/{id}
-    document.getElementById("formFactura").addEventListener("submit", async (e) => {
-        e.preventDefault();
+        cuerpo.innerHTML = "";
 
-        const idFactura = document.getElementById("facturaSelect").value;
+        if (facturas.length === 0) {
+            contenedor.classList.add("d-none");
+            sinFacturas.classList.remove("d-none");
+        } else {
+            sinFacturas.classList.add("d-none");
+            contenedor.classList.remove("d-none");
 
-        if (idFactura) {
-            const resultadoDiv = document.getElementById("resultadoFactura");
-            const sinLineasDiv = document.getElementById("sinLineas");
-
-            const respuesta = await fetch(`/api/facturas/${idFactura}`);
-
-            if (!respuesta.ok) {
-                resultadoDiv.classList.add("d-none");
-                sinLineasDiv.classList.remove("d-none");
-            } else {
-                const factura = await respuesta.json();
-                sinLineasDiv.classList.add("d-none");
-
-                const cuerpo = document.getElementById("cuerpoLineas");
-                cuerpo.innerHTML = "";
-
-                factura.lineas.forEach(l => {
-                    const tr = document.createElement("tr");
-                    tr.innerHTML = `
-                        <td class="col-planta"></td>
-                        <td class="text-end col-cantidad"></td>
-                        <td class="text-end col-precio"></td>
-                        <td class="text-end fw-bold col-subtotal"></td>
-                    `;
-                    tr.querySelector(".col-planta").textContent = l.nombrePlanta;
-                    tr.querySelector(".col-cantidad").textContent = l.cantidad;
-                    tr.querySelector(".col-precio").textContent = `${Number(l.precio).toFixed(2)} €`;
-                    tr.querySelector(".col-subtotal").textContent = `${Number(l.subtotal).toFixed(2)} €`;
-                    cuerpo.appendChild(tr);
-                });
-
-                document.getElementById("totalFactura").textContent = `${Number(factura.totalFactura).toFixed(2)} €`;
-                document.getElementById("totalIVA").textContent = `${Number(factura.totalIVA).toFixed(2)} €`;
-                document.getElementById("totalConIVA").textContent = `${Number(factura.totalConIVA).toFixed(2)} €`;
-                document.getElementById("btnPdf").href = `/api/facturas/${factura.id_factura}/informe-pdf`;
-
-                resultadoDiv.classList.remove("d-none");
-            }
+            facturas.forEach(f => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="col-id fw-semibold"></td>
+                    <td class="col-fecha"></td>
+                    <td class="text-center">
+                        <button type="button" class="btn btn-outline-secondary btn-sm btn-detalles">Detalles</button>
+                    </td>
+                `;
+                tr.querySelector(".col-id").textContent = `Factura #${f.id_factura}`;
+                tr.querySelector(".col-fecha").textContent = f.fecha;
+                tr.querySelector(".btn-detalles").onclick = () => consultarFactura(f.id_factura);
+                cuerpo.appendChild(tr);
+            });
         }
-    });
+    }
+
+    // 2. Al pulsar "Detalles", pedimos el detalle JSON a GET /api/facturas/{id}
+    async function consultarFactura(idFactura) {
+        const resultadoDiv = document.getElementById("resultadoFactura");
+        const sinLineasDiv = document.getElementById("sinLineas");
+
+        const respuesta = await fetch(`/api/facturas/${idFactura}`);
+
+        if (!respuesta.ok) {
+            resultadoDiv.classList.add("d-none");
+            sinLineasDiv.classList.remove("d-none");
+        } else {
+            const factura = await respuesta.json();
+            sinLineasDiv.classList.add("d-none");
+
+            document.getElementById("tituloDetalle").textContent =
+                    `Detalle de la Factura #${factura.id_factura} (${factura.fecha})`;
+
+            const cuerpo = document.getElementById("cuerpoLineas");
+            cuerpo.innerHTML = "";
+
+            factura.lineas.forEach(l => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="col-planta"></td>
+                    <td class="text-end col-cantidad"></td>
+                    <td class="text-end col-precio"></td>
+                    <td class="text-end fw-bold col-subtotal"></td>
+                `;
+                tr.querySelector(".col-planta").textContent = l.nombrePlanta;
+                tr.querySelector(".col-cantidad").textContent = l.cantidad;
+                tr.querySelector(".col-precio").textContent = `${Number(l.precio).toFixed(2)} €`;
+                tr.querySelector(".col-subtotal").textContent = `${Number(l.subtotal).toFixed(2)} €`;
+                cuerpo.appendChild(tr);
+            });
+
+            document.getElementById("totalFactura").textContent = `${Number(factura.totalFactura).toFixed(2)} €`;
+            document.getElementById("totalIVA").textContent = `${Number(factura.totalIVA).toFixed(2)} €`;
+            document.getElementById("totalConIVA").textContent = `${Number(factura.totalConIVA).toFixed(2)} €`;
+            document.getElementById("btnPdf").href = `/api/facturas/${factura.id_factura}/informe-pdf`;
+
+            resultadoDiv.classList.remove("d-none");
+            resultadoDiv.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+    }
 </script>
 
 </body>
 </html>
 ```
 
-<span class="mi_sombreado">**EJ7 - PASO 6: Añadir el botón para acceder al informe**</span>
+<span class="mi_sombreado">**EJ7 - PASO 6: Añadir el botón para acceder a las facturas**</span>
 
-Por último, en `src/main/resources/static/plantas.html`, añadimos el botón `Ver Facturas` en la cabecera junto al de `Agregar nueva planta`:
+Por último, en `src/main/resources/static/index.html`, añadimos el botón `Consultar Facturas` debajo del botón `CRUD Plantas`:
 
 ```html
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="text-success fw-bold">Catálogo de plantas MongoDB</h1>
-    <div>
-        <a href="/facturas.html" class="btn btn-outline-success me-2">Ver Facturas</a>
-        <a href="/formPlanta.html" class="btn btn-success">Agregar nueva planta</a>
-    </div>
+            <div class="d-grid gap-3 col-8 mx-auto">
+    <a href="/plantas.html" class="btn btn-info btn-lg shadow-sm py-3">CRUD Plantas</a>
+    <a href="/facturas.html" class="btn btn-info btn-lg shadow-sm py-3">Consultar facturas</a>
 </div>
 ```
 
