@@ -2751,7 +2751,7 @@ También utilizaremos la herramienta **`MongoTemplate`** para automatizar las ta
 
 Con **`MongoTemplate`**, esa lógica sigue ocurriendo por debajo, pero Spring Boot gestiona la infraestructura por nosotros:
 
-| Tarea | Driver nativo (RA5) | Spring Data (`MongoTemplate`) |
+| Tarea | Driver nativo | Spring Data (`MongoTemplate`) |
 | :--- | :--- | :--- |
 | **Conexión** | `conectarBD()` / `MongoClients.create()` y `desconectarBD()` | *Pool* de conexiones gestionado desde `spring.mongodb.uri` |
 | **Filtros y cambios** | `Filters.eq(...)`, `Document("\$set", ...)` | ``Criteria.where(...).`is`(...)``, `Update().set(...)` |
