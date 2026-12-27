@@ -3989,6 +3989,8 @@ class FacturaRestController(
 
 Arrancamos la aplicación y accedemos a http://localhost:8080/swagger-ui/index.html. Ahora aparecerá un segundo bloque llamado factura-rest-controller con los 3 endpoints:
 
+<img class="con_borde" src="img/RA6/ej7-1.jpg" alt="ej7-1">
+
 - GET `/api/facturas`: Devuelve el array JSON con los números y fechas de todas las facturas disponibles.
 - GET `/api/facturas/{id}`: Si se introduce un ID inexistente (como 999), responderá 404 Not Found. Si se introduce un ID existente (por ejemplo 2), devuelve un JSON anidado con las líneas cruzadas desde plantas y los totales calculados (200 OK):
 
@@ -4199,6 +4201,24 @@ Por último, en `src/main/resources/static/index.html`, añadimos el botón `Con
     <a href="/facturas.html" class="btn btn-info btn-lg shadow-sm py-3">Consultar facturas</a>
 </div>
 ```
+
+Estas son las capturas de pantalla: 
+
+- Botón en la pantalla de inicio:
+
+<img class="con_borde" src="img/RA6/ej7-5.jpg" alt="ej7-5">
+
+- Pantalla de facturas:
+
+<img class="con_borde" src="img/RA6/ej7-2.jpg" alt="ej7-2">
+
+- Detalle de una factura:
+
+<img class="con_borde" src="img/RA6/ej7-3.jpg" alt="ej7-3">
+
+- Informe en PDF con los datos de la factura seleccionada:
+
+<img class="con_borde" src="img/RA6/ej7-4.jpg" alt="ej7-4">
 
 
 
