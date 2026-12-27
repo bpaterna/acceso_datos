@@ -1513,10 +1513,46 @@ Toda nuestra interfaz de usuario y nuestras rutas de red seguirán funcionando e
 
 Hasta ahora hemos trabajado con datos en memoria y con ficheros CSV. En las aplicaciones reales, la información suele almacenarse en **Sistemas de Gestión de Bases de Datos Relacionales (SGBD)** como **MySQL**.
 
-En este apartado utilizaremos **Spring JDBC** con la herramienta **`JdbcClient`** para realizar consultas **SQL** (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) sobre nuestra base de datos.
+En este apartado seguiremos trabajando con la **arquitectura en capas** que ya aprendimos: el Controlador y las Vistas siguen funcionando exactamente igual, solo cambia cómo el repositorio gestiona los datos.
 
-Seguiremos trabajando con la **arquitectura en capas** que ya aprendimos: el Controlador y las Vistas siguen funcionando exactamente igual, solo cambia cómo el repositorio gestiona los datos.
+Utilizaremos **Spring JDBC** para realizar consultas **SQL** (`SELECT`, `INSERT`, `UPDATE`, `DELETE`) sobre nuestra base de datos junto con la herramienta **`JdbcClient`** para automatiazar las tareas que con **JDBC clásico** realizabamos manualmente (abrir la conexión con `DriverManager.getConnection(...)`, preparar la consulta con `?` posicionales (`PreparedStatement`), recorrer el `ResultSet` extrayendo cada columna una a una por tipo y nombre, y cerrar los recursos al terminar)
 
+Con **`JdbcClient` (Spring JDBC)** la lógica por debajo sigue siendo exactamente la misma (SQL real sobre MySQL), pero Spring Boot automatiza la parte repetitiva:
+
+| Tarea | JDBC clásico (manual) | Spring JDBC (`JdbcClient`) |
+| :--- | :--- | :--- |
+| **Conexión** | `DriverManager.getConnection(...)` y `close()` en cada método | *Pool* de conexiones gestionado desde `application.properties` |
+| **Parámetros** | Signos `?` por posición (`ps.setInt(1, id)`) | Parámetros nombrados (`.param("id", id)`) |
+| **Mapeo a objeto** | Leer el `ResultSet` campo por campo (`rs.getString(...)`) | Automático con `.query(Planta::class.java)` |
+
+Por ejemplo, una búsqueda por ID pasa de necesitar un bloque largo de conexión, `PreparedStatement` y `ResultSet` manual a estas pocas líneas:
+
+```kotlin
+// Con JDBC clásico (resumen de la lógica manual)
+DriverManager.getConnection(url, user, pass).use { conn ->
+    val ps = conn.prepareStatement("SELECT * FROM plantas WHERE id_planta = ?")
+    ps.setInt(1, id)
+    val rs = ps.executeQuery()
+    if (rs.next()) {
+        Planta(
+            rs.getInt("id_planta"),
+            rs.getString("nombre_comun"),
+            rs.getString("nombre_cientifico"),
+            rs.getInt("stock"),
+            rs.getDouble("precio"),
+            rs.getString("foto")
+        )
+    } else null
+}
+
+// Con Spring JDBC (JdbcClient)
+val sql = "SELECT id_planta, nombre_comun, nombre_cientifico, stock, precio, foto FROM plantas WHERE id_planta = :id"
+jdbcClient.sql(sql)
+    .param("id", id)
+    .query(Planta::class.java)
+    .optional()
+    .orElse(null)
+```
 
 <span class="mis_ejemplos">Ejemplo 3: Aplicación utilizando Spring MVC, Thymeleaf y Spring JDBC</span>
 
@@ -1577,9 +1613,7 @@ data class Planta(
 
 <span class="mi_h3">Repositorio</span>
 
-Nuestro repositorio ha de interactuar directamente con MySQL. Para ello utilizamos **`JdbcClient`**, que mapea automáticamente las columnas devueltas por SQL con los atributos del `data class`.
-
-Creamos el archivo `PlantaRepository.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasSQL/repository/` con el código siguiente:
+Nuestro repositorio ha de interactuar directamente con MySQL. Creamos el archivo `PlantaRepository.kt` dentro de la carpeta `src/main/kotlin/com/example/plantasSQL/repository/` con el código siguiente:
 
 
 ```kotlin
@@ -2711,8 +2745,42 @@ Estas son las capturas de pantalla:
 
 Hasta ahora hemos trabajado con datos en memoria, con ficheros CSV y con bases de datos relacionales como MySQL o SQLite mediante **Spring JDBC**. Sin embargo, muchas aplicaciones actuales almacenan la información en **bases de datos documentales NoSQL** como **MongoDB**.
 
-En este apartado utilizaremos **Spring Data MongoDB** junto con la herramienta **`MongoTemplate`** para realizar operaciones CRUD (`find`, `findOne`, `insert`, `updateFirst`, `remove`) y **pipelines de agregación** (`aggregate`) sobre nuestra base de datos documental, sin tener que abrir y cerrar manualmente la conexión con `MongoClients.create()` en cada método.
+En este apartado utilizaremos **Spring Data MongoDB** para realizar operaciones CRUD (`find`, `findOne`, `insert`, `updateFirst`, `remove`) y **pipelines de agregación** (`aggregate`) sobre nuestra base de datos documental. 
 
+También utilizaremos la herramienta **`MongoTemplate`** para automatizar las tareas que realizabamos manualmente cuando gastabamos el **driver oficial** de MongoDB (abrir y cerrar la conexión manualmente con `MongoClients.create()`, comprobarla con `ping`, construir filtros y etapas con `Filters` o `Document("\$lookup", ...)`, y convertir cada `Document` manualmente a variables de Kotlin teniendo cuidado con casteos como `as Number` para evitar errores entre enteros y decimales). 
+
+Con **`MongoTemplate`**, esa lógica sigue ocurriendo por debajo, pero Spring Boot gestiona la infraestructura por nosotros:
+
+| Tarea | Driver nativo (RA5) | Spring Data (`MongoTemplate`) |
+| :--- | :--- | :--- |
+| **Conexión** | `conectarBD()` / `MongoClients.create()` y `desconectarBD()` | *Pool* de conexiones gestionado desde `spring.mongodb.uri` |
+| **Filtros y cambios** | `Filters.eq(...)`, `Document("\$set", ...)` | ``Criteria.where(...).`is`(...)``, `Update().set(...)` |
+| **Mapeo a objeto** | Extraer campos a mano (`doc.getString(...)`, `as Number`) | Automático con `Planta::class.java` y `@Document` |
+| **Agregaciones** | `Document("\$lookup", ...)`, escapando `\$`, y cursores | `Aggregation.newAggregation(...)` tipado (Ejemplo 7) |
+
+Así es como cambia una misma búsqueda por ID:
+
+```kotlin
+// Con driver nativo manual
+if (conectarBD()) {
+    val doc = coleccionPlantas.find(Filters.eq("id_planta", id)).first()
+    val planta = if (doc != null) {
+        Planta(
+            doc.getInteger("id_planta"),
+            doc.getString("nombre_comun"),
+            doc.getString("nombre_cientifico"),
+            doc.getInteger("stock"),
+            (doc["precio"] as Number).toDouble(),
+            doc.getString("foto")
+        )
+    } else null
+    desconectarBD()
+}
+
+// Spring Data MongoDB con MongoTemplate
+val query = Query(Criteria.where("id_planta").`is`(id))
+val planta = mongoTemplate.findOne(query, Planta::class.java)
+```
 
 <span class="mi_h3">De vistas HTML a una API REST (JSON)</span>
 
@@ -3256,42 +3324,41 @@ Creamos `src/main/resources/static/plantas.html`. Al cargarse, llama a GET `/api
         if (plantas.length === 0) {
             contenedorTabla.classList.add("d-none");
             sinPlantas.classList.remove("d-none");
-            return;
+        } else {
+            sinPlantas.classList.add("d-none");
+            contenedorTabla.classList.remove("d-none");
+
+            plantas.forEach(p => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td class="col-id"></td>
+                    <td class="col-comun"></td>
+                    <td class="col-cientifico"></td>
+                    <td class="text-center">
+                        <a href="/detallePlanta.html?id=${p.id_planta}" class="btn btn-info btn-sm">Detalles</a>
+                        <a href="/formPlanta.html?id=${p.id_planta}" class="btn btn-warning btn-sm">Editar</a>
+                        <button class="btn btn-danger btn-sm btn-borrar">Borrar</button>
+                    </td>
+                `;
+                tr.querySelector(".col-id").textContent = p.id_planta;
+                tr.querySelector(".col-comun").textContent = p.nombre_comun;
+                tr.querySelector(".col-cientifico").textContent = p.nombre_cientifico;
+                tr.querySelector(".btn-borrar").onclick = () => borrarPlanta(p.id_planta, p.nombre_comun);
+
+                cuerpo.appendChild(tr);
+            });
         }
-
-        sinPlantas.classList.add("d-none");
-        contenedorTabla.classList.remove("d-none");
-
-        plantas.forEach(p => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td class="col-id"></td>
-                <td class="col-comun"></td>
-                <td class="col-cientifico"></td>
-                <td class="text-center">
-                    <a href="/detallePlanta.html?id=${p.id_planta}" class="btn btn-outline-secondary btn-sm">Detalles</a>
-                    <a href="/formPlanta.html?id=${p.id_planta}" class="btn btn-outline-secondary btn-sm">Editar</a>
-                    <button class="btn btn-outline-secondary btn-sm btn-borrar">Borrar</button>
-                </td>
-            `;
-            tr.querySelector(".col-id").textContent = p.id_planta;
-            tr.querySelector(".col-comun").textContent = p.nombre_comun;
-            tr.querySelector(".col-cientifico").textContent = p.nombre_cientifico;
-            tr.querySelector(".btn-borrar").onclick = () => borrarPlanta(p.id_planta, p.nombre_comun);
-
-            cuerpo.appendChild(tr);
-        });
     }
 
     // 2. Petición DELETE al pulsar "Borrar"
     async function borrarPlanta(id, nombre) {
-        if (!confirm(`¿Estás seguro de borrar "${nombre}"?`)) return;
-
-        const respuesta = await fetch(`/api/plantas/${id}`, { method: "DELETE" });
-        if (respuesta.ok) {
-            cargarPlantas(); // Recargamos la tabla sin recargar la página entera
-        } else {
-            alert(`No se pudo borrar la planta (HTTP ${respuesta.status})`);
+        if (confirm(`¿Estás seguro de borrar "${nombre}"?`)) {
+            const respuesta = await fetch(`/api/plantas/${id}`, { method: "DELETE" });
+            if (respuesta.ok) {
+                cargarPlantas(); // Recargamos la tabla sin recargar la página entera
+            } else {
+                alert(`No se pudo borrar la planta (HTTP ${respuesta.status})`);
+            }
         }
     }
 </script>
@@ -3353,29 +3420,27 @@ Creamos `src/main/resources/static/detallePlanta.html`. Lee el parámetro `?id=.
         const id = new URLSearchParams(window.location.search).get("id");
         if (!id) {
             document.getElementById("cajaError").classList.remove("d-none");
-            return;
+        } else {
+            const respuesta = await fetch(`/api/plantas/${id}`);
+            if (!respuesta.ok) {
+                document.getElementById("cajaError").classList.remove("d-none");
+            } else {
+                const planta = await respuesta.json();
+                document.getElementById("nombreComun").textContent = planta.nombre_comun;
+                document.getElementById("nombreCientifico").textContent = planta.nombre_cientifico;
+                document.getElementById("stock").textContent = planta.stock;
+                document.getElementById("precio").textContent = Number(planta.precio).toFixed(2);
+                document.getElementById("btnEditar").href = `/formPlanta.html?id=${planta.id_planta}`;
+
+                if (planta.foto) {
+                    const img = document.getElementById("fotoPlanta");
+                    img.src = `/fotos/${planta.foto}`;
+                    img.classList.remove("d-none");
+                }
+
+                document.getElementById("tarjetaPlanta").classList.remove("d-none");
+            }
         }
-
-        const respuesta = await fetch(`/api/plantas/${id}`);
-        if (!respuesta.ok) {
-            document.getElementById("cajaError").classList.remove("d-none");
-            return;
-        }
-
-        const planta = await respuesta.json();
-        document.getElementById("nombreComun").textContent = planta.nombre_comun;
-        document.getElementById("nombreCientifico").textContent = planta.nombre_cientifico;
-        document.getElementById("stock").textContent = planta.stock;
-        document.getElementById("precio").textContent = Number(planta.precio).toFixed(2);
-        document.getElementById("btnEditar").href = `/formPlanta.html?id=${planta.id_planta}`;
-
-        if (planta.foto) {
-            const img = document.getElementById("fotoPlanta");
-            img.src = `/fotos/${planta.foto}`;
-            img.classList.remove("d-none");
-        }
-
-        document.getElementById("tarjetaPlanta").classList.remove("d-none");
     });
 </script>
 
@@ -3454,23 +3519,22 @@ Creamos `src/main/resources/static/formPlanta.html`. Sirve tanto para crear (POS
 
     // Si llega un ?id=..., estamos en modo Edición: cargamos los datos actuales
     document.addEventListener("DOMContentLoaded", async () => {
-        if (!id) return;
+        if (id) {
+            document.getElementById("tituloPagina").textContent = "Editar Planta";
+            document.getElementById("tituloForm").textContent = "Editar Planta";
 
-        document.getElementById("tituloPagina").textContent = "Editar Planta";
-        document.getElementById("tituloForm").textContent = "Editar Planta";
-
-        const respuesta = await fetch(`/api/plantas/${id}`);
-        if (!respuesta.ok) {
-            window.location.href = "/plantas.html";
-            return;
+            const respuesta = await fetch(`/api/plantas/${id}`);
+            if (!respuesta.ok) {
+                window.location.href = "/plantas.html";
+            } else {
+                const planta = await respuesta.json();
+                document.getElementById("nombre_comun").value = planta.nombre_comun;
+                document.getElementById("nombre_cientifico").value = planta.nombre_cientifico;
+                document.getElementById("stock").value = planta.stock;
+                document.getElementById("precio").value = planta.precio;
+                document.getElementById("foto").value = planta.foto ?? "";
+            }
         }
-
-        const planta = await respuesta.json();
-        document.getElementById("nombre_comun").value = planta.nombre_comun;
-        document.getElementById("nombre_cientifico").value = planta.nombre_cientifico;
-        document.getElementById("stock").value = planta.stock;
-        document.getElementById("precio").value = planta.precio;
-        document.getElementById("foto").value = planta.foto ?? "";
     });
 
     // Al enviar el formulario, mandamos POST (crear) o PUT (editar) en formato JSON
@@ -4050,45 +4114,46 @@ Por último, ampliamos nuestra interfaz web estática creando el archivo `factur
         e.preventDefault();
 
         const idFactura = document.getElementById("facturaSelect").value;
-        if (!idFactura) return;
 
-        const resultadoDiv = document.getElementById("resultadoFactura");
-        const sinLineasDiv = document.getElementById("sinLineas");
+        if (idFactura) {
+            const resultadoDiv = document.getElementById("resultadoFactura");
+            const sinLineasDiv = document.getElementById("sinLineas");
 
-        const respuesta = await fetch(`/api/facturas/${idFactura}`);
-        if (!respuesta.ok) {
-            resultadoDiv.classList.add("d-none");
-            sinLineasDiv.classList.remove("d-none");
-            return;
+            const respuesta = await fetch(`/api/facturas/${idFactura}`);
+
+            if (!respuesta.ok) {
+                resultadoDiv.classList.add("d-none");
+                sinLineasDiv.classList.remove("d-none");
+            } else {
+                const factura = await respuesta.json();
+                sinLineasDiv.classList.add("d-none");
+
+                const cuerpo = document.getElementById("cuerpoLineas");
+                cuerpo.innerHTML = "";
+
+                factura.lineas.forEach(l => {
+                    const tr = document.createElement("tr");
+                    tr.innerHTML = `
+                        <td class="col-planta"></td>
+                        <td class="text-end col-cantidad"></td>
+                        <td class="text-end col-precio"></td>
+                        <td class="text-end fw-bold col-subtotal"></td>
+                    `;
+                    tr.querySelector(".col-planta").textContent = l.nombrePlanta;
+                    tr.querySelector(".col-cantidad").textContent = l.cantidad;
+                    tr.querySelector(".col-precio").textContent = `${Number(l.precio).toFixed(2)} €`;
+                    tr.querySelector(".col-subtotal").textContent = `${Number(l.subtotal).toFixed(2)} €`;
+                    cuerpo.appendChild(tr);
+                });
+
+                document.getElementById("totalFactura").textContent = `${Number(factura.totalFactura).toFixed(2)} €`;
+                document.getElementById("totalIVA").textContent = `${Number(factura.totalIVA).toFixed(2)} €`;
+                document.getElementById("totalConIVA").textContent = `${Number(factura.totalConIVA).toFixed(2)} €`;
+                document.getElementById("btnPdf").href = `/api/facturas/${factura.id_factura}/informe-pdf`;
+
+                resultadoDiv.classList.remove("d-none");
+            }
         }
-
-        const factura = await respuesta.json();
-        sinLineasDiv.classList.add("d-none");
-
-        const cuerpo = document.getElementById("cuerpoLineas");
-        cuerpo.innerHTML = "";
-
-        factura.lineas.forEach(l => {
-            const tr = document.createElement("tr");
-            tr.innerHTML = `
-                <td class="col-planta"></td>
-                <td class="text-end col-cantidad"></td>
-                <td class="text-end col-precio"></td>
-                <td class="text-end fw-bold col-subtotal"></td>
-            `;
-            tr.querySelector(".col-planta").textContent = l.nombrePlanta;
-            tr.querySelector(".col-cantidad").textContent = l.cantidad;
-            tr.querySelector(".col-precio").textContent = `${Number(l.precio).toFixed(2)} €`;
-            tr.querySelector(".col-subtotal").textContent = `${Number(l.subtotal).toFixed(2)} €`;
-            cuerpo.appendChild(tr);
-        });
-
-        document.getElementById("totalFactura").textContent = `${Number(factura.totalFactura).toFixed(2)} €`;
-        document.getElementById("totalIVA").textContent = `${Number(factura.totalIVA).toFixed(2)} €`;
-        document.getElementById("totalConIVA").textContent = `${Number(factura.totalConIVA).toFixed(2)} €`;
-        document.getElementById("btnPdf").href = `/api/facturas/${factura.id_factura}/informe-pdf`;
-
-        resultadoDiv.classList.remove("d-none");
     });
 </script>
 
