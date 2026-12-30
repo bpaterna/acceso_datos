@@ -324,10 +324,10 @@ florabotanica> db.plantas.updateOne(
 )
 ```
 
-**Eliminar un documento (por ejemplo, Aloe)**
+**Eliminar un documento (por ejemplo, Olivo)**
 
 ```javascript
-florabotanica> db.plantas.deleteOne({ nombre_comun: "Aloe" })
+florabotanica> db.plantas.deleteOne({ nombre_comun: "Olivo" })
 ```
 
 

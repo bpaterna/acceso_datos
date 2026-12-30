@@ -10,6 +10,7 @@
 |----------|------------|---------------------------------------------------------------|
 | 1.0      | 15-09-2026 | Adaptación de los materiales a markdown                       |
 | 1.1      | 18-09-2026 | Ampliación con preguntas de autoevaluación |
+| 1.2      | 30-12-2026 | Corrección de errores menores |
 
 
 ## 1. Introducción
@@ -47,7 +48,7 @@ Sin embargo, si el dominio de la aplicación tiene muchas relaciones fuertes ent
 | ----------------- | ---------------------------- | --------------------------------------------------- |
 | **Base de datos** | Base de datos                | Conjunto de colecciones.                            |
 | **Colección**     | Tabla                        | Agrupación de documentos relacionados.              |
-| **Documento**     | Fila (registro)              | Unidad básica de almacenamiento. Es un objeto JSON. |
+| **Documento**     | Fila (registro)              | Unidad básica de almacenamiento. Es un objeto tipo JSON (almacenado en formato binario BSON). |
 | **Campo**         | Columna                      | Atributo dentro del documento.                      |
 
 ## 2. JSON
@@ -218,7 +219,7 @@ Y con el siguiente comando recuperamos la información:
 
 Lo que nos devolverá algo como:
 
-    { "_id" : ObjectId("56cc1acd73b559230de8f71b"), "msg" : "Hola, ¿qué tal?" }
+    [ { _id: ObjectId('68ff6004ab24a06f35cebea4'), msg: 'Hola, ¿qué tal?' } ]
 
 Todo esto se realiza en la misma terminal, y cada uno de nosotros obtendrá un número diferente en el campo **ObjectId**. En la siguiente imagen pueden verse las dos operaciones.
 
@@ -497,6 +498,8 @@ db.plantas.aggregate([
 ])
 ```
 
+>**Nota:** En estos cálculos, el stock de Cactus es 130 porque proviene de la actualización realizada en el Ejemplo 2 (si partes de la BD inicial del documento de ejemplo, donde Cactus tiene 120, los resultados variarán ligeramente).
+
 **Salida esperada:**
 
 ```json
@@ -767,7 +770,7 @@ db.plantas.aggregate([
 
 ## 4. MongoDB en Kotlin
 
-Una vez comprendido el manejo desde el terminal, utilizaremos el *driver oficial de MongoDB para Kotlin* para acceder a nuestra BD desde Kotlin. Para ello crearemos un nuevo proyecto en IntelliJ con Gradle, añadiremos las dependencias necesarias y gestionaremos la conexión adecuadamente para tener abierta la conexión el tiempo estrictamente necesario. A continuación veremos varios ejemplos:
+Una vez comprendido el manejo desde el terminal, utilizaremos el *driver oficial de MongoDB para Java/Kotlin (mongodb-driver-sync)* para acceder a nuestra BD desde Kotlin. Para ello crearemos un nuevo proyecto en IntelliJ con Gradle, añadiremos las dependencias necesarias y gestionaremos la conexión adecuadamente para tener abierta la conexión el tiempo estrictamente necesario. A continuación veremos varios ejemplos:
 
 
 <span class="mis_ejemplos">Ejemplo 4: Conexión y lectura de información</span>
@@ -795,11 +798,6 @@ import java.util.Scanner
 //para las proyecciones
 import com.mongodb.client.model.Projections
 
-//para las funciones de exportar e importar a .json
-import org.bson.json.JsonWriterSettings
-import java.io.File
-import org.json.JSONArray
-
 // Creamos el Scanner de forma global
 val scanner = Scanner(System.`in`)
 
@@ -809,7 +807,7 @@ lateinit var db: MongoDatabase
 lateinit var coleccionPlantas: MongoCollection<Document>
 
 //servidor y BD con la que se trabajará
-const val uri = "mongodb://admin:hola01@127.0.0.1:27017/admin"
+const val URI = "mongodb://admin:hola01@127.0.0.1:27017/admin"
 const val NOM_BD = "florabotanica"
 ```
 
@@ -820,16 +818,17 @@ const val NOM_BD = "florabotanica"
 ```kotlin
 fun conectarBD(): Boolean {
     return try {
-        println("Intentando establecer conexión con $uri")
-        cliente = MongoClients.create(uri)
+        println("Intentando establecer conexión con MongoDB...")
+        cliente = MongoClients.create(URI)
         db = cliente.getDatabase(NOM_BD)
 
         // Forzamos la comprobación de la conexión enviando un "ping"
         db.runCommand(Document("ping", 1))
 
         coleccionPlantas = db.getCollection("plantas")
+        coleccionFacturas = db.getCollection("facturas")
 
-        println("Servidor iniciado en $uri")
+        println("Conexión establecida con éxito.")
         true
     } catch (e: Exception) {
         println("Error al conectar con MongoDB: ${e.message}")
@@ -856,19 +855,24 @@ fun desconectarBD() {
 ```kotlin
 fun mostrarPlantas() {
     if (conectarBD()) {
-        println()
-        println("**** Listado de plantas:")
-        coleccionPlantas.find().forEach { doc ->
-            val id = doc.getInteger("id_planta")
-            val nombre_comun = doc.getString("nombre_comun")
-            val nombre_cientifico = doc.getString("nombre_cientifico")
-            val stock = doc.getInteger("stock")
-            val precio = (doc["precio"] as Number).toDouble() // para que no falle si hay un entero en la BD
-            val categoria = doc.getString("categoria")
-            val foto = doc.getString("foto")
-            println("[$id] $categoria - $nombre_comun ($nombre_cientifico): ${stock} ud. ${precio} € (${foto})")
+        try {
+            println();
+            println("**** Listado de plantas:")
+            coleccionPlantas.find().forEach { doc ->
+                val id = doc.getInteger("id_planta")
+                val nombre_comun = doc.getString("nombre_comun")
+                val nombre_cientifico = doc.getString("nombre_cientifico")
+                val stock = doc.getInteger("stock")
+                val precio = (doc["precio"] as Number).toDouble() // para que no falle si hay un entero en la BD
+                val categoria = doc.getString("categoria")
+                val foto = doc.getString("foto")
+                println("[$id] $categoria - $nombre_comun ($nombre_cientifico): ${stock} ud. ${precio} € (${foto})")
+            }
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
         }
-        desconectarBD()
     }
 }
 ```
@@ -924,75 +928,87 @@ fun pedirDouble(mensaje: String): Double {
 ```kotlin
 fun insertarPlanta() {
     if (conectarBD()) {
+        try {
+            val id_planta = pedirEntero("ID de la planta: ")
+            print("Nombre común: ")
+            val nombre_comun = scanner.nextLine()
+            print("Nombre científico: ")
+            val nombre_cientifico = scanner.nextLine()
+            val stock = pedirEntero("Stock (unidades): ")
+            val precio = pedirDouble("Precio (€): ")
+            print("Categoria: ")
+            val categoria = scanner.nextLine()
+            print("Foto: ")
+            val foto = scanner.nextLine()
+            val doc = Document("id_planta", id_planta)
+                .append("nombre_comun", nombre_comun)
+                .append("nombre_cientifico", nombre_cientifico)
+                .append("stock", stock)
+                .append("precio", precio)
+                .append("categoria", categoria)
+                .append("foto", foto)
 
-        val id_planta = pedirEntero("ID de la planta: ")
-        print("Nombre común: ")
-        val nombre_comun = scanner.nextLine()
-        print("Nombre científico: ")
-        val nombre_cientifico = scanner.nextLine()
-        val stock = pedirEntero("Stock (unidades): ")
-        val precio = pedirDouble("Precio (€): ")
-        print("Categoria: ")
-        val categoria = scanner.nextLine()
-        print("Foto: ")
-        val foto = scanner.nextLine()
-        val doc = Document("id_planta", id_planta)
-            .append("nombre_comun", nombre_comun)
-            .append("nombre_cientifico", nombre_cientifico)
-            .append("stock", stock)
-            .append("precio", precio)
-            .append("categoria", categoria)
-            .append("foto", foto)
-
-        val resultado = coleccionPlantas.insertOne(doc)
-        println("Planta insertada con _id: ${resultado.insertedId}")
-        desconectarBD()
+            val resultado = coleccionPlantas.insertOne(doc)
+            println("Planta insertada con _id: ${resultado.insertedId}")
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
+        }
     }
 }
 
 
 fun actualizarStock() {
     if (conectarBD()) {
+        try {
+            val id_planta = pedirEntero("ID de la planta: ")
+            //comprobar si existe una planta con el id_planta proporcionado por consola
+            val planta = coleccionPlantas.find(Filters.eq("id_planta", id_planta)).first()
+            if (planta == null) {
+                println("No se encontró ninguna planta con id_planta = \"$id_planta\".")
+            } else {
+                // Mostrar información de la planta encontrada
+                println("Planta encontrada: ${planta.getString("nombre_comun")} (stock: ${planta.get("stock")} ud.)")
 
-        val id_planta = pedirEntero("ID de la planta: ")
-        //comprobar si existe una planta con el id_planta proporcionado por consola
-        val planta = coleccionPlantas.find(Filters.eq("id_planta", id_planta)).firstOrNull()
-        if (planta == null) {
-            println("No se encontró ninguna planta con id_planta = \"$id_planta\".")
-        } else {
-            // Mostrar información de la planta encontrada
-            println("Planta encontrada: ${planta.getString("nombre_comun")} (stock: ${planta.get("stock")} ud.)")
+                val stock = pedirEntero("Nuevo stock: ")
 
-            val stock = pedirEntero("Nuevo stock: ")
+                // Actualizar el documento
+                val result = coleccionPlantas.updateOne(
+                    Filters.eq("id_planta", id_planta),
+                    Document("\$set", Document("stock", stock))
+                )
 
-            // Actualizar el documento
-            val result = coleccionPlantas.updateOne(
-                Filters.eq("id_planta", id_planta),
-                Document("\$set", Document("stock", stock))
-            )
-
-            if (result.modifiedCount > 0)
-                println("Stock actualizado correctamente (${result.modifiedCount} documento modificado).")
-            else
-                println("No se modificó ningún documento (quizá se ha indicado el mismo stock).")
+                if (result.modifiedCount > 0)
+                    println("Stock actualizado correctamente (${result.modifiedCount} documento modificado).")
+                else
+                    println("No se modificó ningún documento (quizá se ha indicado el mismo stock).")
+            }
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
         }
-        desconectarBD()
     }
 }
 
 
 fun eliminarPlanta() {
     if (conectarBD()) {
+        try {
+            val id_planta = pedirEntero("ID de la planta: ")
 
-        val id_planta = pedirEntero("ID de la planta: ")
+            val result = coleccionPlantas.deleteOne(Filters.eq("id_planta", id_planta))
+            if (result.deletedCount > 0)
+                println("Planta eliminada correctamente.")
+            else
+                println("No se encontró ninguna planta con ese ID.")
 
-        val result = coleccionPlantas.deleteOne(Filters.eq("id_planta", id_planta))
-        if (result.deletedCount > 0)
-            println("Planta eliminada correctamente.")
-        else
-            println("No se encontró ninguna planta con ese ID.")
-
-        desconectarBD()
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
+        }
     }
 }
 ```
@@ -1015,50 +1031,63 @@ El siguiente ejemplo amplía los anteriores añadiendo las siguientes operacione
 ```kotlin
 fun stockMayor(){
     if (conectarBD()) {
-        println("*****Plantas con stock mayor de 100 unidades")
-        // 1) Filtro: stock > 100
-        //coleccionPlantas.find(Filters.gt("stock", 100)).forEach { println(it.toJson()) }
-        coleccionPlantas.find(Filters.gt("stock", 100)).forEach { doc ->
-            val id = doc.getInteger("id_planta")
-            val nombre_comun = doc.getString("nombre_comun")
-            val stock = doc.getInteger("stock")
-            println("[$id] $nombre_comun ${stock} ud. ")
+        try {
+            println("*****Plantas con stock mayor de 100 unidades")
+            // 1) Filtro: stock > 100
+            //coleccionPlantas.find(Filters.gt("stock", 100)).forEach { println(it.toJson()) }
+            coleccionPlantas.find(Filters.gt("stock", 100)).forEach { doc ->
+                val id = doc.getInteger("id_planta")
+                val nombre_comun = doc.getString("nombre_comun")
+                val stock = doc.getInteger("stock")
+                println("[$id] $nombre_comun ${stock} ud. ")
+            }
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
         }
-
-        desconectarBD()
     }
 }
 
 
 fun nombreComun(){
     if (conectarBD()) {
-        println("*****Nombre común de todas las plantas")
-        // 2) Proyección: solo nombre_comun
-        coleccionPlantas.find().projection(Projections.include("nombre_comun")).forEach { doc ->
-            val nombre_comun = doc.getString("nombre_comun")
-            println(" $nombre_comun ")
+        try {
+            println("*****Nombre común de todas las plantas")
+            // Proyección: solo nombre_comun
+            coleccionPlantas.find().projection(Projections.include("nombre_comun")).forEach { doc ->
+                val nombre_comun = doc.getString("nombre_comun")
+                println(" $nombre_comun ")
+            }
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
         }
-        desconectarBD()
     }
 }
 
 
 fun stockMedio(){
     if (conectarBD()) {
-        // 3) Agregación: media de stock
-        // Al poner Document("_id", null) se juntan todas las plantas en un único grupo del que se calcula la media
-        val pipeline = listOf(
-            Document("\$group", Document("_id", null).append("stockMedio", Document("\$avg", "\$stock")))
-        )
-        val aggCursor = coleccionPlantas.aggregate(pipeline).iterator()
-        aggCursor.use {
-            while (it.hasNext()) {
-                val doc = it.next()
-                println("Stock medio: %.2f".format(doc["stockMedio"]))
+        try {
+            // Agregación: media de stock
+            // Al poner Document("_id", null) se juntan todas las plantas en un único grupo del que se calcula la media
+            val pipeline = listOf(
+                Document("\$group", Document("_id", null).append("stockMedio", Document("\$avg", "\$stock")))
+            )
+            val aggCursor = coleccionPlantas.aggregate(pipeline).iterator()
+            aggCursor.use {
+                while (it.hasNext()) {
+                    val doc = it.next()
+                    println("Stock medio: %.2f".format(doc["stockMedio"]))
+                }
             }
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
         }
-
-        desconectarBD()
     }
 }
 ```
@@ -1085,9 +1114,7 @@ Además hemos de importar las siguientes librerías:
 ```kotlin
 import org.bson.json.JsonWriterSettings
 import java.io.File
-
 import org.json.JSONArray
-
 ```
 
 
@@ -1098,24 +1125,27 @@ fun exportarColeccion(coleccion: MongoCollection<Document>, rutaJSON: String) {
     val settings = JsonWriterSettings.builder().indent(true).build()
     val file = File(rutaJSON)
 
-    file.printWriter().use { out ->
-        out.println("[")
-
-        val cursor = coleccion.find().iterator()
-        cursor.use {
-            var first = true
-            while (it.hasNext()) {
-                if (!first) out.println(",")
-                val doc = it.next()
-                out.print(doc.toJson(settings))
-                first = false
+    try {
+        file.parentFile?.mkdirs()
+        file.printWriter().use { out ->
+            out.println("[")
+            val cursor = coleccion.find().iterator()
+            cursor.use {
+                var first = true
+                while (it.hasNext()) {
+                    if (!first) out.println(",")
+                    val doc = it.next()
+                    out.print(doc.toJson(settings))
+                    first = false
+                }
             }
+            out.println()
+            out.println("]")
         }
-
-        out.println("]")
+        println("Exportación de ${coleccion.namespace.collectionName} completada")
+    } catch (e: Exception) {
+        println("Error al exportar el JSON: ${e.message}")
     }
-
-    println("Exportación de ${coleccion.namespace.collectionName} completada")
 }
 ```
 
@@ -1127,8 +1157,13 @@ Como estamos pasando como parámetro la colección, hemos de conectar primero co
 ```kotlin
 fun exportar(){
     if (conectarBD()) {
-        exportarColeccion(coleccionPlantas,"datos/florabotanica_plantas.json")
-        desconectarBD()
+        try {
+            exportarColeccion(coleccionPlantas,"datos/florabotanica_plantas.json")
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
+        }
     }
 }
 ```
@@ -1137,7 +1172,6 @@ A continuación se muestra el código que importa desde un archivo `.json` una c
 
 ```kotlin
 fun importarColeccion(rutaJSON: String, coleccion: MongoCollection<Document>) {
-
     println("Iniciando importación de datos desde JSON...")
 
     val jsonFile = File(rutaJSON)
@@ -1163,10 +1197,15 @@ fun importarColeccion(rutaJSON: String, coleccion: MongoCollection<Document>) {
 
     // Convertir JSON a Document y eliminar _id si existe
     val documentos = mutableListOf<Document>()
-    for (i in 0 until array.length()) {
-        val doc = Document.parse(array.getJSONObject(i).toString())
-        doc.remove("_id")  // <-- eliminar _id para que Mongo genere uno nuevo
-        documentos.add(doc)
+    try {
+        for (i in 0 until array.length()) {
+            val doc = Document.parse(array.getJSONObject(i).toString())
+            doc.remove("_id") // <-- eliminar _id para que Mongo genere uno nuevo
+            documentos.add(doc)
+        }
+    } catch (e: Exception) {
+        println("Error en el formato de los documentos del JSON: ${e.message}")
+        return
     }
 
     if (documentos.isEmpty()) {
@@ -1174,23 +1213,18 @@ fun importarColeccion(rutaJSON: String, coleccion: MongoCollection<Document>) {
         return
     }
 
-
     val nombreColeccion = coleccion.namespace.collectionName
 
-    // Borrar colección si existe
-    if (db.listCollectionNames().contains(nombreColeccion)) {
-        db.getCollection(nombreColeccion).drop()
-        println("Colección '$nombreColeccion' eliminada antes de importar.")
-    }
-
-    // Insertar documentos
+    // Borrar colección si existe e insertar los nuevos documentos
     try {
+        coleccion.drop()
         coleccion.insertMany(documentos)
         println("Importación completada: ${documentos.size} documentos de $nombreColeccion.")
     } catch (e: Exception) {
         println("Error importando documentos: ${e.message}")
     }
 }
+
 ```
 
 Como estamos pasando como parámetro la colección, hemos de conectar primero con la BD antes de llamar a la función de importación. El código es el siguiente:
@@ -1198,8 +1232,13 @@ Como estamos pasando como parámetro la colección, hemos de conectar primero co
 ```kotlin
 fun importar(){
     if (conectarBD()) {
-        importarColeccion("datos/florabotanica_plantas.json",coleccionPlantas)
-        desconectarBD()
+        try {
+            importarColeccion("datos/florabotanica_plantas.json",coleccionPlantas)
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
+        }
     }
 }
 ```
@@ -1240,7 +1279,7 @@ fun importar(){
         **** Listado de plantas:
         [1] Aloe (Aloe vera): 30 unidades
         [2] Pino (Pinus sylvestris): 50 unidades
-        [3] Cactus (Cactaceae): 120 unidades
+        [3] Cactus (Cactaceae): 130 unidades
         ```
 
     - Opción **AÑADIR**: Pide el ID y comprueba que sea válido (para ser válido ha de ser un número y no existir en la colección de la BD), si no es válido lo vuelve a pedir hasta que lo sea. Después pide el resto de campos (los campos numéricos se pedirán hasta que sean válidos, es decir, ser número y ser del tipo correcto). Por último añade un documento a la colección de la BD con toda la información.
@@ -1257,13 +1296,14 @@ fun importar(){
     - Se gestionan adecuadamente las excepciones y la aplicación no se detiene inesperadamente.
     - Se controlan fallos de formato (ej. datos corruptos al parsear números) para asegurar que el programa no cae de forma inesperada si un fichero contiene errores.
     - El código es legible, con nombres descriptivos y bien organizado. Los mensajes informativos son claros.
-    - En la cabecera de cada clase (arriba de todo) debe figurar un comentario con el nombre y apellidos del autor/a y la entidad que gestiona:
+    - En la cabecera de cada archivo/clase (arriba de todo) debe figurar un comentario con el nombre y apellidos del autor/a y la entidad que gestiona:
         ```
         /*
         @author Nombre y Apellidos
         Entidades: nombre de las entidades de tu aplicación
         */
         ```
+
 
 
 !!! example "Autoevaluación"
@@ -1516,6 +1556,8 @@ Para los ejemplos siguientes añadiremos una nueva colección (`facturas`) a nue
 | cantidad      | Integer                     |
 
 
+>**Nota:** El campo precio de facturas refleja el importe aplicado en el ticket (en números enteros) y es independiente del precio unitario actual de la colección plantas.
+
 ```json
 [
 {
@@ -1594,32 +1636,38 @@ En este ejemplo consultamos la colección facturas, pero combinamos sus datos co
 ```kotlin
 fun listaFacturas(){
     if (conectarBD()) {
-        val pipeline = listOf(
-            Document(
-                "\$lookup", Document()
-                    .append("from", "plantas")
-                    .append("localField", "id_planta")
-                    .append("foreignField", "id_planta")
-                    .append("as", "planta")
-            ),
-            Document("\$unwind", "\$planta")
-        )
+        try {
+            val pipeline = listOf(
+                Document(
+                    "\$lookup", Document()
+                        .append("from", "plantas")
+                        .append("localField", "id_planta")
+                        .append("foreignField", "id_planta")
+                        .append("as", "planta")
+                ),
+                Document("\$unwind", "\$planta")
+            )
 
-        coleccionFacturas.aggregate(pipeline).forEach { doc ->
-            val idFactura = doc.getInteger("id_factura")
-            val fecha = doc.getString("fecha")
-            val idPlanta = doc.getInteger("id_planta")
-            val cantidad = doc.getInteger("cantidad")
-            val precio = doc.getInteger("precio")
+            coleccionFacturas.aggregate(pipeline).forEach { doc ->
+                val idFactura = doc.getInteger("id_factura")
+                val fecha = doc.getString("fecha")
+                val idPlanta = doc.getInteger("id_planta")
+                val cantidad = doc.getInteger("cantidad")
+                val precio = (doc["precio"] as Number).toDouble()
 
-            val planta = doc["planta"] as Document
-            val nombreComun = planta.getString("nombre_comun")
+                val planta = doc["planta"] as Document
+                val nombreComun = planta.getString("nombre_comun")
 
-            println("[$idFactura] ($fecha): $nombreComun (id $idPlanta) – $cantidad uds. $precio €")
+                println("[$idFactura] ($fecha): $nombreComun (id $idPlanta) – $cantidad uds. $precio €")
+            }
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
         }
-        desconectarBD()
     }
 }
+
 ```
 
 > **Nota:** Antes de crear la función se ha definido la variable `coleccionFacturas` y se ha inicializado en la función que conecta a la BD (igual que se hacía con `coleccionPlantas`).
@@ -1696,11 +1744,9 @@ Tras pasar por `$unwind`, el campo `planta` pasa de ser una lista a ser un subdo
 
 !!! success "Prueba y analiza el ejemplo"
 
-    1. Añade a la BD florabotanica una nueva colección a partir del JSON de facturas (utiliza la función de importar explicada anteriormente).
+    1. Crea un archivo `datos/florabotanica_facturas.json` con el `JSON` de facturas mostrado al inicio de este apartado e impórtalo a la BD usando la función de importar explicada anteriormente.
     2. Añade al menú del ejemplo anterior una opción para mostrar el listado de facturas.
     3. Prueba el código de ejemplo y verifica que funciona correctamente.
-
-
 
 
 
@@ -1711,89 +1757,95 @@ En este ejemplo se pide un número de factura por consola y se muestran sus dato
 ```kotlin
 fun mostrarFactura() {
     if (conectarBD()) {
-        val idFactura = pedirEntero("ID de la factura: ")
+        try {
+            val idFactura = pedirEntero("ID de la factura: ")
 
-        // Obtener la fecha de la factura y verificar que la factura indicada existe
-        val facturaDoc = coleccionFacturas
-            .find(Document("id_factura", idFactura))
-            .firstOrNull()
+            // Obtener la fecha de la factura y verificar que la factura indicada existe
+            val facturaDoc = coleccionFacturas
+                .find(Document("id_factura", idFactura))
+                .first()
 
-        if (facturaDoc == null) {
-            println("No existe ninguna factura con ID $idFactura")
-        } else {
+            if (facturaDoc == null) {
+                println("No existe ninguna factura con ID $idFactura")
+            } else {
 
-            val fecha = facturaDoc["fecha"] as String
+                val fecha = facturaDoc["fecha"] as String
 
-            // Crear un pipeline de agregación para obtener las líneas de la factura con datos de la planta
-            val pipeline = listOf(
-                Document("\$match", Document("id_factura", idFactura)),
-                Document(
-                    "\$lookup", Document()
-                        .append("from", "plantas")
-                        .append("localField", "id_planta")
-                        .append("foreignField", "id_planta")
-                        .append("as", "planta")
-                ),
-                Document("\$unwind", "\$planta"),
-                Document(
-                    "\$project", Document()
-                        .append("nombre_planta", "\$planta.nombre_comun")
-                        .append("cantidad", 1)
-                        .append("precio", 1)
-                        .append("subtotal", Document("\$multiply", listOf("\$precio", "\$cantidad")))
-                )
-            )
-
-            // Ejecutar la agregación para obtener la lista de líneas
-            val lineas = coleccionFacturas.aggregate(pipeline).toList()
-
-            if (lineas.isEmpty()) {
-                println("No se encontraron líneas para la factura $idFactura")
-
-            }
-            else {
-
-                // Encabezado de la factura
-                println("===============================================================")
-                println("Factura ID: $idFactura")
-                println("Fecha: $fecha")
-                println("---------------------------------------------------------------")
-                println(String.format("%-15s %-10s %-10s %-12s", "Planta", "Cantidad", "Precio", "Subtotal"))
-                println("---------------------------------------------------------------")
-
-                var totalFactura = 0.0
-
-                // Iterar sobre las líneas de la factura
-                lineas.forEach { linea ->
-                    val nombre = linea["nombre_planta"] as String
-                    val cantidad = linea["cantidad"] as Int
-                    val precio = (linea["precio"] as Number).toDouble()
-                    val subtotal = (linea["subtotal"] as Number).toDouble()
-
-                    totalFactura += subtotal
-
-                    println(
-                        String.format(
-                            "%-15s %-10d %-10.2f %-12.2f",
-                            nombre, cantidad, precio, subtotal
-                        )
+                // Crear un pipeline de agregación para obtener las líneas de la factura con datos de la planta
+                val pipeline = listOf(
+                    Document("\$match", Document("id_factura", idFactura)),
+                    Document(
+                        "\$lookup", Document()
+                            .append("from", "plantas")
+                            .append("localField", "id_planta")
+                            .append("foreignField", "id_planta")
+                            .append("as", "planta")
+                    ),
+                    Document("\$unwind", "\$planta"),
+                    Document(
+                        "\$project", Document()
+                            .append("nombre_planta", "\$planta.nombre_comun")
+                            .append("cantidad", 1)
+                            .append("precio", 1)
+                            .append("subtotal", Document("\$multiply", listOf("\$precio", "\$cantidad")))
                     )
+                )
+
+                // Ejecutar la agregación para obtener la lista de líneas
+                val lineas = coleccionFacturas.aggregate(pipeline).toList()
+
+                if (lineas.isEmpty()) {
+                    println("No se encontraron líneas para la factura $idFactura")
+
                 }
+                else {
 
-                val totalIVA = totalFactura * 0.21
+                    // Encabezado de la factura
+                    println("==================================================")
+                    println("Factura ID: $idFactura")
+                    println("Fecha: $fecha")
+                    println("---------------------------------------------------------------")
+                    println(String.format("%-15s %-10s %-10s %-12s", "Planta", "Cantidad", "Precio", "Subtotal"))
+                    println("---------------------------------------------------------------")
 
-                // Mostrar pie de factura con totales
-                println("---------------------------------------------------------------")
-                println(String.format("%-15s %-15s %-10.2f %-12s", "", "TOTAL:", totalFactura, ""))
-                println(String.format("%-15s %-15s %-10.2f %-12s", "", "IVA 21%:", totalIVA, ""))
-                println(String.format("%-15s %-15s %-10.2f %-12s", "", "TOTAL CON IVA:", totalFactura + totalIVA, ""))
-                println("===============================================================")
+                    var totalFactura = 0.0
 
+                    // Iterar sobre las líneas de la factura
+                    lineas.forEach { linea ->
+                        val nombre = linea["nombre_planta"] as String
+                        val cantidad = linea["cantidad"] as Int
+                        val precio = (linea["precio"] as Number).toDouble()
+                        val subtotal = (linea["subtotal"] as Number).toDouble()
+
+                        totalFactura += subtotal
+
+                        println(
+                            String.format(
+                                "%-15s %-10d %-10.2f %-12.2f",
+                                nombre, cantidad, precio, subtotal
+                            )
+                        )
+                    }
+
+                    val totalIVA = totalFactura * 0.21
+
+                    // Mostrar pie de factura con totales
+                    println("--------------------------------------------------")
+                    println(String.format("%-22s %14s %-12.2f", "", "TOTAL:", totalFactura))
+                    println(String.format("%-22s %14s %-12.2f", "", "IVA 21%:", totalIVA))
+                    println(String.format("%-22s %14s %-12.2f", "", "TOTAL CON IVA:", totalFactura + totalIVA))
+                    println("==================================================")
+
+                }
             }
+        } catch (e: Exception) {
+            println("Error durante la operación: ${e.message}")
+        } finally {
+            desconectarBD()
         }
-        desconectarBD()
     }
 }
+
 ```
 
 !!! success "Prueba y analiza el ejemplo"
