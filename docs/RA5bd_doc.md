@@ -10,7 +10,7 @@
 |----------|------------|---------------------------------------------------------------|
 | 1.0      | 15-09-2026 | Adaptación de los materiales a markdown                       |
 | 1.1      | 18-09-2026 | Ampliación con preguntas de autoevaluación |
-| 1.2      | 30-12-2026 | Corrección de errores menores |
+| 1.2      | 30-12-2026 | Corrección de errores |
 
 
 ## 1. Introducción

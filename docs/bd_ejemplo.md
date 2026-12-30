@@ -6,6 +6,7 @@
 | Revisión | Fecha      | Descripción                             |
 |----------|------------|-----------------------------------------|
 | 1.0      | 12-11-2026 | Adaptación de los materiales a markdown |
+| 1.1      | 30-12-2026 | Corrección de errores |
 
 
 ## 1. Ejemplo MySQL
