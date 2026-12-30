@@ -826,7 +826,6 @@ fun conectarBD(): Boolean {
         db.runCommand(Document("ping", 1))
 
         coleccionPlantas = db.getCollection("plantas")
-        coleccionFacturas = db.getCollection("facturas")
 
         println("Conexión establecida con éxito.")
         true
@@ -856,7 +855,7 @@ fun desconectarBD() {
 fun mostrarPlantas() {
     if (conectarBD()) {
         try {
-            println();
+            println()
             println("**** Listado de plantas:")
             coleccionPlantas.find().forEach { doc ->
                 val id = doc.getInteger("id_planta")
@@ -1313,7 +1312,7 @@ fun importar(){
     ```kotlin
     fun conectarBD(): Boolean {
     return try {
-    cliente = MongoClients.create(uri)
+    cliente = MongoClients.create(URI)
     db = cliente.getDatabase(NOM_BD)
     
             // Comprobación explícita de la conexión
@@ -1713,10 +1712,13 @@ Por defecto, `$lookup` siempre genera un **array**, incluso cuando la coincidenc
   "cantidad": 3,
   "planta": [
     {
+      "id_planta": 1,
       "nombre_comun": "Aloe",
       "nombre_cientifico": "Aloe vera",
       "stock": 30,
-      "id_planta": 1
+      "precio": 2.5,
+      "categoria": "suculenta",
+      "foto": "aloe.jpg"
     }
   ]
 }
@@ -1734,10 +1736,13 @@ Tras pasar por `$unwind`, el campo `planta` pasa de ser una lista a ser un subdo
 
 ```json
 "planta": {
+  "id_planta": 1,
   "nombre_comun": "Aloe",
   "nombre_cientifico": "Aloe vera",
   "stock": 30,
-  "id_planta": 1
+  "precio": 2.5,
+  "categoria": "suculenta",
+  "foto": "aloe.jpg"
 }
 ```
 
@@ -1804,9 +1809,9 @@ fun mostrarFactura() {
                     println("==================================================")
                     println("Factura ID: $idFactura")
                     println("Fecha: $fecha")
-                    println("---------------------------------------------------------------")
+                    println("--------------------------------------------------")
                     println(String.format("%-15s %-10s %-10s %-12s", "Planta", "Cantidad", "Precio", "Subtotal"))
-                    println("---------------------------------------------------------------")
+                    println("--------------------------------------------------")
 
                     var totalFactura = 0.0
 
