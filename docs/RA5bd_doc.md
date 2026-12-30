@@ -185,7 +185,7 @@ De la segunda manera tendríamos la colección **Jardineros** donde la informaci
 ```
 
 
-## 3. MongoDB
+## 3. MongoDB en terminal
 
 MongoDB es un sistema de gestión de bases de datos NoSQL **orientado a documentos**. A diferencia de las bases de datos relacionales, que almacenan la información en tablas con filas y columnas, MongoDB guarda los datos en **colecciones** formadas por documentos en formato **BSON** (una representación binaria de JSON).
 
@@ -765,12 +765,9 @@ db.plantas.aggregate([
         ✅ D) Describe fielmente la arquitectura de una tubería de agregación: primero se realiza un filtrado previo con `$match` (evitando procesar datos incompletos), después se compactan los registros en grupos por la clave `categoria` extrayendo agregados, y por último se ordenan de manera descendente (`-1`) según el valor calculado.
 
 
-
-
-<span class="mi_h3">Trabajando con MongoDB desde Kotlin</span>
+## 4. MongoDB en Kotlin
 
 Una vez comprendido el manejo desde el terminal, utilizaremos el *driver oficial de MongoDB para Kotlin* para acceder a nuestra BD desde Kotlin. Para ello crearemos un nuevo proyecto en IntelliJ con Gradle, añadiremos las dependencias necesarias y gestionaremos la conexión adecuadamente para tener abierta la conexión el tiempo estrictamente necesario. A continuación veremos varios ejemplos:
-
 
 
 <span class="mis_ejemplos">Ejemplo 4: Conexión y lectura de información</span>
